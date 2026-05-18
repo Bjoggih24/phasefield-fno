@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Virtual env
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Results / generated artifacts
+results/data/
+results/raw/
+results/processed/
+results/checkpoints/
+report/figures/
+report/tables/
+report/generated/
+
+# Quarto
+report/.quarto/
+report/_freeze/
+*.quarto_ipynb
+
+# OS/editor
+.DS_Store
+.vscode/
+.idea/
+
+# Large files
+*.pt
+*.pth
+*.npz
+*.h5
+*.hdf5

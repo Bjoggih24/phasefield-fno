@@ -1,0 +1,40 @@
+---
+title: "Energy- and Mass-Aware Fourier Neural Operators for Nonlinear Phase-Field PDEs"
+subtitle: "Allen–Cahn and Cahn–Hilliard dynamics with structure diagnostics and OOD generalization"
+author: "Björgvin Hrafn Sigurðsson"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    code-fold: true
+execute:
+  warning: false
+  message: false
+---
+
+# Introduction
+
+This project studies Fourier Neural Operators for nonlinear phase-field PDEs.
+
+The goal is not to claim that neural operators replace classical solvers for single high-accuracy forward simulations. Instead, the goal is to study whether learned operator models can approximate Allen–Cahn and Cahn–Hilliard dynamics while preserving important qualitative structure such as energy dissipation, mass conservation, rollout stability, and out-of-distribution robustness.
+
+# Research Questions
+
+1. Can supervised FNOs learn Allen–Cahn and Cahn–Hilliard time-stepper operators?
+2. Do these models preserve energy dissipation and mass conservation?
+3. Do structure-aware losses improve physical consistency?
+4. Do PINO-style residual losses improve OOD generalization?
+5. How do models behave under unseen parameters, high-frequency initial conditions, and longer rollouts?
+
+# Project Status
+
+This report is currently in Phase 0: setup and literature review.
+
+# Next Steps
+
+- Implement spectral derivative utilities.
+- Implement reference solvers.
+- Generate datasets.
+- Train baseline FNO models.
