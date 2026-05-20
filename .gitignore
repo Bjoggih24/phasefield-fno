@@ -25,6 +25,10 @@ report/generated/
 # Quarto
 report/.quarto/
 report/_freeze/
+README_files/
+report/report_files/
+report/report.html
+report/report.pdf
 *.quarto_ipynb
 
 # OS/editor
@@ -38,3 +42,13 @@ report/_freeze/
 *.npz
 *.h5
 *.hdf5
+
+# Private / large notes
+notes/papers/
+notes/infoNOCOMMIT.md
+
+# Keep public notes
+!notes/
+!notes/project_frame_and_literature.md
+!notes/literature.md
+!notes/experiment_log.md

@@ -1,11 +1,34 @@
 project:
   type: default
+  execute-dir: project
 
 format:
   html:
+    theme: cosmo
+    css: styles.css
     toc: true
     toc-depth: 3
     number-sections: true
+    smooth-scroll: true
     code-fold: true
-    theme: cosmo
-    css: styles.css
+    code-summary: "Show code"
+    code-tools: true
+    code-copy: true
+    fig-align: center
+    link-external-newwindow: true
+    html-math-method: mathjax
+
+  pdf:
+    documentclass: article
+    toc: true
+    number-sections: true
+    colorlinks: true
+    geometry:
+      - margin=1in
+    fontsize: 11pt
+
+execute:
+  echo: false
+  warning: false
+  message: false
+  error: false
