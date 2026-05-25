@@ -61,7 +61,7 @@ class DataGenerationConfig:
             raise ValueError("save_every must be positive.")
 
     @classmethod
-    def from_dicts(cls, raw: dict[str, Any]) -> DataGenerationConfig:
+    def from_dict(cls, raw: dict[str, Any]) -> DataGenerationConfig:
         """Create a config from a YAML-loaded dictionary."""
         grid = raw.get("grid", {})
         solver = raw.get("solver", {})
@@ -173,7 +173,7 @@ def load_generation_config(path: str | Path) -> DataGenerationConfig:
     if not isinstance(raw, dict):
         raise ValueError("Config file must contain a YAML mapping.")
 
-    return DataGenerationConfig.from_dicts(raw)
+    return DataGenerationConfig.from_dict(raw)
 
 
 def _sample_scalar_parameter(
