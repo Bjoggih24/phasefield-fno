@@ -52,7 +52,7 @@ def _validate_spatial_axis(
 
     if u.shape[axis] != grid.n:
         raise ValueError(
-            f"Spatial axis length {u.shape[axis]} does noot match grid.n={grid.n}."
+            f"Spatial axis length {u.shape[axis]} does not match grid.n={grid.n}."
         )
 
     return axis
@@ -135,6 +135,16 @@ def spectral_laplacian_1d(
     """Return the one-dimensional periodic Laplacian `u_xx`"""
 
     return spectral_derivative(u, grid=grid, order=2, axis=axis)
+
+
+def spectral_biharmonic_1d(
+    u: NDArray[np.floating],
+    *,
+    grid: PeriodicGrid1D,
+    axis: int = -1,
+) -> Array:
+    """Return the fourth derivative `u_xxxx`."""
+    return spectral_derivative(u, grid=grid, order=4, axis=axis)
 
 
 def periodic_integral(

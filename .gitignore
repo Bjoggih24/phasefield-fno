@@ -46,9 +46,15 @@ report/report.pdf
 # Private / large notes
 notes/papers/
 notes/infoNOCOMMIT.md
+notes/contextdump.md
+notes/contextdump2.md
+phasefield_project_plan.md
+extra.py
+notebooks/
+
+
 
 # Keep public notes
-!notes/
 !notes/project_frame_and_literature.md
 !notes/literature.md
 !notes/experiment_log.md

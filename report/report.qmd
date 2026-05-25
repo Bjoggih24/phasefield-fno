@@ -3,38 +3,205 @@ title: "Energy- and Mass-Aware Fourier Neural Operators for Nonlinear Phase-Fiel
 subtitle: "Allen–Cahn and Cahn–Hilliard dynamics with structure diagnostics and OOD generalization"
 author: "Björgvin Hrafn Sigurðsson"
 date: today
-format:
-  html:
-    toc: true
-    toc-depth: 3
-    number-sections: true
-    code-fold: true
 execute:
   warning: false
   message: false
 ---
 
+::: {.content-visible when-format="html"}
+<div class="download-row">
+  <a class="download-button" href="report.pdf" download="phasefield-neural-operators-report.pdf">Download PDF</a>
+  <a class="download-button secondary" href="https://github.com/Bjoggih24/phasefield-neural-operators" target="_blank">View GitHub Repo</a>
+</div>
+:::
+
 # Introduction
 
-This project studies Fourier Neural Operators for nonlinear phase-field PDEs.
+Partial differential equations (PDEs) are a central modelling language in applied mathematics, physics, and engineering. They describe how quantities evolve across space and time, and they provide compact mathematical models for diffusion, fluid flow, elasticity, pattern formation, and many other physical phenomena. In recent years, machine learning has increasingly been used not only to fit data, but also to accelerate, approximate, or augment numerical methods for PDEs. Brunton and Kutz organize this area into several directions, including learning governing equations, learning reduced representations, and learning solution operators for PDEs. This project belongs to the last category: learning a surrogate time-evolution operator for nonlinear PDE dynamics [@brunton2023mlpde].
 
-The goal is not to claim that neural operators replace classical solvers for single high-accuracy forward simulations. Instead, the goal is to study whether learned operator models can approximate Allen–Cahn and Cahn–Hilliard dynamics while preserving important qualitative structure such as energy dissipation, mass conservation, rollout stability, and out-of-distribution robustness.
+The focus of this project is on phase-field PDEs, especially the one-dimensional Allen--Cahn and Cahn--Hilliard equations. Phase-field models describe systems with diffuse interfaces between different phases. Instead of explicitly tracking a sharp boundary, the state variable $u(x,t)$ varies smoothly between phases, for example between values near $-1$ and $1$. These models are mathematically attractive because they are nonlinear, physically meaningful, and governed by variational structure. In particular, Allen--Cahn dynamics are associated with non-conserved order parameters, while Cahn--Hilliard dynamics describe conserved phase variables. Both can be interpreted as gradient flows of a free-energy functional, so physically meaningful solutions should dissipate energy over time; additionally, Cahn--Hilliard dynamics should conserve mass [@wight2020adaptive; @li2023phasefielddeeponet].
 
-# Research Questions
+Classical numerical solvers can accurately simulate these equations, but generating many trajectories for many initial conditions and parameter values can become expensive. This motivates the use of learned surrogate models. Standard neural networks and convolutional architectures typically operate on fixed finite-dimensional grids. Neural operators instead aim to learn mappings between function spaces, making them natural candidates for learning PDE solution operators. The Fourier Neural Operator (FNO) is one such architecture. It represents nonlocal interactions using spectral convolution: hidden features are transformed to Fourier space, multiplied by learned Fourier weights, and transformed back to physical space. This makes FNOs especially natural for periodic PDEs and spectral numerical methods [@kovachki2023neuraloperator; @li2021fno].
 
-1. Can supervised FNOs learn Allen–Cahn and Cahn–Hilliard time-stepper operators?
-2. Do these models preserve energy dissipation and mass conservation?
-3. Do structure-aware losses improve physical consistency?
-4. Do PINO-style residual losses improve OOD generalization?
-5. How do models behave under unseen parameters, high-frequency initial conditions, and longer rollouts?
+In this project, we train FNO-based models as one-step time-evolution operators. Given a current state $u(x,t_n)$ and a parameter such as the interface-width parameter $\varepsilon$, the model learns the map
 
-# Project Status
+$$
+\mathcal G_\theta(u(x,t_n), \varepsilon) \approx u(x,t_{n+1}).
+$$
 
-This report is currently in Phase 0: setup and literature review.
+Full trajectories are then generated autoregressively by repeatedly applying this learned one-step map. This setup follows the general strategy used in recent phase-field neural-operator work, where trajectory data are converted into one-step input-output pairs and long-time behavior is assessed by rollout from an initial condition [@chen2026pfpino].
 
-# Next Steps
+A central question in this project is whether good short-term prediction error is enough. For structured PDEs such as Allen--Cahn and Cahn--Hilliard, a learned model should ideally respect qualitative physical properties, not merely minimize mean squared error. In particular, Allen--Cahn and Cahn--Hilliard should dissipate free energy, while Cahn--Hilliard should also conserve mass. Recent physics-informed neural operator work suggests that adding PDE residuals or other physical constraints to operator training can improve generalization and long-time stability compared with purely data-driven FNOs [@li2023pino; @chen2026pfpino]. Related phase-field PINO work also highlights the usefulness of Fourier or pseudo-spectral derivatives for high-order terms such as those appearing in Cahn--Hilliard equations [@gangmei2025coupled].
 
-- Implement spectral derivative utilities.
-- Implement reference solvers.
-- Generate datasets.
-- Train baseline FNO models.
+The goal of this project is therefore not to invent a new neural-operator architecture from scratch. Instead, the goal is to build a clean, reproducible study of FNO-based time-steppers for nonlinear phase-field PDEs, with careful diagnostics for physical structure. We compare supervised FNO baselines against structure-aware and PINO-style variants, evaluating not only one-step prediction error but also long-time rollout error, energy dissipation, mass drift, and out-of-distribution behavior under changes in parameters and initial conditions.
+
+The guiding research question is:
+
+> Can Fourier Neural Operators learn Allen--Cahn and Cahn--Hilliard phase-field dynamics while preserving energy dissipation, mass conservation, and rollout stability under distribution shifts?
+
+
+# Abstract
+
+TODO: Write this last. Summarize the problem, the FNO/PINO-style approach, the main diagnostics, and the main findings in 150--250 words.
+
+# Introduction
+
+TODO: Motivate machine learning for PDEs, phase-field models, neural operators, and the central question of whether learned time-steppers can preserve physical structure.
+
+# Mathematical background
+
+TODO: Define the PDEs, domain assumptions, physical structure, and the exact quantities that will be monitored during experiments.
+
+## Allen--Cahn equation
+
+TODO: Introduce Allen--Cahn as a non-conserved gradient flow and state the 1D periodic equation used in the project.
+
+## Cahn--Hilliard equation
+
+TODO: Introduce Cahn--Hilliard as a conserved gradient flow and state the 1D periodic equation used in the project.
+
+## Energy dissipation and mass conservation
+
+TODO: Define the phase-field free energy $E[u]$, explain energy dissipation, and define the mass $M[u]$ conserved by Cahn--Hilliard.
+
+# Neural operator background
+
+TODO: Explain the operator-learning viewpoint and why this project learns a reusable time-step map rather than solving one PDE instance at a time.
+
+## Operator learning
+
+TODO: Describe the map from functions to functions and connect it to the project map $\mathcal{G}_\theta(u_k, \varepsilon) \approx u_{k+1}$.
+
+## Fourier Neural Operator
+
+TODO: Describe the lifting layer, Fourier/spectral convolution blocks, pointwise branch, projection layer, and why periodic domains make FNO natural here.
+
+## Physics-informed neural operators
+
+TODO: Explain the idea of augmenting supervised operator learning with PDE residuals or other physical constraints.
+
+# Numerical data generation
+
+TODO: Describe how classical numerical solvers generate the reference trajectories used for supervised learning and evaluation.
+
+## Periodic spectral grid
+
+TODO: Define the grid, Fourier frequencies, and spectral differentiation method.
+
+## Reference solvers
+
+TODO: Describe the Allen--Cahn and Cahn--Hilliard reference solvers and the numerical choices used for stability.
+
+## Initial conditions and parameter ranges
+
+TODO: Describe smooth random initial conditions, interface-like initial conditions, $\varepsilon$ ranges, and OOD variants.
+
+## Dataset construction and splits
+
+TODO: Explain trajectory generation, one-step pair construction, and why splitting by trajectory avoids leakage.
+
+# Models and losses
+
+TODO: Define all model variants and loss functions used in the ablation study.
+
+## Supervised FNO baseline
+
+TODO: Define the baseline model and the one-step data loss $\mathcal{L}_{data}$.
+
+## Energy-aware loss
+
+TODO: Define the energy violation penalty and explain why it is relevant for gradient-flow dynamics.
+
+## Mass-aware loss
+
+TODO: Define the mass conservation penalty and explain why it is relevant for Cahn--Hilliard.
+
+## PINO-style residual loss
+
+TODO: Define the Allen--Cahn and Cahn--Hilliard residual losses and describe how spectral derivatives are used.
+
+# Experimental protocol
+
+TODO: Explain training, validation, testing, rollout evaluation, and OOD evaluation.
+
+## Training setup
+
+TODO: List optimizer, batch size, learning rate, epochs, model width, number of Fourier modes, and hardware if relevant.
+
+## Metrics
+
+TODO: Define one-step relative error, rollout relative error, energy violations, mass drift, and OOD error.
+
+## Rollout evaluation
+
+TODO: Explain autoregressive rollout $u_0 \to \hat u_1 \to \cdots \to \hat u_T$ and why it is more demanding than one-step prediction.
+
+## Out-of-distribution tests
+
+TODO: Describe OOD tests such as unseen $\varepsilon$, sharper interfaces, higher-frequency initial conditions, and longer rollouts.
+
+# Results: Allen--Cahn
+
+TODO: Present solver sanity checks, baseline FNO performance, energy-aware model performance, and OOD results.
+
+## Solver sanity checks
+
+TODO: Show reference trajectories and energy dissipation for the numerical solver.
+
+## Baseline FNO
+
+TODO: Show one-step and rollout performance for the supervised FNO.
+
+## Energy-aware FNO
+
+TODO: Compare energy-aware training against the baseline using error and energy diagnostics.
+
+## Allen--Cahn OOD tests
+
+TODO: Evaluate whether the learned time-stepper generalizes to harder initial conditions or unseen $\varepsilon$ values.
+
+# Results: Cahn--Hilliard
+
+TODO: Present solver sanity checks, baseline FNO performance, mass/energy-aware model performance, and OOD results.
+
+## Solver sanity checks
+
+TODO: Show reference trajectories, energy dissipation, and mass conservation for the numerical solver.
+
+## Baseline FNO
+
+TODO: Show one-step and rollout performance for the supervised FNO.
+
+## Mass-aware FNO
+
+TODO: Compare mass-aware training against the baseline using error and mass-drift diagnostics.
+
+## Energy + mass-aware FNO
+
+TODO: Test whether combining energy and mass penalties improves long rollout behavior.
+
+## PINO-style residual model
+
+TODO: Present residual-loss experiments if completed, including whether they improved physical consistency or rollout stability.
+
+## Cahn--Hilliard OOD tests
+
+TODO: Evaluate harder initial conditions, unseen $\varepsilon$ values, and longer rollouts.
+
+# Ablation study
+
+TODO: Summarize the main model comparisons in one table and explain the tradeoff between one-step accuracy and physical consistency.
+
+# Discussion
+
+TODO: Interpret the results. Discuss what helped, what failed, and what the experiments suggest about neural operators for structured PDE dynamics.
+
+# Limitations and future work
+
+TODO: Discuss limitations such as 1D scope, dataset size, solver assumptions, periodic boundaries, loss tuning, and possible extensions to 2D or stronger PINO methods.
+
+# Conclusion
+
+TODO: Give a short final summary of the project and the main answer to the research question.
+
+# References
