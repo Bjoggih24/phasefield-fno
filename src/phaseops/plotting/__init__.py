@@ -2,7 +2,7 @@
 
 Import plotting functions from their concrete modules, for example:
 
-    from phaseops.plotting.trajectories import save_trajectory_heatmap
+    from phaseops.plotting.rollouts import save_rollout_heatmaps
 """
 
 __all__: list[str] = []

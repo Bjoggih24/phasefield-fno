@@ -1,0 +1,115 @@
+"""Tests for supervised FNO training utilities."""
+
+from __future__ import annotations
+
+import numpy as np
+import torch
+from torch.optim import AdamW
+
+from phaseops.data.datasets import OneStepDatasetConfig, make_dataloaders
+from phaseops.data.generate import DataGenerationConfig, generate_trajectory_dataset
+from phaseops.losses.supervised import relative_l2_error
+from phaseops.models.fno1d import FNO1D, FNO1DConfig
+from phaseops.training.supervised import evaluate_supervised, train_one_epoch
+
+
+def _make_tiny_dataset():
+    config = DataGenerationConfig(
+        equation="allen_cahn",
+        output_path="unused.npz",
+        seed=123,
+        n_trajectories=4,
+        grid_n=32,
+        grid_length=1.0,
+        dt=1e-4,
+        n_steps=10,
+        save_every=5,
+        params={
+            "epsilon": 0.05,
+            "mobility": 1.0,
+        },
+        initial_condition={
+            "kind": "smooth_random",
+            "modes_min": 2,
+            "modes_max": 4,
+            "amplitude_min": 0.1,
+            "amplitude_max": 0.2,
+            "mean_min": -0.05,
+            "mean_max": 0.05,
+        },
+        splits={
+            "train": 0.5,
+            "val": 0.25,
+            "test": 0.25,
+        },
+    )
+
+    return generate_trajectory_dataset(config)
+
+
+def test_relative_l2_error_is_zero_for_exact_match() -> None:
+    target = torch.randn(4, 32, 1)
+    prediction = target.clone()
+
+    error = relative_l2_error(prediction, target)
+
+    assert torch.isclose(error, torch.tensor(0.0))
+
+
+def test_relative_l2_error_is_finite() -> None:
+    target = torch.randn(4, 32, 1)
+    prediction = torch.zeros_like(target)
+
+    error = relative_l2_error(prediction, target)
+
+    assert torch.isfinite(error)
+
+
+def test_train_one_epoch_and_evaluate_run() -> None:
+    dataset = _make_tiny_dataset()
+    pair_config = OneStepDatasetConfig(
+        include_x=True,
+        include_epsilon=True,
+        include_mobility=False,
+    )
+
+    train_loader, val_loader, _ = make_dataloaders(
+        dataset,
+        batch_size=2,
+        config=pair_config,
+        shuffle_train=False,
+    )
+
+    model = FNO1D(
+        FNO1DConfig(
+            in_channels=3,
+            out_channels=1,
+            modes=8,
+            width=8,
+            n_layers=2,
+            projection_hidden_channels=16,
+        )
+    )
+
+    optimizer = AdamW(model.parameters(), lr=1e-3)
+    device = torch.device("cpu")
+
+    train_metrics = train_one_epoch(
+        model=model,
+        dataloader=train_loader,
+        optimizer=optimizer,
+        device=device,
+    )
+    val_metrics = evaluate_supervised(
+        model=model,
+        dataloader=val_loader,
+        device=device,
+    )
+
+    assert set(train_metrics) == {"loss", "relative_l2"}
+    assert set(val_metrics) == {"loss", "relative_l2"}
+
+    assert np.isfinite(train_metrics["loss"])
+    assert np.isfinite(train_metrics["relative_l2"])
+    assert np.isfinite(val_metrics["loss"])
+    assert np.isfinite(val_metrics["relative_l2"])

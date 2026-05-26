@@ -1,0 +1,195 @@
+"""Autoregressive rollout utilities for trained one-step FNO models."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import TypeAlias
+
+import numpy as np
+import torch
+from numpy.typing import NDArray
+from torch import nn
+
+from phaseops.data.datasets import OneStepDatasetConfig, SplitName
+from phaseops.data.generate import TrajectoryDataset
+
+Array: TypeAlias = NDArray[np.float64]
+Tensor: TypeAlias = torch.Tensor
+
+
+@dataclass(frozen=True)
+class RolloutResult:
+    """Container for one model rollout against one reference trajectory."""
+
+    equation: str
+    trajectory_index: int
+    reference: Array
+    prediction: Array
+    x: Array
+    t: Array
+    epsilon: float
+    mobility: float
+
+
+def select_trajectory_indices(
+    dataset: TrajectoryDataset,
+    *,
+    split: SplitName,
+) -> NDArray[np.int64]:
+    """Return trajectory indices for a split."""
+    if split == "train":
+        return dataset.splits.train
+    if split == "val":
+        return dataset.splits.val
+    if split == "test":
+        return dataset.splits.test
+    if split == "all":
+        return np.arange(dataset.n_trajectories, dtype=np.int64)
+
+    raise ValueError(f"Unknown split {split!r}.")
+
+
+def make_single_step_input(
+    *,
+    u: NDArray[np.floating],
+    x: NDArray[np.floating],
+    epsilon: float,
+    mobility: float,
+    config: OneStepDatasetConfig,
+    device: torch.device,
+) -> Tensor:
+    """
+    Create one model input from a current state.
+
+    Return tensor with shape ``(1, n_grid, n_channels)``.
+    """
+    u_arr = np.asarray(u, dtype=np.float64)
+    x_arr = np.asarray(x, dtype=np.float64)
+
+    if u_arr.ndim != 1:
+        raise ValueError("u must have shape (n_grid,).")
+    if x_arr.shape != u_arr.shape:
+        raise ValueError("x and u must have matching shapes.")
+
+    channels: list[Array] = [u_arr[:, None]]
+
+    if config.include_x:
+        channels.append(x_arr[:, None])
+
+    if config.include_epsilon:
+        channels.append(np.full((u_arr.size, 1), epsilon, dtype=np.float64))
+
+    if config.include_mobility:
+        channels.append(np.full((u_arr.size, 1), mobility, dtype=np.float64))
+
+    input_array = np.concatenate(channels, axis=-1)
+    input_tensor = torch.as_tensor(input_array, dtype=config.dtype, device=device)
+
+    return input_tensor.unsqueeze(0)
+
+
+@torch.no_grad()
+def rollout_fno(
+    *,
+    model: nn.Module,
+    initial_state: NDArray[np.floating],
+    x: NDArray[np.floating],
+    epsilon: float,
+    mobility: float,
+    n_steps: int,
+    config: OneStepDatasetConfig,
+    device: torch.device,
+) -> Array:
+    """
+    Generate an autoregressive FNO rollout.
+
+    The initial state is copied into the first snapshot. Then the model is
+    repeatedly applied to its own prediction.
+    """
+    if n_steps <= 0:
+        raise ValueError("n_steps must be positive.")
+
+    u = np.asarray(initial_state, dtype=np.float64).copy()
+
+    if u.ndim != 1:
+        raise ValueError("initial_state must have shape (n_grid,).")
+
+    prediction = np.empty((n_steps + 1, u.size), dtype=np.float64)
+    prediction[0] = u
+
+    model.eval()
+
+    for step in range(1, n_steps + 1):
+        model_input = make_single_step_input(
+            u=u,
+            x=x,
+            epsilon=epsilon,
+            mobility=mobility,
+            config=config,
+            device=device,
+        )
+
+        model_output = model(model_input)
+
+        if (
+            model_output.ndim != 3
+            or model_output.shape[0] != 1
+            or model_output.shape[-1] != 1
+        ):
+            raise ValueError(
+                "Expected model output shape (1, n_grid, 1), got "
+                f"{tuple(model_output.shape)}."
+            )
+
+        u = (
+            model_output.squeeze(0)
+            .squeeze(-1)
+            .detach()
+            .cpu()
+            .numpy()
+            .astype(np.float64)
+        )
+        prediction[step] = u
+
+    return prediction
+
+
+def rollout_on_trajectory(
+    *,
+    model: nn.Module,
+    dataset: TrajectoryDataset,
+    trajectory_index: int,
+    config: OneStepDatasetConfig,
+    device: torch.device,
+) -> RolloutResult:
+    """Roll out a model on one trajectory from a dataset."""
+    if not 0 <= trajectory_index < dataset.n_trajectories:
+        raise IndexError("trajectory_index out of range.")
+
+    reference = dataset.trajectories[trajectory_index]
+    n_steps = dataset.n_saved - 1
+
+    epsilon = float(dataset.epsilons[trajectory_index])
+    mobility = float(dataset.mobilities[trajectory_index])
+
+    prediction = rollout_fno(
+        model=model,
+        initial_state=reference[0],
+        x=dataset.x,
+        epsilon=epsilon,
+        mobility=mobility,
+        n_steps=n_steps,
+        config=config,
+        device=device,
+    )
+
+    return RolloutResult(
+        equation=dataset.equation,
+        trajectory_index=trajectory_index,
+        reference=reference,
+        prediction=prediction,
+        x=dataset.x,
+        t=dataset.t,
+        epsilon=epsilon,
+        mobility=mobility,
+    )
