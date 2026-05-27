@@ -22,7 +22,7 @@ def save_rollout_heatmaps(
     prefix: str,
     title: str,
 ) -> None:
-    """Save reference, prediction and aboslute-error heatmaps."""
+    """Save reference, prediction and absolute-error heatmaps."""
     ref = np.asarray(reference, dtype=np.float64)
     pred = np.asarray(prediction, dtype=np.float64)
 
@@ -112,7 +112,7 @@ def save_energy_mass_comparison(
     fig, ax_energy = plt.subplots(figsize=(7.0, 4.2))
 
     ax_energy.plot(t, reference_energy, label="Reference energy")
-    ax_energy.plott(t, prediction_energy, linestyle="--", label="Predicted energy")
+    ax_energy.plot(t, prediction_energy, linestyle="--", label="Predicted energy")
     ax_energy.set_xlabel("t")
     ax_energy.set_ylabel("Energy")
 

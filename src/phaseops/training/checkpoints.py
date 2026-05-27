@@ -38,7 +38,11 @@ def load_fno_checkpoint(
     if not checkpoint_path.exists():
         raise FileNotFoundError(f"Checkpoint not found: {checkpoint_path}")
 
-    checkpoint = torch.load(checkpoint_path, map_location=device)
+    checkpoint = torch.load(
+        checkpoint_path,
+        map_location=device,
+        weights_only=True,
+    )
 
     if "model_config" not in checkpoint:
         raise ValueError("Checkpoint is missing 'model_config'.")

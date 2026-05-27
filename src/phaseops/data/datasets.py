@@ -94,7 +94,7 @@ class OneStepPairDataset(Dataset[tuple[torch.Tensor, torch.Tensor]]):
         if split == "test":
             return self.dataset.splits.test
         if split == "all":
-            return np.arange(self.dataseet.n_trajectories, dtype=np.int64)
+            return np.arange(self.dataset.n_trajectories, dtype=np.int64)
 
         raise ValueError(f"Unknown split {split!r}.")
 

@@ -60,7 +60,7 @@ def smooth_random_field(
 
     max_mode = min(modes, grid.n // 2 - 1)
     if max_mode <= 0:
-        raise ValueError("grid.n is too small for random Fourier intial conditions.")
+        raise ValueError("grid.n is too small for random Fourier initial conditions.")
 
     field = np.zeros(grid.n, dtype=np.float64)
 

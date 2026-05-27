@@ -31,7 +31,7 @@ Array: TypeAlias = NDArray[np.float64]
 
 
 def _normalize_axis(axis: int, ndim: int) -> int:
-    """Covert a possibly negative axis into a non-negative axis."""
+    """Convert a possibly negative axis into a non-negative axis."""
     if not -ndim <= axis < ndim:
         raise ValueError(f"axis={axis} is invalid for array with ndim={ndim}.")
 
