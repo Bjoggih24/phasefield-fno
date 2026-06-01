@@ -1,0 +1,56 @@
+equation: cahn_hilliard
+output_path: results/raw/cahn_hilliard_mixture_medium.npz
+seed: 2002
+n_trajectories: 128
+
+grid:
+  n: 128
+  length: 1.0
+
+solver:
+  dt: 1.0e-6
+  n_steps: 1000
+  save_every: 20
+
+params:
+  epsilon:
+    min: 0.035
+    max: 0.060
+    sampling: uniform
+  mobility: 1.0
+
+initial_condition:
+  kind: mixture
+  choices:
+    - kind: small_random_perturbation
+      weight: 0.45
+      base: [-0.15, 0.15]
+      amplitude: [0.005, 0.040]
+
+    - kind: smooth_random
+      weight: 0.25
+      modes: [2, 8]
+      amplitude: [0.020, 0.140]
+      mean: [-0.15, 0.15]
+
+    - kind: random_fourier
+      weight: 0.20
+      min_mode: [2, 4]
+      max_mode: [8, 16]
+      amplitude: [0.020, 0.120]
+      mean: [-0.15, 0.15]
+      spectral_decay: [1.2, 2.5]
+
+    - kind: localized_bump
+      weight: 0.10
+      n_bumps: [1, 4]
+      amplitude: [0.020, 0.120]
+      mean: [-0.10, 0.10]
+      width_min: 0.035
+      width_max: 0.12
+      signed: true
+
+splits:
+  train: 0.70
+  val: 0.15
+  test: 0.15
