@@ -17,6 +17,9 @@ from phaseops.grids import PeriodicGrid1D
 from phaseops.solvers.allen_cahn import solve_allen_cahn
 from phaseops.solvers.cahn_hilliard import solve_cahn_hilliard
 from phaseops.solvers.initial_conditions import (
+    localized_bump_field,
+    multi_tanh_interfaces,
+    random_fourier_field,
     small_random_perturbation,
     smooth_random_field,
     tanh_interface_pair,
@@ -165,6 +168,15 @@ class TrajectoryDataset:
         return int(self.trajectories.shape[2])
 
 
+@dataclass(frozen=True)
+class InitialConditionSample:
+    """One sampled initial condition and its generation metadata."""
+
+    values: Array
+    kind: str
+    parameters: dict[str, Any]
+
+
 def load_generation_config(path: str | Path) -> DataGenerationConfig:
     """Load a data generation config from YAML."""
     with Path(path).open("r", encoding="utf-8") as f:
@@ -274,6 +286,386 @@ def _sample_float_range(
     return float(rng.uniform(low, high))
 
 
+def _sample_float_config_value(
+    rng: np.random.Generator,
+    config: dict[str, Any],
+    *,
+    name: str,
+    default: float,
+) -> float:
+    """
+    Sample a float value from a config entry.
+
+    Supported formats
+    -----------------
+    Legacy min/max format:
+        amplitude_min: 0.1
+        amplitude_max: 0.5
+
+    Constant:
+        amplitude: 0.2
+
+    Two-item range:
+        amplitude: [0.1, 0.5]
+
+    Dictionary:
+        amplitude:
+          min: 0.1
+          max: 0.5
+          sampling: uniform
+
+    Discrete values:
+        amplitude:
+          values: [0.1, 0.2, 0.3]
+    """
+    if name not in config:
+        return _sample_float_range(
+            rng,
+            config,
+            min_key=f"{name}_min",
+            max_key=f"{name}_max",
+            default=default,
+        )
+
+    spec = config[name]
+
+    if isinstance(spec, int | float):
+        return float(spec)
+
+    if isinstance(spec, list | tuple):
+        if len(spec) != 2:
+            raise ValueError(f"{name} range must contain exactly two values.")
+        low = float(spec[0])
+        high = float(spec[1])
+        if high < low:
+            raise ValueError(f"{name} upper bound must be >= lower bound.")
+        return float(rng.uniform(low, high))
+
+    return _sample_scalar_parameter(rng, spec, name=name)
+
+
+def _sample_int_config_value(
+    rng: np.random.Generator, config: dict[str, Any], *, name: str, default: int
+) -> int:
+    """
+    Sample an integer value from a flexible config entry.
+
+    Supported formats
+    -----------------
+    Legacy min/max format:
+        modes_min: 2
+        modes_max: 8
+
+    Constant:
+        modes: 8
+
+    Two-item inclusive range:
+        modes: [2, 8]
+
+    Dictionary:
+        modes:
+          min: 2
+          max: 8
+
+    Discrete values:
+        modes:
+          values: [2, 4, 8]
+    """
+    if name not in config:
+        return _sample_int_range(
+            rng,
+            config,
+            min_key=f"{name}_min",
+            max_key=f"{name}_max",
+            default=default,
+        )
+
+    spec = config[name]
+
+    if isinstance(spec, int):
+        value = int(spec)
+        if value <= 0:
+            raise ValueError(f"{name} must be positive.")
+        return value
+
+    if isinstance(spec, float):
+        value = int(spec)
+        if value <= 0:
+            raise ValueError(f"{name} must be positive.")
+        if not np.isclose(value, spec):
+            raise ValueError(f"{name} must be integer-valued.")
+        return value
+
+    if isinstance(spec, list | tuple):
+        if len(spec) != 2:
+            raise ValueError(f"{name} range must contain exactly two values.")
+        low = int(spec[0])
+        high = int(spec[1])
+        if low <= 0:
+            raise ValueError(f"{name} lower bound must be positive.")
+        if high < low:
+            raise ValueError(f"{name} upper bound must be >= lower bound.")
+        return int(rng.integers(low, high + 1))
+
+    if not isinstance(spec, dict):
+        raise ValueError(f"Invalid integer specification for {name!r}.")
+
+    if "values" in spec:
+        values = np.asarray(spec["values"], dtype=np.int64)
+        if values.size == 0:
+            raise ValueError(f"{name}.values must be non-empty.")
+        if np.any(values <= 0):
+            raise ValueError(f"{name}.values must be positive.")
+        return int(rng.choice(values))
+
+    low = int(spec["min"])
+    high = int(spec["max"])
+
+    if low <= 0:
+        raise ValueError(f"{name}.min must be positive.")
+    if high < low:
+        raise ValueError(f"{name}.max must be >= {name}.min.")
+
+    return int(rng.integers(low, high + 1))
+
+
+def sample_initial_condition(
+    *,
+    grid: PeriodicGrid1D,
+    equation: str,
+    epsilon: float,
+    config: dict[str, Any],
+    seed: int,
+) -> InitialConditionSample:
+    """Sample one initial condition and return values plus metadata."""
+    rng = np.random.default_rng(seed)
+    kind = str(config.get("kind", "smooth_random"))
+
+    if kind == "mixture":
+        choices = config.get("choices")
+        if not isinstance(choices, list) or len(choices) == 0:
+            raise ValueError("mixture initial condition requires non-empty choices.")
+
+        weights = np.asarray(
+            [float(choice.get("weight", 1.0)) for choice in choices],
+            dtype=np.float64,
+        )
+
+        if np.any(weights < 0.0):
+            raise ValueError("mixture weights must be non-negative.")
+        if float(np.sum(weights)) <= 0.0:
+            raise ValueError("At least one mixture weight must be positive.")
+
+        probablities = weights / np.sum(weights)
+        choice_index = int(rng.choice(len(choices), p=probablities))
+        choice_config = dict(choices[choice_index])
+
+        # Remove weight before recursively sampling the chosen IC.
+        choice_config.pop("weight", None)
+
+        child_seed = int(rng.integers(0, np.iinfo(np.int32).max))
+        child_sample = sample_initial_condition(
+            grid=grid,
+            equation=equation,
+            epsilon=epsilon,
+            config=choice_config,
+            seed=child_seed,
+        )
+
+        parameters = dict(child_sample.parameters)
+        parameters["mixture_choice_index"] = choice_index
+        parameters["mixture_child_seed"] = child_seed
+
+        return InitialConditionSample(
+            values=child_sample.values,
+            kind=child_sample.kind,
+            parameters=parameters,
+        )
+
+    if kind == "smooth_random":
+        modes = _sample_int_config_value(rng, config, name="modes", default=8)
+        amplitude = _sample_float_config_value(
+            rng, config, name="amplitude", default=0.5
+        )
+        mean = _sample_float_config_value(rng, config, name="mean", default=0.0)
+
+        return InitialConditionSample(
+            values=smooth_random_field(
+                grid,
+                modes=modes,
+                amplitude=amplitude,
+                mean=mean,
+                seed=seed,
+            ),
+            kind=kind,
+            parameters={
+                "modes": modes,
+                "amplitude": amplitude,
+                "mean": mean,
+            },
+        )
+
+    if kind == "random_fourier":
+        min_mode = _sample_int_config_value(rng, config, name="min_mode", default=1)
+        max_mode = _sample_int_config_value(rng, config, name="max_mode", default=16)
+        amplitude = _sample_float_config_value(
+            rng,
+            config,
+            name="amplitude",
+            default=0.5,
+        )
+        mean = _sample_float_config_value(rng, config, name="mean", default=0.0)
+        spectral_decay = _sample_float_config_value(
+            rng, config, name="spectral_decay", default=1.0
+        )
+
+        return InitialConditionSample(
+            values=random_fourier_field(
+                grid,
+                min_mode=min_mode,
+                max_mode=max_mode,
+                amplitude=amplitude,
+                mean=mean,
+                spectral_decay=spectral_decay,
+                seed=seed,
+            ),
+            kind=kind,
+            parameters={
+                "min_mode": min_mode,
+                "max_mode": max_mode,
+                "amplitude": amplitude,
+                "mean": mean,
+                "spectral_decay": spectral_decay,
+            },
+        )
+
+    if kind == "small_random_perturbation":
+        base = _sample_float_config_value(rng, config, name="base", default=0.0)
+        amplitude = _sample_float_config_value(
+            rng, config, name="amplitude", default=0.01
+        )
+
+        return InitialConditionSample(
+            values=small_random_perturbation(
+                grid,
+                base=base,
+                amplitude=amplitude,
+                seed=seed,
+            ),
+            kind=kind,
+            parameters={
+                "base": base,
+                "amplitude": amplitude,
+            },
+        )
+
+    if kind == "tanh_interface_pair":
+        left = _sample_float_config_value(
+            rng,
+            config,
+            name="left",
+            default=0.25 * grid.length,
+        )
+        right = _sample_float_config_value(
+            rng,
+            config,
+            name="right",
+            default=0.75 * grid.length,
+        )
+
+        return InitialConditionSample(
+            values=tanh_interface_pair(
+                grid,
+                epsilon=epsilon,
+                left=left,
+                right=right,
+            ),
+            kind=kind,
+            parameters={
+                "epsilon": epsilon,
+                "left": left,
+                "right": right,
+            },
+        )
+
+    if kind == "multi_tanh_interfaces":
+        n_pairs = _sample_int_config_value(rng, config, name="n_pairs", default=2)
+
+        shift = None
+        if "shift" in config:
+            shift = _sample_float_config_value(
+                rng,
+                config,
+                name="shift",
+                default=0.0,
+            )
+
+        return InitialConditionSample(
+            values=multi_tanh_interfaces(
+                grid,
+                epsilon=epsilon,
+                n_pairs=n_pairs,
+                shift=shift,
+                seed=seed,
+            ),
+            kind=kind,
+            parameters={
+                "epsilon": epsilon,
+                "n_pairs": n_pairs,
+                "shift": shift,
+            },
+        )
+
+    if kind == "localized_bump":
+        n_bumps = _sample_int_config_value(rng, config, name="n_bumps", default=3)
+        amplitude = _sample_float_config_value(
+            rng,
+            config,
+            name="amplitude",
+            default=0.5,
+        )
+        mean = _sample_float_config_value(rng, config, name="mean", default=0.0)
+        width_min = _sample_float_config_value(
+            rng,
+            config,
+            name="width_min",
+            default=0.03,
+        )
+        width_max = _sample_float_config_value(
+            rng,
+            config,
+            name="width_max",
+            default=0.12,
+        )
+        signed = bool(config.get("signed", True))
+
+        return InitialConditionSample(
+            values=localized_bump_field(
+                grid,
+                n_bumps=n_bumps,
+                amplitude=amplitude,
+                mean=mean,
+                width_min=width_min,
+                width_max=width_max,
+                signed=signed,
+                seed=seed,
+            ),
+            kind=kind,
+            parameters={
+                "n_bumps": n_bumps,
+                "amplitude": amplitude,
+                "mean": mean,
+                "width_min": width_min,
+                "width_max": width_max,
+                "signed": signed,
+            },
+        )
+
+    raise ValueError(
+        f"Unknown initial condition kind {kind!r} for equation {equation!r}."
+    )
+
+
 def make_initial_condition(
     *,
     grid: PeriodicGrid1D,
@@ -282,73 +674,19 @@ def make_initial_condition(
     config: dict[str, Any],
     seed: int,
 ) -> Array:
-    """Generate one initial condition from config."""
-    rng = np.random.default_rng(seed)
-    kind = str(config.get("kind", "smooth_random"))
+    """
+    Generate one initial condition from config.
 
-    if kind == "smooth_random":
-        modes = _sample_int_range(
-            rng,
-            config,
-            min_key="modes_min",
-            max_key="modes_max",
-            default=8,
-        )
-        amplitude = _sample_float_range(
-            rng,
-            config,
-            min_key="amplitude_min",
-            max_key="amplitude_max",
-            default=0.5,
-        )
-        mean = _sample_float_range(
-            rng,
-            config,
-            min_key="mean_min",
-            max_key="mean_max",
-            default=0.0,
-        )
-
-        return smooth_random_field(
-            grid,
-            modes=modes,
-            amplitude=amplitude,
-            mean=mean,
-            seed=seed,
-        )
-
-    if kind == "small_random_perturbation":
-        base = _sample_float_range(
-            rng,
-            config,
-            min_key="base_min",
-            max_key="base_max",
-            default=0.0,
-        )
-        amplitude = _sample_float_range(
-            rng,
-            config,
-            min_key="amplitude_min",
-            max_key="amplitude_max",
-            default=0.01,
-        )
-
-        return small_random_perturbation(
-            grid,
-            base=base,
-            amplitude=amplitude,
-            seed=seed,
-        )
-
-    if kind == "tanh_interface_pair":
-        left = float(config.get("left", 0.25 * grid.length))
-        right = float(config.get("right", 0.75 * grid.length))
-
-        return tanh_interface_pair(grid, epsilon=epsilon, left=left, right=right)
-
-    raise ValueError(
-        f"Unknown initial condition kind {kind!r} for equation {equation!r}."
-    )
+    This wrapper preserves the old public behavior. Use
+    ``sample_initial_condition`` when metadata is needed.
+    """
+    return sample_initial_condition(
+        grid=grid,
+        equation=equation,
+        epsilon=epsilon,
+        config=config,
+        seed=seed,
+    ).values
 
 
 def _solve_one_trajectory(
@@ -384,6 +722,7 @@ def generate_trajectory_dataset(config: DataGenerationConfig) -> TrajectoryDatas
     epsilons = np.empty(config.n_trajectories, dtype=np.float64)
     mobilities = np.empty(config.n_trajectories, dtype=np.float64)
     seeds = np.empty(config.n_trajectories, dtype=np.int64)
+    trajectory_metadata: list[dict[str, Any]] = []
 
     epsilon_spec = config.params.get("epsilon", 0.05)
     mobility_spec = config.params.get("mobility", 1.0)
@@ -395,13 +734,14 @@ def generate_trajectory_dataset(config: DataGenerationConfig) -> TrajectoryDatas
         mobility = _sample_scalar_parameter(rng, mobility_spec, name="mobility")
 
         params = PhaseFieldParams(epsilon=epsilon, mobility=mobility)
-        u0 = make_initial_condition(
+        ic_sample = sample_initial_condition(
             grid=grid,
             equation=config.equation,
             epsilon=epsilon,
             config=config.initial_condition,
             seed=trajectory_seed,
         )
+        u0 = ic_sample.values
 
         trajectories[i] = _solve_one_trajectory(
             equation=config.equation,
@@ -414,6 +754,19 @@ def generate_trajectory_dataset(config: DataGenerationConfig) -> TrajectoryDatas
         epsilons[i] = epsilon
         mobilities[i] = mobility
         seeds[i] = trajectory_seed
+
+        trajectory_metadata.append(
+            {
+                "trajectory_index": i,
+                "seed": trajectory_seed,
+                "epsilon": epsilon,
+                "mobility": mobility,
+                "initial_condition": {
+                    "kind": ic_sample.kind,
+                    "parameters": ic_sample.parameters,
+                },
+            }
+        )
 
     splits = make_random_splits(
         config.n_trajectories,
@@ -441,6 +794,7 @@ def generate_trajectory_dataset(config: DataGenerationConfig) -> TrajectoryDatas
         },
         "params": config.params,
         "initial_condition": config.initial_condition,
+        "trajectory_metadata": trajectory_metadata,
         "splits": config.splits,
     }
 
@@ -488,6 +842,21 @@ def summarize_dataset(dataset: TrajectoryDataset) -> dict[str, Any]:
         final_masses.append(float(mass_values[-1]))
         max_abs_mass_drifts.append(float(np.max(np.abs(mass_values - mass_values[0]))))
 
+    ic_kind_counts: dict[str, int] = {}
+    trajectory_metadata = dataset.metadata.get("trajectory_metadata", [])
+
+    if isinstance(trajectory_metadata, list):
+        for item in trajectory_metadata:
+            if not isinstance(item, dict):
+                continue
+
+            ic_info = item.get("initial_condition", {})
+            if not isinstance(ic_info, dict):
+                continue
+
+            kind = str(ic_info.get("kind", "unknown"))
+            ic_kind_counts[kind] = ic_kind_counts.get(kind, 0) + 1
+
     return {
         "equation": dataset.equation,
         "n_trajectories": dataset.n_trajectories,
@@ -507,4 +876,82 @@ def summarize_dataset(dataset: TrajectoryDataset) -> dict[str, Any]:
         "n_train": int(dataset.splits.train.size),
         "n_val": int(dataset.splits.val.size),
         "n_test": int(dataset.splits.test.size),
+        "ic_kind_counts": ic_kind_counts,
     }
+
+
+# def make_initial_condition(
+#     *,
+#     grid: PeriodicGrid1D,
+#     equation: str,
+#     epsilon: float,
+#     config: dict[str, Any],
+#     seed: int,
+# ) -> Array:
+#     """Generate one initial condition from config."""
+#     rng = np.random.default_rng(seed)
+#     kind = str(config.get("kind", "smooth_random"))
+
+#     if kind == "smooth_random":
+#         modes = _sample_int_range(
+#             rng,
+#             config,
+#             min_key="modes_min",
+#             max_key="modes_max",
+#             default=8,
+#         )
+#         amplitude = _sample_float_range(
+#             rng,
+#             config,
+#             min_key="amplitude_min",
+#             max_key="amplitude_max",
+#             default=0.5,
+#         )
+#         mean = _sample_float_range(
+#             rng,
+#             config,
+#             min_key="mean_min",
+#             max_key="mean_max",
+#             default=0.0,
+#         )
+
+#         return smooth_random_field(
+#             grid,
+#             modes=modes,
+#             amplitude=amplitude,
+#             mean=mean,
+#             seed=seed,
+#         )
+
+#     if kind == "small_random_perturbation":
+#         base = _sample_float_range(
+#             rng,
+#             config,
+#             min_key="base_min",
+#             max_key="base_max",
+#             default=0.0,
+#         )
+#         amplitude = _sample_float_range(
+#             rng,
+#             config,
+#             min_key="amplitude_min",
+#             max_key="amplitude_max",
+#             default=0.01,
+#         )
+
+#         return small_random_perturbation(
+#             grid,
+#             base=base,
+#             amplitude=amplitude,
+#             seed=seed,
+#         )
+
+#     if kind == "tanh_interface_pair":
+#         left = float(config.get("left", 0.25 * grid.length))
+#         right = float(config.get("right", 0.75 * grid.length))
+
+#         return tanh_interface_pair(grid, epsilon=epsilon, left=left, right=right)
+
+#     raise ValueError(
+#         f"Unknown initial condition kind {kind!r} for equation {equation!r}."
+#     )

@@ -4,7 +4,13 @@ from __future__ import annotations
 
 import numpy as np
 
-from phaseops.data.generate import DataGenerationConfig, generate_trajectory_dataset
+from phaseops.data.generate import (
+    DataGenerationConfig,
+    generate_trajectory_dataset,
+    make_initial_condition,
+    sample_initial_condition,
+    summarize_dataset,
+)
 from phaseops.data.storage import load_trajectory_dataset, save_trajectory_dataset
 
 
@@ -133,3 +139,241 @@ def test_save_and_load_dataset_roundtrip(tmp_path) -> None:
     np.testing.assert_array_equal(loaded.splits.train, dataset.splits.train)
     np.testing.assert_array_equal(loaded.splits.val, dataset.splits.val)
     np.testing.assert_array_equal(loaded.splits.test, dataset.splits.test)
+
+
+def test_generate_dataset_with_random_fourier_initial_condition() -> None:
+    config = DataGenerationConfig(
+        equation="allen_cahn",
+        output_path="unused.npz",
+        seed=123,
+        n_trajectories=4,
+        grid_n=32,
+        grid_length=1.0,
+        dt=1e-4,
+        n_steps=10,
+        save_every=5,
+        params={
+            "epsilon": 0.05,
+            "mobility": 1.0,
+        },
+        initial_condition={
+            "kind": "random_fourier",
+            "min_mode": 2,
+            "max_mode": 6,
+            "amplitude": [0.1, 0.2],
+            "mean": [-0.05, 0.05],
+            "spectral_decay": 1.0,
+        },
+        splits={
+            "train": 0.5,
+            "val": 0.25,
+            "test": 0.25,
+        },
+    )
+
+    dataset = generate_trajectory_dataset(config)
+
+    assert dataset.trajectories.shape == (4, 3, 32)
+    assert np.isfinite(dataset.trajectories).all()
+
+    trajectory_metadata = dataset.metadata["trajectory_metadata"]
+    assert len(trajectory_metadata) == 4
+
+    kinds = {item["initial_condition"]["kind"] for item in trajectory_metadata}
+    assert kinds == {"random_fourier"}
+
+
+def test_generate_dataset_with_mixture_initial_condition() -> None:
+    config = DataGenerationConfig(
+        equation="allen_cahn",
+        output_path="unused.npz",
+        seed=321,
+        n_trajectories=8,
+        grid_n=32,
+        grid_length=1.0,
+        dt=1e-4,
+        n_steps=10,
+        save_every=5,
+        params={
+            "epsilon": 0.05,
+            "mobility": 1.0,
+        },
+        initial_condition={
+            "kind": "mixture",
+            "choices": [
+                {
+                    "kind": "smooth_random",
+                    "weight": 1.0,
+                    "modes": [2, 4],
+                    "amplitude": [0.1, 0.2],
+                    "mean": [-0.05, 0.05],
+                },
+                {
+                    "kind": "random_fourier",
+                    "weight": 1.0,
+                    "min_mode": 2,
+                    "max_mode": 6,
+                    "amplitude": [0.1, 0.2],
+                    "mean": [-0.05, 0.05],
+                    "spectral_decay": 1.0,
+                },
+                {
+                    "kind": "localized_bump",
+                    "weight": 1.0,
+                    "n_bumps": [2, 4],
+                    "amplitude": [0.1, 0.2],
+                    "mean": [-0.05, 0.05],
+                    "width_min": 0.03,
+                    "width_max": 0.08,
+                },
+            ],
+        },
+        splits={"train": 0.5, "val": 0.25, "test": 0.25},
+    )
+
+    dataset = generate_trajectory_dataset(config)
+
+    assert dataset.trajectories.shape == (8, 3, 32)
+    assert np.isfinite(dataset.trajectories).all()
+
+    trajectory_metadata = dataset.metadata["trajectory_metadata"]
+    assert len(trajectory_metadata) == 8
+
+    kinds = [item["initial_condition"]["kind"] for item in trajectory_metadata]
+
+    assert set(kinds).issubset({"smooth_random", "random_fourier", "localized_bump"})
+
+    for item in trajectory_metadata:
+        params = item["initial_condition"]["parameters"]
+        assert "mixture_choice_index" in params
+        assert "mixture_child_seed" in params
+
+
+def test_mixture_data_generation_is_deterministic() -> None:
+    config = DataGenerationConfig(
+        equation="allen_cahn",
+        output_path="unused.npz",
+        seed=456,
+        n_trajectories=4,
+        grid_n=32,
+        grid_length=1.0,
+        dt=1e-6,
+        n_steps=10,
+        save_every=5,
+        params={
+            "epsilon": 0.05,
+            "mobility": 1.0,
+        },
+        initial_condition={
+            "kind": "mixture",
+            "choices": [
+                {
+                    "kind": "small_random_perturbation",
+                    "weight": 1.0,
+                    "base": [-0.05, 0.05],
+                    "amplitude": [0.01, 0.02],
+                },
+                {
+                    "kind": "random_fourier",
+                    "weight": 1.0,
+                    "min_mode": 2,
+                    "max_mode": 6,
+                    "amplitude": [0.01, 0.03],
+                    "mean": [-0.05, 0.05],
+                    "spectral_decay": 2.0,
+                },
+            ],
+        },
+        splits={
+            "train": 0.5,
+            "val": 0.25,
+            "test": 0.25,
+        },
+    )
+
+    dataset_1 = generate_trajectory_dataset(config)
+    dataset_2 = generate_trajectory_dataset(config)
+
+    np.testing.assert_allclose(dataset_1.trajectories, dataset_2.trajectories)
+    np.testing.assert_allclose(dataset_1.epsilons, dataset_2.epsilons)
+    np.testing.assert_array_equal(dataset_1.seeds, dataset_2.seeds)
+    assert (
+        dataset_1.metadata["trajectory_metadata"]
+        == dataset_2.metadata["trajectory_metadata"]
+    )
+
+
+def test_summarize_dataset_includes_ic_kind_counts() -> None:
+    config = DataGenerationConfig(
+        equation="allen_cahn",
+        output_path="unused.npz",
+        seed=123,
+        n_trajectories=4,
+        grid_n=32,
+        grid_length=1.0,
+        dt=1e-4,
+        n_steps=10,
+        save_every=5,
+        params={
+            "epsilon": 0.05,
+            "mobility": 1.0,
+        },
+        initial_condition={
+            "kind": "random_fourier",
+            "min_mode": 2,
+            "max_mode": 6,
+            "amplitude": 0.1,
+            "mean": 0.0,
+            "spectral_decay": 1.0,
+        },
+        splits={
+            "train": 0.5,
+            "val": 0.25,
+            "test": 0.25,
+        },
+    )
+
+    dataset = generate_trajectory_dataset(config)
+    summary = summarize_dataset(dataset)
+
+    assert summary["ic_kind_counts"] == {"random_fourier": 4}
+
+
+def test_make_initial_condition_wrapper_returns_array() -> None:
+    from phaseops.grids import PeriodicGrid1D
+
+    grid = PeriodicGrid1D(n=32, length=1.0)
+
+    u0 = make_initial_condition(
+        grid=grid,
+        equation="allen_cahn",
+        epsilon=0.05,
+        config={
+            "kind": "random_fourier",
+            "min_mode": 2,
+            "max_mode": 6,
+            "amplitude": 0.1,
+            "mean": 0.0,
+            "spectral_decay": 1.0,
+        },
+        seed=123,
+    )
+
+    sample = sample_initial_condition(
+        grid=grid,
+        equation="allen_cahn",
+        epsilon=0.05,
+        config={
+            "kind": "random_fourier",
+            "min_mode": 2,
+            "max_mode": 6,
+            "amplitude": 0.1,
+            "mean": 0.0,
+            "spectral_decay": 1.0,
+        },
+        seed=123,
+    )
+
+    assert u0.shape == (grid.n,)
+    np.testing.assert_allclose(u0, sample.values)
+    assert sample.kind == "random_fourier"
