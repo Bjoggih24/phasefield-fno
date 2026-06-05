@@ -435,75 +435,75 @@ def train_supervised_fno(
                 metrics=val_metrics,
             )
 
-        last_test_metrics = evaluate_supervised(
-            model=model,
-            dataloader=test_loader,
-            device=device,
-            prediction_mode=config.prediction_mode,
+    last_test_metrics = evaluate_supervised(
+        model=model,
+        dataloader=test_loader,
+        device=device,
+        prediction_mode=config.prediction_mode,
+    )
+
+    save_checkpoint(
+        output_dir / "last_model.pt",
+        model=model,
+        optimizer=optimizer,
+        training_config=config,
+        epoch=config.n_epochs,
+        metrics=last_test_metrics,
+    )
+
+    best_checkpoint_path = output_dir / "best_model.pt"
+    best_checkpoint = torch.load(
+        best_checkpoint_path,
+        map_location=device,
+        weights_only=True,
+    )
+
+    if "model_state_dict" not in best_checkpoint:
+        raise ValueError("Best checkpoint is missing 'model_state_dict'.")
+
+    model.load_state_dict(best_checkpoint["model_state_dict"])
+    model.to(device)
+
+    best_test_metrics = evaluate_supervised(
+        model=model,
+        dataloader=test_loader,
+        device=device,
+        prediction_mode=config.prediction_mode,
+    )
+
+    best_epoch = int(best_checkpoint.get("epoch", -1))
+
+    if verbose:
+        print(
+            "Best checkpoint test metrics | "
+            f"epoch {best_epoch:04d} | "
+            f"loss {best_test_metrics['loss']:.6e} | "
+            f"relL2 {best_test_metrics['relative_l2']:.6e}"
+        )
+        print(
+            "Last checkpoint test metrics | "
+            f"epoch {config.n_epochs:04d} | "
+            f"loss {last_test_metrics['loss']:.6e} | "
+            f"relL2 {last_test_metrics['relative_l2']:.6e}"
         )
 
-        save_checkpoint(
-            output_dir / "last_model.pt",
-            model=model,
-            optimizer=optimizer,
-            training_config=config,
-            epoch=config.n_epochs,
-            metrics=last_test_metrics,
-        )
+    save_history_csv(output_dir / "history.csv", history)
 
-        best_checkpoint_path = output_dir / "best_model.pt"
-        best_checkpoint = torch.load(
-            best_checkpoint_path,
-            map_location=device,
-            weights_only=True,
-        )
+    save_metrics_json(output_dir / "best_test_metrics.json", best_test_metrics)
+    save_metrics_json(output_dir / "last_test_metrics.json", last_test_metrics)
 
-        if "model_state_dict" not in best_checkpoint:
-            raise ValueError("Best checkpoint is missing 'model_state_dict'.")
+    test_summary = {
+        "selected_checkpoint": "best_model.pt",
+        "best_checkpoint_epoch": best_epoch,
+        "last_checkpoint_epoch": config.n_epochs,
+        "best_test_metrics": best_test_metrics,
+        "last_test_metrics": last_test_metrics,
+    }
 
-        model.load_state_dict(best_checkpoint["model_state_dict"])
-        model.to(device)
+    save_metrics_json(output_dir / "test_metrics_summary.json", test_summary)
 
-        best_test_metrics = evaluate_supervised(
-            model=model,
-            dataloader=test_loader,
-            device=device,
-            prediction_mode=config.prediction_mode,
-        )
+    # Backwards-compatible name. From now on this refers to the selected
+    # checkpoint, i.e. the best validation checkpoint.
+    save_metrics_json(output_dir / "test_metrics.json", best_test_metrics)
 
-        best_epoch = int(best_checkpoint.get("epoch", -1))
-
-        if verbose:
-            print(
-                "Best checkpoint test metrics | "
-                f"epoch {best_epoch:04d} | "
-                f"loss {best_test_metrics['loss']:.6e} | "
-                f"relL2 {best_test_metrics['relative_l2']:.6e}"
-            )
-            print(
-                "Last checkpoint test metrics | "
-                f"epoch {config.n_epochs:04d} | "
-                f"loss {last_test_metrics['loss']:.6e} | "
-                f"relL2 {last_test_metrics['relative_l2']:.6e}"
-            )
-
-        save_history_csv(output_dir / "history.csv", history)
-
-        save_metrics_json(output_dir / "best_test_metrics.json", best_test_metrics)
-        save_metrics_json(output_dir / "last_test_metrics.json", last_test_metrics)
-
-        test_summary = {
-            "selected_checkpoint": "best_model.pt",
-            "best_checkpoint_epoch": best_epoch,
-            "last_checkpoint_epoch": config.n_epochs,
-            "best_test_metrics": best_test_metrics,
-            "last_test_metrics": last_test_metrics,
-        }
-
-        save_metrics_json(output_dir / "test_metrics_summary.json", test_summary)
-
-        # Backwards-compatible name. From now on this refers to the selected
-        # checkpoint, i.e. the best validation checkpoint.
-        save_metrics_json(output_dir / "test_metrics.json", best_test_metrics)
-
-        return model, history
+    return model, history
