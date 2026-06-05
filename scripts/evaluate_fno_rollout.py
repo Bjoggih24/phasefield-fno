@@ -29,7 +29,12 @@ from phaseops.plotting.rollouts import (
 )
 from phaseops.training.checkpoints import load_fno_checkpoint
 from phaseops.training.rollout import rollout_on_trajectory, select_trajectory_indices
-from phaseops.training.supervised import build_one_step_config, resolve_device
+from phaseops.training.supervised import (
+    PredictionMode,
+    build_one_step_config,
+    resolve_device,
+    validate_prediction_mode,
+)
 
 
 @dataclass(frozen=True)
@@ -43,12 +48,15 @@ class RolloutEvaluationConfig:
     split: SplitName
     n_examples: int
     one_step: dict[str, Any]
+    prediction_mode: str
 
     def __post_init__(self) -> None:
         if self.n_examples <= 0:
             raise ValueError("n_examples must be positive.")
         if self.split not in {"train", "val", "test", "all"}:
             raise ValueError("split must be one of 'train', 'val', 'test', 'all'.")
+        if self.prediction_mode not in {"auto", "direct", "residual"}:
+            raise ValueError("prediction_mode must be 'auto', 'direct', or 'residual'.")
 
     @classmethod
     def from_dict(cls, raw: dict[str, Any]) -> RolloutEvaluationConfig:
@@ -61,6 +69,7 @@ class RolloutEvaluationConfig:
             split=str(raw.get("split", "test")),
             n_examples=int(raw.get("n_examples", 3)),
             one_step=dict(raw.get("one_step", {})),
+            prediction_mode=str(raw.get("prediction_mode", "auto")),
         )
 
 
@@ -84,6 +93,28 @@ def load_rollout_evaluation_config(path: str | Path) -> RolloutEvaluationConfig:
         raise ValueError("Evaluation config must contain a YAML mapping.")
 
     return RolloutEvaluationConfig.from_dict(raw)
+
+
+def infer_prediction_mode_from_checkpoint(
+    checkpoint: dict[str, Any],
+    *,
+    requested_mode: str,
+) -> PredictionMode:
+    """Resolve rollout prediction mode from config/checkpoint."""
+    if requested_mode != "auto":
+        return validate_prediction_mode(requested_mode)
+
+    training_config = checkpoint.get("training_config", {})
+
+    if isinstance(training_config, dict):
+        if "prediction_mode" in training_config:
+            return validate_prediction_mode(str(training_config["prediction_mode"]))
+
+        nested_training = training_config.get("training", {})
+        if isinstance(nested_training, dict) and "prediction_mode" in nested_training:
+            return validate_prediction_mode(str(nested_training["prediction_mode"]))
+
+    return "direct"
 
 
 def _write_metrics_csv(path: str | Path, rows: list[dict[str, float | int]]) -> None:
@@ -131,6 +162,10 @@ def main() -> None:
 
     dataset = load_trajectory_dataset(config.dataset_path)
     model, checkpoint = load_fno_checkpoint(config.checkpoint_path, device=device)
+    prediction_mode = infer_prediction_mode_from_checkpoint(
+        checkpoint,
+        requested_mode=config.prediction_mode,
+    )
 
     one_step_config = build_one_step_config(config.one_step)
 
@@ -149,6 +184,7 @@ def main() -> None:
 
     print(f"Device: {device}")
     print(f"Dataset: {config.dataset_path}")
+    print(f"Prediction mode: {prediction_mode}")
     print(f"Checkpoint: {config.checkpoint_path}")
     print(f"Output directory: {output_dir}")
     print(f"Split: {config.split}")
@@ -161,6 +197,7 @@ def main() -> None:
             trajectory_index=int(trajectory_index),
             config=one_step_config,
             device=device,
+            prediction_mode=prediction_mode,
         )
 
         params = PhaseFieldParams(epsilon=result.epsilon, mobility=result.mobility)
@@ -185,6 +222,7 @@ def main() -> None:
 
         row: dict[str, float | int] = {
             "trajectory_index": int(trajectory_index),
+            "prediction_mode": prediction_mode,
             "epsilon": float(result.epsilon),
             "mobility": float(result.mobility),
             **summarize_rollout_errors(result.prediction, result.reference),
@@ -243,6 +281,7 @@ def main() -> None:
     summary = {
         "dataset_path": config.dataset_path,
         "checkpoint_path": config.checkpoint_path,
+        "prediction_mode": prediction_mode,
         "split": config.split,
         "n_evaluated": int(len(rows)),
         "checkpoint_epoch": int(checkpoint.get("epoch", -1)),

@@ -7,7 +7,7 @@ import json
 import random
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, TypeAlias
+from typing import Any, Literal, TypeAlias
 
 import numpy as np
 import torch
@@ -26,6 +26,7 @@ from phaseops.models.fno1d import FNO1D, FNO1DConfig
 
 Tensor: TypeAlias = torch.Tensor
 HistoryRow = dict[str, int | float]
+PredictionMode = Literal["direct", "residual"]
 
 
 @dataclass(frozen=True)
@@ -43,6 +44,7 @@ class SupervisedFNOTrainingConfig:
     weight_decay: float
     shuffle_train: bool
     num_workers: int
+    prediction_mode: PredictionMode
 
     one_step: dict[str, Any]
     model: dict[str, Any]
@@ -58,6 +60,7 @@ class SupervisedFNOTrainingConfig:
             raise ValueError("weight_decay must be non-negative.")
         if self.num_workers < 0:
             raise ValueError("num_workers must be non-negative.")
+        validate_prediction_mode(self.prediction_mode)
 
     @classmethod
     def from_dict(cls, raw: dict[str, Any]) -> SupervisedFNOTrainingConfig:
@@ -77,6 +80,9 @@ class SupervisedFNOTrainingConfig:
             num_workers=int(training.get("num_workers", 0)),
             one_step=dict(raw.get("one_step", {})),
             model=dict(raw.get("model", {})),
+            prediction_mode=validate_prediction_mode(
+                str(training.get("prediction_mode", "direct"))
+            ),
         )
 
 
@@ -112,6 +118,54 @@ def resolve_device(device: str) -> torch.device:
         raise ValueError("CUDA was requested but is not available.")
 
     return requested
+
+
+def validate_prediction_mode(mode: str) -> PredictionMode:
+    """Validate and normalize prediction mode."""
+    if mode == "direct":
+        return "direct"
+    if mode == "residual":
+        return "residual"
+
+    raise ValueError("prediction_mode must be either 'direct' or 'residual'.")
+
+
+def apply_prediction_mode(
+    *,
+    raw_output: Tensor,
+    inputs: Tensor,
+    prediction_mode: PredictionMode,
+) -> Tensor:
+    """
+    Convert raw model output into next-state prediction.
+
+    In direct mode, the model directly predicts u_{k+1}.
+
+    In residual mode, the model predicts a correction delta_u, and the
+    next-state prediction is u_k + delta_u. The current state u_k is assumed
+    to be the first input channel.
+    """
+    if raw_output.ndim != 3:
+        raise ValueError("raw_output must have shape (batch, n_grid, out_channels).")
+    if inputs.ndim != 3:
+        raise ValueError("inputs must have shape (batch, n_grid, in_channels).")
+    if raw_output.shape[0] != inputs.shape[0] or raw_output.shape[1] != inputs.shape[1]:
+        raise ValueError(
+            "raw_output and inputs must agree on batch and grid dimensions."
+        )
+
+    if prediction_mode == "direct":
+        return raw_output
+
+    if prediction_mode == "residual":
+        current_state = inputs[..., 0:1]
+        if current_state.shape != raw_output.shape:
+            raise ValueError(
+                "Residual mode requires raw_output shape to match current-state shape."
+            )
+        return current_state + raw_output
+
+    raise ValueError(f"Unknown prediction_mode {prediction_mode!r}.")
 
 
 def build_one_step_config(raw: dict[str, Any]) -> OneStepDatasetConfig:
@@ -153,6 +207,7 @@ def train_one_epoch(
     dataloader: DataLoader,
     optimizer: torch.optim.Optimizer,
     device: torch.device,
+    prediction_mode: PredictionMode = "direct",
 ) -> dict[str, float]:
     """Train for one epoch and return averaged metrics."""
     model.train()
@@ -167,7 +222,12 @@ def train_one_epoch(
 
         optimizer.zero_grad(set_to_none=True)
 
-        predictions = model(inputs)
+        raw_predictions = model(inputs)
+        predictions = apply_prediction_mode(
+            raw_output=raw_predictions,
+            inputs=inputs,
+            prediction_mode=prediction_mode,
+        )
         loss = mse_loss(predictions, targets)
         rel_l2 = relative_l2_error(predictions, targets)
 
@@ -193,6 +253,7 @@ def evaluate_supervised(
     model: nn.Module,
     dataloader: DataLoader,
     device: torch.device,
+    prediction_mode: PredictionMode = "direct",
 ) -> dict[str, float]:
     """Evaluate a supervised model and return averaged metrics."""
     model.eval()
@@ -205,7 +266,12 @@ def evaluate_supervised(
         inputs, targets = move_batch_to_device(batch, device=device)
         batch_size = inputs.shape[0]
 
-        predictions = model(inputs)
+        raw_predictions = model(inputs)
+        predictions = apply_prediction_mode(
+            raw_output=raw_predictions,
+            inputs=inputs,
+            prediction_mode=prediction_mode,
+        )
         loss = mse_loss(predictions, targets)
         rel_l2 = relative_l2_error(predictions, targets)
 
@@ -320,6 +386,7 @@ def train_supervised_fno(
         print(f"Dataset: {config.dataset_path}")
         print(f"Output directory: {output_dir}")
         print(f"Input channels: {in_channels}")
+        print(f"Prediction mode: {config.prediction_mode}")
         print(f"Train batches: {len(train_loader)}")
         print(f"Val batches: {len(val_loader)}")
         print(f"Test batches: {len(test_loader)}")
@@ -330,11 +397,13 @@ def train_supervised_fno(
             dataloader=train_loader,
             optimizer=optimizer,
             device=device,
+            prediction_mode=config.prediction_mode,
         )
         val_metrics = evaluate_supervised(
             model=model,
             dataloader=val_loader,
             device=device,
+            prediction_mode=config.prediction_mode,
         )
 
         row: HistoryRow = {
@@ -370,6 +439,7 @@ def train_supervised_fno(
             model=model,
             dataloader=test_loader,
             device=device,
+            prediction_mode=config.prediction_mode,
         )
 
         save_checkpoint(
@@ -398,6 +468,7 @@ def train_supervised_fno(
             model=model,
             dataloader=test_loader,
             device=device,
+            prediction_mode=config.prediction_mode,
         )
 
         best_epoch = int(best_checkpoint.get("epoch", -1))

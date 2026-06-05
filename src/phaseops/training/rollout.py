@@ -12,6 +12,7 @@ from torch import nn
 
 from phaseops.data.datasets import OneStepDatasetConfig, SplitName
 from phaseops.data.generate import TrajectoryDataset
+from phaseops.training.supervised import PredictionMode, validate_prediction_mode
 
 Array: TypeAlias = NDArray[np.float64]
 Tensor: TypeAlias = torch.Tensor
@@ -99,6 +100,7 @@ def rollout_fno(
     n_steps: int,
     config: OneStepDatasetConfig,
     device: torch.device,
+    prediction_mode: PredictionMode = "direct",
 ) -> Array:
     """
     Generate an autoregressive FNO rollout.
@@ -108,6 +110,7 @@ def rollout_fno(
     """
     if n_steps <= 0:
         raise ValueError("n_steps must be positive.")
+    prediction_mode = validate_prediction_mode(prediction_mode)
 
     u = np.asarray(initial_state, dtype=np.float64).copy()
 
@@ -141,7 +144,7 @@ def rollout_fno(
                 f"{tuple(model_output.shape)}."
             )
 
-        u = (
+        raw_output = (
             model_output.squeeze(0)
             .squeeze(-1)
             .detach()
@@ -149,6 +152,14 @@ def rollout_fno(
             .numpy()
             .astype(np.float64)
         )
+
+        if prediction_mode == "direct":
+            u = raw_output
+        elif prediction_mode == "residual":
+            u = u + raw_output
+        else:
+            raise ValueError(f"Unknown prediction_mode {prediction_mode!r}.")
+
         prediction[step] = u
 
     return prediction
@@ -161,6 +172,7 @@ def rollout_on_trajectory(
     trajectory_index: int,
     config: OneStepDatasetConfig,
     device: torch.device,
+    prediction_mode: PredictionMode = "direct",
 ) -> RolloutResult:
     """Roll out a model on one trajectory from a dataset."""
     if not 0 <= trajectory_index < dataset.n_trajectories:
@@ -181,6 +193,7 @@ def rollout_on_trajectory(
         n_steps=n_steps,
         config=config,
         device=device,
+        prediction_mode=prediction_mode,
     )
 
     return RolloutResult(

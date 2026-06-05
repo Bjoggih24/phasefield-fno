@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import torch
+from torch import nn
 
 from phaseops.data.datasets import OneStepDatasetConfig
 from phaseops.data.generate import DataGenerationConfig, generate_trajectory_dataset
@@ -12,7 +13,18 @@ from phaseops.metrics.errors import (
 )
 from phaseops.models.fno1d import FNO1D, FNO1DConfig
 from phaseops.training.checkpoints import load_fno_checkpoint
-from phaseops.training.rollout import rollout_on_trajectory, select_trajectory_indices
+from phaseops.training.rollout import (
+    rollout_fno,
+    rollout_on_trajectory,
+    select_trajectory_indices,
+)
+
+
+class ZeroOneStepModel(nn.Module):
+    """Model that always predicts zero one-step output."""
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return torch.zeros(x.shape[0], x.shape[1], 1, device=x.device, dtype=x.dtype)
 
 
 def _make_tiny_dataset():
@@ -139,3 +151,55 @@ def test_load_fno_checkpoint_roundtrip(tmp_path) -> None:
 
     assert isinstance(loaded_model, FNO1D)
     assert checkpoint["epoch"] == 1
+
+
+def test_residual_rollout_with_zero_model_preserves_initial_state() -> None:
+    dataset = _make_tiny_dataset()
+    initial_state = dataset.trajectories[0, 0]
+
+    prediction = rollout_fno(
+        model=ZeroOneStepModel(),
+        initial_state=initial_state,
+        x=dataset.x,
+        epsilon=float(dataset.epsilons[0]),
+        mobility=float(dataset.mobilities[0]),
+        n_steps=dataset.n_saved - 1,
+        config=OneStepDatasetConfig(),
+        device=torch.device("cpu"),
+        prediction_mode="residual",
+    )
+
+    assert prediction.shape == dataset.trajectories[0].shape
+
+    expected = torch.as_tensor(initial_state).repeat(dataset.n_saved, 1).numpy()
+    torch.testing.assert_close(
+        torch.as_tensor(prediction),
+        torch.as_tensor(expected),
+    )
+
+
+def test_direct_rollout_with_zero_model_goes_to_zero_after_first_step() -> None:
+    dataset = _make_tiny_dataset()
+    initial_state = dataset.trajectories[0, 0]
+
+    prediction = rollout_fno(
+        model=ZeroOneStepModel(),
+        initial_state=initial_state,
+        x=dataset.x,
+        epsilon=float(dataset.epsilons[0]),
+        mobility=float(dataset.mobilities[0]),
+        n_steps=dataset.n_saved - 1,
+        config=OneStepDatasetConfig(),
+        device=torch.device("cpu"),
+        prediction_mode="direct",
+    )
+
+    assert prediction.shape == dataset.trajectories[0].shape
+    torch.testing.assert_close(
+        torch.as_tensor(prediction[0]),
+        torch.as_tensor(initial_state),
+    )
+    torch.testing.assert_close(
+        torch.as_tensor(prediction[1:]),
+        torch.zeros_like(torch.as_tensor(prediction[1:])),
+    )

@@ -10,7 +10,11 @@ from phaseops.data.datasets import OneStepDatasetConfig, make_dataloaders
 from phaseops.data.generate import DataGenerationConfig, generate_trajectory_dataset
 from phaseops.losses.supervised import relative_l2_error
 from phaseops.models.fno1d import FNO1D, FNO1DConfig
-from phaseops.training.supervised import evaluate_supervised, train_one_epoch
+from phaseops.training.supervised import (
+    apply_prediction_mode,
+    evaluate_supervised,
+    train_one_epoch,
+)
 
 
 def _make_tiny_dataset():
@@ -106,6 +110,17 @@ def test_train_one_epoch_and_evaluate_run() -> None:
         device=device,
     )
 
+    residual_eval_metrics = evaluate_supervised(
+        model=model,
+        dataloader=val_loader,
+        device=device,
+        prediction_mode="residual",
+    )
+
+    assert set(residual_eval_metrics) == {"loss", "relative_l2"}
+    assert np.isfinite(residual_eval_metrics["loss"])
+    assert np.isfinite(residual_eval_metrics["relative_l2"])
+
     assert set(train_metrics) == {"loss", "relative_l2"}
     assert set(val_metrics) == {"loss", "relative_l2"}
 
@@ -113,3 +128,25 @@ def test_train_one_epoch_and_evaluate_run() -> None:
     assert np.isfinite(train_metrics["relative_l2"])
     assert np.isfinite(val_metrics["loss"])
     assert np.isfinite(val_metrics["relative_l2"])
+
+
+def test_apply_prediction_mode_direct_and_residual() -> None:
+    inputs = torch.zeros(2, 4, 3)
+    inputs[..., 0:1] = 2.0
+
+    raw_output = torch.full((2, 4, 1), 0.5)
+
+    direct = apply_prediction_mode(
+        raw_output=raw_output,
+        inputs=inputs,
+        prediction_mode="direct",
+    )
+
+    residual = apply_prediction_mode(
+        raw_output=raw_output,
+        inputs=inputs,
+        prediction_mode="residual",
+    )
+
+    torch.testing.assert_close(direct, raw_output)
+    torch.testing.assert_close(residual, torch.full((2, 4, 1), 2.5))

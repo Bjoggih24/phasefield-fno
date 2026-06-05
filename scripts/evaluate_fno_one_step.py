@@ -14,7 +14,12 @@ from numpy.typing import NDArray
 
 from phaseops.data.storage import load_trajectory_dataset
 from phaseops.training.checkpoints import load_fno_checkpoint
-from phaseops.training.supervised import build_one_step_config, resolve_device
+from phaseops.training.supervised import (
+    PredictionMode,
+    build_one_step_config,
+    resolve_device,
+    validate_prediction_mode,
+)
 
 Array: TypeAlias = NDArray[np.float64]
 SplitChoice = Literal["train", "val", "test", "all", "all_splits"]
@@ -199,6 +204,21 @@ def infer_one_step_config_raw(checkpoint: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def infer_prediction_mode(checkpoint: dict[str, Any]) -> PredictionMode:
+    """Infer prediction mode from checkpoint training config."""
+    training_config = checkpoint.get("training_config", {})
+
+    if isinstance(training_config, dict):
+        if "prediction_mode" in training_config:
+            return validate_prediction_mode(str(training_config["prediction_mode"]))
+
+        nested_training = training_config.get("training", {})
+        if isinstance(nested_training, dict) and "prediction_mode" in nested_training:
+            return validate_prediction_mode(str(nested_training["prediction_mode"]))
+
+    return "direct"
+
+
 @torch.no_grad()
 def predict_one_step_batches(
     *,
@@ -239,6 +259,30 @@ def predict_one_step_batches(
     return np.concatenate(predictions, axis=0)
 
 
+def apply_prediction_mode_numpy(
+    *,
+    raw_predictions: NDArray[np.floating],
+    u_current: NDArray[np.floating],
+    prediction_mode: PredictionMode,
+) -> Array:
+    """Convert raw model output into next-state prediction."""
+    raw = np.asarray(raw_predictions, dtype=np.float64)
+    current = np.asarray(u_current, dtype=np.float64)
+
+    if raw.shape != current.shape:
+        raise ValueError(
+            f"raw_predictions and u_current shapes differ: {raw.shape} vs {current.shape}."
+        )
+
+    if prediction_mode == "direct":
+        return raw
+
+    if prediction_mode == "residual":
+        return (current + raw).astype(np.float64)
+
+    raise ValueError(f"Unknown prediction_mode {prediction_mode!r}.")
+
+
 def evaluate_checkpoint_on_split(
     *,
     dataset: Any,
@@ -255,6 +299,7 @@ def evaluate_checkpoint_on_split(
 
     one_step_config_raw = infer_one_step_config_raw(checkpoint)
     one_step_config = build_one_step_config(one_step_config_raw)
+    prediction_mode = infer_prediction_mode(checkpoint)
 
     inputs = build_model_inputs(
         u_current=u_current,
@@ -271,11 +316,16 @@ def evaluate_checkpoint_on_split(
             f"but model expects {expected_channels}."
         )
 
-    predictions = predict_one_step_batches(
+    raw_predictions = predict_one_step_batches(
         model=model,
         inputs=inputs,
         batch_size=batch_size,
         device=device,
+    )
+    predictions = apply_prediction_mode_numpy(
+        raw_predictions=raw_predictions,
+        u_current=u_current,
+        prediction_mode=prediction_mode,
     )
 
     rel_l2_values = relative_l2_per_sample(predictions, u_next)
@@ -285,6 +335,7 @@ def evaluate_checkpoint_on_split(
         "split": split,
         "checkpoint_path": checkpoint_path,
         "checkpoint_epoch": int(checkpoint.get("epoch", -1)),
+        "prediction_mode": prediction_mode,
         "n_trajectories": int(indices.size),
         "n_samples": int(u_next.shape[0]),
         "batch_size": int(batch_size),
@@ -333,6 +384,7 @@ def print_results(rows: list[dict[str, Any]]) -> None:
         print()
         print(
             f"[{row['split']}] epoch={row['checkpoint_epoch']} "
+            f"mode={row['prediction_mode']} "
             f"n_samples={row['n_samples']}"
         )
         print(f"  mse:              {row['mse']:.6e}")
