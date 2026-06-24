@@ -14,13 +14,14 @@ venv/
 .ipynb_checkpoints/
 
 # Results / generated artifacts
-results/data/
-results/raw/
-results/processed/
-results/checkpoints/
+results/*
+!results/README.md
 report/figures/
 report/tables/
 report/generated/
+report/torep.md
+report/residual_fno_results_summary.md
+report/updated_results_summary.md
 
 # Quarto
 report/.quarto/
@@ -44,17 +45,6 @@ report/report.pdf
 *.hdf5
 
 # Private / large notes
-notes/project_frame_and_literature.md
-notes/papers/
-notes/infoNOCOMMIT.md
-notes/contextdump.md
-notes/contextdump2.md
-phasefield_project_plan.md
 extra.py
 notebooks/
-
-
-
-# Keep public notes
-!notes/literature.md
-!notes/experiment_log.md
+notes/

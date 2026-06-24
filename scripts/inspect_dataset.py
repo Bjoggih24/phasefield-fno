@@ -4,7 +4,7 @@ Inspect a generated trajectory dataset.
 Example
 -------
 python scripts/inspect_dataset.py \
-    --dataset results/raw/allen_cahn_small.npz \
+    --dataset results/data/development/allen_cahn/small.npz \
     --figures-dir report/figures/inspect_allen_cahn_small \
     --n-examples 3
 """

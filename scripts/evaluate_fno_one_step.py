@@ -271,7 +271,8 @@ def apply_prediction_mode_numpy(
 
     if raw.shape != current.shape:
         raise ValueError(
-            f"raw_predictions and u_current shapes differ: {raw.shape} vs {current.shape}."
+            "raw_predictions and u_current shapes differ: "
+            f"{raw.shape} vs {current.shape}."
         )
 
     if prediction_mode == "direct":

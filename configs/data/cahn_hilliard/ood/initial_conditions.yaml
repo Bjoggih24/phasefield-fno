@@ -1,0 +1,45 @@
+equation: cahn_hilliard
+output_path: results/data/ood/cahn_hilliard/initial_conditions.npz
+seed: 2302
+n_trajectories: 64
+
+grid:
+  n: 128
+  length: 1.0
+
+solver:
+  dt: 1.0e-6
+  n_steps: 1000
+  save_every: 20
+
+params:
+  epsilon:
+    min: 0.035
+    max: 0.060
+    sampling: uniform
+  mobility: 1.0
+
+initial_condition:
+  kind: mixture
+  choices:
+    - kind: random_fourier
+      weight: 0.60
+      min_mode: [10, 16]
+      max_mode: [20, 32]
+      amplitude: [0.020, 0.090]
+      mean: [-0.15, 0.15]
+      spectral_decay: [0.5, 1.2]
+
+    - kind: localized_bump
+      weight: 0.40
+      n_bumps: [4, 8]
+      amplitude: [0.020, 0.090]
+      mean: [-0.10, 0.10]
+      width_min: 0.015
+      width_max: 0.040
+      signed: true
+
+splits:
+  train: 0.70
+  val: 0.15
+  test: 0.15

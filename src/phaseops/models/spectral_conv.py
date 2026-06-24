@@ -92,12 +92,10 @@ class SpectralConv1d(nn.Module):
         n_freq = x_ft.shape[-1]
         n_modes = min(self.modes, n_freq)
 
-        out_ft = torch.zeros(
+        out_ft = x_ft.new_zeros(
             batch_size,
             self.out_channels,
             n_freq,
-            device=x.device,
-            dtype=torch.cfloat,
         )
 
         # Multiply selected Fourier modes:
@@ -106,10 +104,12 @@ class SpectralConv1d(nn.Module):
         # self.weight[:, :, :modes]  has shape (in_channels, out_channels, modes)
         #
         # result has shape (batch, out_channels, modes)
+        weight = self.weight[:, :, :n_modes].to(dtype=x_ft.dtype)
+
         out_ft[:, :, :n_modes] = torch.einsum(
             "bim,iom->bom",
             x_ft[:, :, :n_modes],
-            self.weight[:, :, :n_modes],
+            weight,
         )
 
         # Back to physical space.

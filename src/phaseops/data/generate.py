@@ -456,8 +456,8 @@ def sample_initial_condition(
         if float(np.sum(weights)) <= 0.0:
             raise ValueError("At least one mixture weight must be positive.")
 
-        probablities = weights / np.sum(weights)
-        choice_index = int(rng.choice(len(choices), p=probablities))
+        probabilities = weights / np.sum(weights)
+        choice_index = int(rng.choice(len(choices), p=probabilities))
         choice_config = dict(choices[choice_index])
 
         # Remove weight before recursively sampling the chosen IC.

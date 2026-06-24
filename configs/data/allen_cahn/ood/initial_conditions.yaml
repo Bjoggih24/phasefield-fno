@@ -1,0 +1,49 @@
+equation: allen_cahn
+output_path: results/data/ood/allen_cahn/initial_conditions.npz
+seed: 1301
+n_trajectories: 64
+
+grid:
+  n: 128
+  length: 1.0
+
+solver:
+  dt: 1.0e-4
+  n_steps: 500
+  save_every: 10
+
+params:
+  epsilon:
+    min: 0.035
+    max: 0.070
+    sampling: uniform
+  mobility: 1.0
+
+initial_condition:
+  kind: mixture
+  choices:
+    - kind: random_fourier
+      weight: 0.50
+      min_mode: [10, 16]
+      max_mode: [20, 36]
+      amplitude: [0.15, 0.60]
+      mean: [-0.20, 0.20]
+      spectral_decay: [0.2, 1.0]
+
+    - kind: multi_tanh_interfaces
+      weight: 0.30
+      n_pairs: [4, 6]
+
+    - kind: localized_bump
+      weight: 0.20
+      n_bumps: [5, 9]
+      amplitude: [0.15, 0.60]
+      mean: [-0.20, 0.20]
+      width_min: 0.012
+      width_max: 0.035
+      signed: true
+
+splits:
+  train: 0.70
+  val: 0.15
+  test: 0.15

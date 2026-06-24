@@ -1,0 +1,12 @@
+dataset_path: results/data/development/cahn_hilliard/small.npz
+checkpoint_path: results/models/development/cahn_hilliard/direct_fno_small/best_model.pt
+output_dir: results/evaluations/rollouts/development/cahn_hilliard/direct_fno_small
+
+device: auto
+split: test
+n_examples: 3
+
+one_step:
+  include_x: true
+  include_epsilon: true
+  include_mobility: false

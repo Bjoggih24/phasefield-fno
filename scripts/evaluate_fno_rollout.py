@@ -253,11 +253,6 @@ def main() -> None:
         mse = mse_over_time(result.prediction, result.reference)
 
         persistence_prediction = _persistence_rollout(result.reference)
-        persistence_rel_l2 = relative_l2_error_over_time(
-            persistence_prediction,
-            result.reference,
-        )
-        persistence_mse = mse_over_time(persistence_prediction, result.reference)
 
         reference_energy = phase_field_energy(
             result.reference,

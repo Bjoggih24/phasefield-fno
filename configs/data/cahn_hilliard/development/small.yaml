@@ -1,0 +1,32 @@
+equation: cahn_hilliard
+output_path: results/data/development/cahn_hilliard/small.npz
+seed: 456
+n_trajectories: 16
+
+grid:
+  n: 128
+  length: 1.0
+
+params:
+  epsilon:
+    min: 0.035
+    max: 0.06
+    sampling: uniform
+  mobility: 1.0
+
+solver:
+  dt: 0.000001
+  n_steps: 500
+  save_every: 10
+
+initial_condition:
+  kind: small_random_perturbation
+  base_min: -0.10
+  base_max: 0.10
+  amplitude_min: 0.01
+  amplitude_max: 0.05
+
+splits:
+  train: 0.70
+  val: 0.15
+  test: 0.15

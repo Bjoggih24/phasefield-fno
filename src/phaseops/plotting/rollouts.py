@@ -37,7 +37,7 @@ def save_rollout_heatmaps(
     items = [
         ("reference", ref, "Reference"),
         ("prediction", pred, "Prediction"),
-        ("aboslute_error", np.abs(pred - ref), "Absolute error"),
+        ("absolute_error", np.abs(pred - ref), "Absolute error"),
     ]
 
     for name, array, subtitle in items:

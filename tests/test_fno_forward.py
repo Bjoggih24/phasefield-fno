@@ -125,3 +125,14 @@ def test_fno1d_raises_on_wrong_channel_count() -> None:
         assert "Expected 3 input channels" in str(exc)
     else:
         raise AssertionError("Expected ValueError for wrong channel count.")
+
+
+def test_spectral_conv1d_double_forward_shape() -> None:
+    layer = SpectralConv1d(in_channels=3, out_channels=5, modes=12).double()
+
+    x = torch.randn(2, 3, 64, dtype=torch.float64)
+    y = layer(x)
+
+    assert y.shape == (2, 5, 64)
+    assert y.dtype == torch.float64
+    assert torch.isfinite(y).all()

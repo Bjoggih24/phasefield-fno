@@ -40,168 +40,752 @@ The guiding research question is:
 > Can Fourier Neural Operators learn Allen--Cahn and Cahn--Hilliard phase-field dynamics while preserving energy dissipation, mass conservation, and rollout stability under distribution shifts?
 
 
-# Abstract
-
-TODO: Write this last. Summarize the problem, the FNO/PINO-style approach, the main diagnostics, and the main findings in 150--250 words.
-
-# Introduction
-
-TODO: Motivate machine learning for PDEs, phase-field models, neural operators, and the central question of whether learned time-steppers can preserve physical structure.
-
 # Mathematical background
 
-TODO: Define the PDEs, domain assumptions, physical structure, and the exact quantities that will be monitored during experiments.
+This project studies learned time-steppers for two one--dimensional phase-field PDEs: the Allen--Cahn equation and the Cahn-Hilliard equation. Both equations describe the evolution of a scalar phase variable $u(x,t)$ on a periodic spatial domain. In the experiments below, the domain is one-dimensional and periodic, so we may write
+
+$$
+\Omega = [0, L), \qquad u(x+L, t) = u(x,t).
+$$
+
+The variable $u$ can be interpreted as an order parameter distinguishing two phases. Values near $u=-1$ and $u=1$ correspond to the two stable phases, while intermediate values describe diffuse transition regions. The parameter $\varepsilon > 0$ controls the interface width where smaller $\varepsilon$ typically permits sharper interfaces, while larger $\varepsilon$ gives smoother transition layers. The mobility parameter is denoted by $M > 0$.
+
+The Allen--Cahn and Cahn-Hilliard equations are both associated with the same phase-field free energy functional,
+
+$$
+E_{\varepsilon}[u] = \int_\Omega
+\left[
+\frac{\varepsilon^2}{2} |\partial_x u(x)|^2
++
+W(u(x))
+\right] dx,
+$$
+
+where
+
+$$
+W(u) = \frac{1}{4}(u^2 - 1)^2
+$$
+
+is the standard double-well potential. The first term penalizes spatial variation, while the double-well term favors values near $-1$ and $1$. The variational derivative of the energy is the chemical potential.
+
+$$
+\mu = \frac{\delta E_{\varepsilon}}{\delta u} = - \varepsilon^2 \partial_{xx}u + u^3 -u.
+$$
+
+This free-energy structure is important because physically meaningful Allen--Cahn and Cahn--Hilliard trajectories should dissipate energy over time. The two equations differ in the metric or geometry of the gradient flow. Allen--Cahn is a non-conserved gradient flow, while Cahn--Hilliard is a conserved gradient flow. This distinction is central to the diagnostics used later in the report [@wight2020adaptive; @li2023phasefielddeeponet].
 
 ## Allen--Cahn equation
 
-TODO: Introduce Allen--Cahn as a non-conserved gradient flow and state the 1D periodic equation used in the project.
+The Allen--Cahn equation used in this project is
+
+$$
+\partial_t u = M\left(\varepsilon^2 \partial_{xx}u + u - u^3\right).
+$$
+
+Equivalently, in terms of the chemical potential,
+
+$$
+\partial_t u = -M\mu
+$$
+
+Thus Allen--Cahn dynamics are the $L^2$ gradient flow of the phase-field energy. Under periodic boundary conditions,
+
+$$
+\frac{d}{dt}E_{\varepsilon}[u(t)] = \int_\Omega\mu \ \partial_t udx
+= -M\int_\Omega |\mu|^2 dx
+\leq 0.
+$$
+
+Therefore, the exact continuous-time dynamics dissipate energy monotonically. This gives a clear structural diagnostic for both the numerical reference solver and the learned model: along an Allen--Cahn trajectory, the free energy should not increase.
+
+Allen--Cahn does not conserve mass. If we define the spatial average
+
+$$
+\mathcal{M}[u] = \frac{1}{L} \int_\Omega u(x) dx,
+$$
+
+then in general
+
+$$
+\frac{d}{dt}\mathcal{M}[u(t)] \neq 0.
+$$
+
+For this reason, mass is still useful as a descriptive diagnostic for Allen--Cahn rollouts, but it is not a physical conservation law that the learned model is expected to satisfy.
 
 ## Cahn--Hilliard equation
 
-TODO: Introduce Cahn--Hilliard as a conserved gradient flow and state the 1D periodic equation used in the project.
+The Cahn--Hilliard equation used in this project is
 
-## Energy dissipation and mass conservation
+$$
+\partial_t u = M\partial_{xx} \mu, \qquad \mu=-\varepsilon^2 \partial_{xx} u + u^3 -u.
+$$
 
-TODO: Define the phase-field free energy $E[u]$, explain energy dissipation, and define the mass $M[u]$ conserved by Cahn--Hilliard.
+Equivalently,
 
-# Neural operator background
+$$
+\partial_t u = -M\varepsilon^2\partial_{xxxx}u + M\partial_{xx}(u^3 - u).
+$$
 
-TODO: Explain the operator-learning viewpoint and why this project learns a reusable time-step map rather than solving one PDE instance at a time.
+This equation is fourth order in space and is typically more numerically stiff than Allen--Cahn. It is a conserved gradient flow of the same free-energy functional. Under periodic boundary conditions, the total mass is conserved:
 
-## Operator learning
+$$
+\frac{d}{dt}\int_\Omega u(x,t)\ dx = M\int_\Omega \partial_{xx}\mu\ dx = 0.
+$$
 
-TODO: Describe the map from functions to functions and connect it to the project map $\mathcal{G}_\theta(u_k, \varepsilon) \approx u_{k+1}$.
+In the experiments, we monitor the spatial average $\mathcal{M}[u]$, which is equivalent to the total mass up to multiplication by the fixed domain length $L$.
+
+Cahn--Hilliard also dissipates the same free energy. Using periodicity to remove boundary terms,
+
+$$
+\frac{d}{dt}E_{\varepsilon}[u(t)] = \int_\Omega \mu \partial_t u\ dx = M\int_\Omega \mu \partial_{xx}\mu\ dx = -M \int_\Omega |\partial_x\mu|^2\ dx \leq 0.
+$$
+
+Thus, a physically faithful Cahn--Hilliard prediction should preserve mass and dissipate energy. These two properties give stricter structular tests than one-step mean square error alone.
+
+## Operator form
+
+For later use, it is convenient to write both equations abstractly as
+
+$$
+\partial_t u = \mathcal{N}_{\varepsilon}(u),
+$$
+
+where
+
+$$
+\mathcal{N}_{\varepsilon}^{AC}(u) = M(\varepsilon^2 \partial_{xx}u + u - u^3)
+$$
+
+for Allen--Cahn, and
+
+$$
+\mathcal{N}_{\varepsilon}^{CH}(u) = M\partial_{xx}(-\varepsilon^2\partial_{xx}u+u^3-u)
+$$
+
+for Cahn--Hilliard.
+
+The neural operators in this project are trained as discrete-time approximations to the flow map of these PDEs. If $u_n \approx u(\cdot, t_n)$ and $u_{n+1} \approx u(\cdot, t_{n+1})$, then the target time-step map is
+
+$$
+\mathcal{S}_{\Delta t, \varepsilon}: u_n \mapsto u_{n+1}.
+$$
+
+The learned model is therefore not trained to solve a single PDE instance from scratch. Instead, it learns a reusable map that can be applied to many initial conditions and parameter values.
+
+## Structural diagnostics
+
+The experiments monitor both prediction error and physical structure. Given a reference trajectory $u_0,\ldots,u_T$ and a predicted rollout $\hat{u}_0,\ldots,\hat{u}_T$, the main error diagnostic is the relative $L^2$ error,
+
+$$
+\text{RelL2}(\hat{u}_t,u_t) = \frac{\lVert \hat{u}_t - u_t \rVert_2}{\lVert u_t \rVert_2}.
+$$
+
+For one-step prediction, this is evaluated on pairs $(u_n,u_{n+1})$. For rollout evaluation, it is evaluated after repeatedly applying tthe learned model autoregressively.
+
+Energy dissipation is measured using the maximum positive energy increase along a trajectory,
+
+$$
+\Delta E_{\max} = \max_{0 \leq n < T} \max (E_{\varepsilon}[u_{n+1}] - E_{\varepsilon}[u_n], 0).
+$$
+
+For exact Allen--Cahn and Cahn--Hilliard dynamics, this quantity should be zero. In numerical experiments, small positive values may occur because of numerical or model error, but lower values indicate better agreement with the expected gradient-flow structure.
+
+For Cahn--Hilliard, mass conservation is measured using the maximum absolute drift from the initial mass,
+
+$$
+\mathcal{M}_{\max} = \max_{0\leq n\leq T}\vert \mathcal{M}[u_n] - \mathcal{M}[u_0]\vert.
+$$
+
+A good Cahn--Hilliard surrogate should keep this value close to zero. For Allen--Cahn, mass drift is reported only as a descriptive statistic, since Allen--Cahn dynamics do not conserve mass.
+
+These diagnostics are used throughout the report to distinguish three different questions: whether the model predicts the next state accurately, whether autoregressive rollouts remain stable, and whether the learned dynamics respect the qualitative physical structure of the underlying PDE.
+
+# Neural operator formulation
+
+The goal of this project is to learn time-stepping operators for phase-field PDEs. Rather than training a neural network to predict a single finite-dimensional output from a fixed input vector, we train a model to approximate a map between functions. This is the neural-operator perspective: the input is a function, such as the current phase field $u_n(x)$, and the output is another function, such as the next phase field $u_{n+1}(x)$. Neural operators are designed for this setting because they aim to learn maps between function spaces, rather than only maps between fixed finite-dimensional vectors [@kovachki2023neuraloperator; @li2020fourier].
+
+In this project, the target operator is the discrete-time flow map
+
+$$
+S_{\Delta t, \varepsilon}: u_n \mapsto u_{n+1},
+$$
+
+where $u_n \approx u(\cdot, t_n)$ and $u_{n+1} \approx u(\cdot, t_n + \Delta t)$. The training data are generated by classical spectral solvers, and each trajectory is converted into one-step input-target pairs,
+
+$$
+(u_n, u_{n+1}),\qquad n=0,\ldots,T-1.
+$$
+
+The learned operator can then be applied autoregressively to produce a full predicted trajectory,
+
+$$
+\hat{u}_{n+1} = \mathcal{G}_{\theta}(\hat{u}_n, \varepsilon),\qquad \hat{u}_0 = u_0.
+$$
+
+This autoregressive setting is important since a model may have smalll one-step error but still accumulate errors during rollout. For this reason, the experiments evaluate both one-step prediction and full rollout behavior.
 
 ## Fourier Neural Operator
 
-TODO: Describe the lifting layer, Fourier/spectral convolution blocks, pointwise branch, projection layer, and why periodic domains make FNO natural here.
+The main architecture used in this project is a one-dimensional Fourier Neural Operator (FNO). The motivation for using an FNO is that the PDEs in this project are spatially periodic and are solved using spectral numerical methods. The Fourier representation is therefore natural: spatial derivatives are diagonal in Fourier space, and the dynamics of both Allen--Cahn and Cahn--Hilliard strongly depend on the evolution of spatial modes.
 
-## Physics-informed neural operators
+At a high level, the FNO alternates between local channel mixing in a physical space and global convolution in Fourier space. Given an input function represented on a grid, the model lifts it into a higher-dimensional feature representation. Each Fourier layer then transforms the features to Fourier space, applies learned weights to a fixed number of low-frequency modes, transforms back to physical space and combines this with pointwise channel mixing. This gives the model access to nonlocal spatial interactions while remaining efficient on regular grids.
 
-TODO: Explain the idea of augmenting supervised operator learning with PDE residuals or other physical constraints.
+In the experiments, the input at each grid point is
 
-# Numerical data generation
+$$
+(u_n(x), x, \varepsilon),
+$$
 
-TODO: Describe how classical numerical solvers generate the reference trajectories used for supervised learning and evaluation.
+so the model receives the current phase field, the spatial coordinate, and the phase-field parameters. The mobility $M$ is fixed in the present experiments and is therefore not included as an input channel. The output is a scalar field on the same grid.
 
-## Periodic spectral grid
+## Direct prediction baseline
 
-TODO: Define the grid, Fourier frequencies, and spectral differentiation method.
+The most straightforward supervised formulation is to train the FNO to predict the next state directly:
 
-## Reference solvers
+$$
+\hat{u}_{n+1} = \mathcal{G}_{\theta}(u_n, x, \varepsilon).
+$$
 
-TODO: Describe the Allen--Cahn and Cahn--Hilliard reference solvers and the numerical choices used for stability.
+The supervised loss is the mean squared error between the predicted and reference next states,
 
-## Initial conditions and parameter ranges
+$$
+\mathcal{L}_{data}=\frac{1}{N}\sum_{i=1}^N \left\lVert\mathcal{G}_{\theta}(u_n^{(i)},x,\varepsilon^{(i)}) - u_{n+1}^{(i)}\right\rVert_2^2.
+$$
 
-TODO: Describe smooth random initial conditions, interface-like initial conditions, $\varepsilon$ ranges, and OOD variants.
+This direct formulation is simple, but it has a weakness in the small-time-step regime. Since the saved time step $\Delta t$ is small, the true map $u_n\mapsto u_{n+1}$ is close to the identity map. A trivial persistence baseline,
 
-## Dataset construction and splits
+$$
+\hat{u}_{n+1} = u_n,
+$$
 
-TODO: Explain trajectory generation, one-step pair construction, and why splitting by trajectory avoids leakage.
+can therefore be suprisingly strong. In this setting, a direct next-state model must learn both the identity component and the small PDE-induced update. The initial experiments showed that this can lead to a weak baseline: for Allen--Cahn, the direct FNO did not beat persistence on the test set.
 
-# Models and losses
+## Residual prediction
 
-TODO: Define all model variants and loss functions used in the ablation study.
+To address this issue, the main supervised baseline in this report uses a rersidual parameterizatioon. Instead of predicting the full next state, the FNO predicts the update from the current state:
 
-## Supervised FNO baseline
+$$
+\hat{u}_{n+1} = u_n + \mathcal{R}_{\theta}(u_n,x,\varepsilon).
+$$
 
-TODO: Define the baseline model and the one-step data loss $\mathcal{L}_{data}$.
+The learned model $\mathcal{R}_{\theta}$ is therefore trained to approximate
 
-## Energy-aware loss
+$$
+\mathcal{R}_{\theta} \approx u_{n+1} - u_n.
+$$
 
-TODO: Define the energy violation penalty and explain why it is relevant for gradient-flow dynamics.
+The loss is still computed on the reconstructed next state,
 
-## Mass-aware loss
+$$
+\mathcal{L}_{data} = \frac{1}{N}\sum_{i=1}^{N}\left\lVert u_n^{(i)}+\mathcal{R}_{\theta}(u_n^{(i)},x,\varepsilon^{(i)})-u_{n+1}^{(i)}\right\rVert_2^2.
+$$
 
-TODO: Define the mass conservation penalty and explain why it is relevant for Cahn--Hilliard.
+This parameterization builds the near-identity structure of the time-step map into the model. Persistence corresponds to the special case
 
-## PINO-style residual loss
+$$
+\mathcal{R}_{\theta}(u_n,x,\varepsilon)=0.
+$$
 
-TODO: Define the Allen--Cahn and Cahn--Hilliard residual losses and describe how spectral derivatives are used.
-
-# Experimental protocol
-
-TODO: Explain training, validation, testing, rollout evaluation, and OOD evaluation.
-
-## Training setup
-
-TODO: List optimizer, batch size, learning rate, epochs, model width, number of Fourier modes, and hardware if relevant.
-
-## Metrics
-
-TODO: Define one-step relative error, rollout relative error, energy violations, mass drift, and OOD error.
+Thus, the residual FNO only needs to learn the correction to persistence. This turned out to be crucial in the baseline experiments: the residual FNO dramatically reduced one-step error for both Allen--Cahn and Cahn--Hilliard and became the selected supervised baseline forr the remainder of the project.
 
 ## Rollout evaluation
 
-TODO: Explain autoregressive rollout $u_0 \to \hat u_1 \to \cdots \to \hat u_T$ and why it is more demanding than one-step prediction.
+After training, the learned residual operator is evaluated autoregressively. Starting from a reference initial condition $u_0$, the model generates
 
-## Out-of-distribution tests
+$$
+\hat{u}_{n+1} = \hat{u}_n + \mathcal{R}_{\theta}(\hat{u}_n,x,\varepsilon),\qquad n=0,\ldots,T-1.
+$$
 
-TODO: Describe OOD tests such as unseen $\varepsilon$, sharper interfaces, higher-frequency initial conditions, and longer rollouts.
+This is more demanding than one-step prediction because the model must remain stable on its own predictions. Small one-step errors may accumulate and the predicted trajectory may drift away froom the reference solution. For this reason, rollout evaluation is the main test of whether the learned operator behaves like a useful surrogate time-stepper.
 
-# Results: Allen--Cahn
+The rollout experiments compare the learned model against persistence rollouts. In a persistence rollout, the prediction remains fixed at the initial condition,
 
-TODO: Present solver sanity checks, baseline FNO performance, energy-aware model performance, and OOD results.
+$$
+\hat{u}_n = u_0\qquad\text{for all } n.
+$$
 
-## Solver sanity checks
+This is a simple but important baseline. Since the time steps are small and the PDE trajectories may evolve gradually, a learned model should not only achieve low absolute error; it should also substantially improve over persistence.
 
-TODO: Show reference trajectories and energy dissipation for the numerical solver.
+The rollout diagnostics also track the physical structure described in the previous section. For Allen–Cahn, the most important structural diagnostic is energy dissipation. For Cahn–Hilliard, both energy dissipation and mass conservation are important. These diagnostics help distinguish accurate prediction from physically meaningful prediction. In later sections, this distinction becomes important: the supervised residual FNO is highly accurate in many settings, but it does not exactly enforce the conservation and dissipation laws of the underlying PDEs. This motivates the physics-aware ablations planned later in the project.
 
-## Baseline FNO
+# Data generation and experimental protocol
 
-TODO: Show one-step and rollout performance for the supervised FNO.
+The experiments use supervised trajectory data generation from classical numerical solvers. For each equation, a dataset consists of reference trajectories
 
-## Energy-aware FNO
+$$
+u_0,u_1,\ldots,u_T,
+$$
 
-TODO: Compare energy-aware training against the baseline using error and energy diagnostics.
+where each $u_n$ is a phase field sampled on a one-dimensional periodic grid. The data-generation pipeline stores the full trrajectory tensor together with the spatial grid, saved time points, sampled physical parameters, random seeds, trajectory-level train/validation/test splits and metadata describing how each initial condition was generated.
 
-## Allen--Cahn OOD tests
+Each full trajectory is later converted into one-step pairs,
 
-TODO: Evaluate whether the learned time-stepper generalizes to harder initial conditions or unseen $\varepsilon$ values.
+$$
+(u_n, u_{n+1}),\qquad n=0,\ldots,T-1.
+$$
 
-# Results: Cahn--Hilliard
+The neural operator is trained on these one-step pairs and evaluated in two ways: one-step prediction and autoregressive rollout. One-step prediction tests the local accuracy of the learned time-step map, while rollout evalution tests whether the learned model remains stable and physically meaningful when repeatedly applied to its own predictions.
 
-TODO: Present solver sanity checks, baseline FNO performance, mass/energy-aware model performance, and OOD results.
+## Reference solvers
 
-## Solver sanity checks
+The reference data are generated using semi-implicit spectral solvers on a periodic domain. This is natural for the present one-dimensional setting because spatial derivatives can be computed efficiently and accurately in Fourier space.
 
-TODO: Show reference trajectories, energy dissipation, and mass conservation for the numerical solver.
+For Allen--Cahn, the solver advances
 
-## Baseline FNO
+$$
+u_t = M(\varepsilon^2 u_{xx} + u - u^3)
+$$
 
-TODO: Show one-step and rollout performance for the supervised FNO.
+by treaing the diffusion term implicitly and the nonlinear reaction term explicitly. In Fourier space, this gives a stable update of the form
 
-## Mass-aware FNO
+$$
+\hat{u}^{n+1}=\frac{\mathcal{F}\left[u^n+\Delta t M(u^n-(u^n)^3) \right]}{1+\Delta tM\varepsilon^2k^2}.
+$$
 
-TODO: Compare mass-aware training against the baseline using error and mass-drift diagnostics.
+For Cahn--Hilliard, the solver advances
 
-## Energy + mass-aware FNO
+$$
+u_t = M\partial_{xx}(-\varepsilon^2u_{xx}+u^3-u)
+$$
 
-TODO: Test whether combining energy and mass penalties improves long rollout behavior.
+by treating the fourth-order linear term implicitly and the nonlinear term explicitly. The Fourier-space update hass denominator
 
-## PINO-style residual model
+$$
+1+\Delta tM\varepsilon^2k^4,
+$$
 
-TODO: Present residual-loss experiments if completed, including whether they improved physical consistency or rollout stability.
+which stabilizes the stiff fourth-order contribution. The zero Fourier mode is unchanged by this update, so the numerical Cahn--Hilliard solver conserves mass up to floating-point error.
 
-## Cahn--Hilliard OOD tests
+The solver configuration specifiees the internal time step $\Delta t$, the number of solver steps, and a save interval. The initial condition is always saved, and the final ltime is saved even if the save interval does not divide the total number of solver steps exactly. The learned model is trained oon the saved snapshots, so the effective learning time step is the time difference between consecutive saved states.
 
-TODO: Evaluate harder initial conditions, unseen $\varepsilon$ values, and longer rollouts.
 
-# Ablation study
+## Initial-condition sampling
 
-TODO: Summarize the main model comparisons in one table and explain the tradeoff between one-step accuracy and physical consistency.
+Initial conditions are generated from configurable families. The main families used in the current experiments are:
 
-# Discussion
+- **Smooth random fields,** generated from a finite Fourier series with decaying coefficients.
+- **Random Fourier fields,** generated from a specified range of Fourier modes, with configurable amplitude, mean and spectral decay.
+- **Tanh interface pairs,** representing difffuse two-interface phase profiles.
+- **Multi-tanh interface fields,** representing periodic profiles with several diffuse interfaces.
+- **Localized bump fields,** generated from smooth periodic Gaussian-like bumps.
+- **Small random perturbations,** used for near-constant perturbed states.
 
-TODO: Interpret the results. Discuss what helped, what failed, and what the experiments suggest about neural operators for structured PDE dynamics.
+The data-generation code also supports mixture initial conditions. In a mixture configuration, one initial-condition ffamily is sampled according to user-specified weights and then that family generates the actual initial state. The generated dataset stores not only the resulting trajectory, but also metadata recording the initial-condition kind and sampled parameters. For example, a trajectory generated from a random Fourier field stores quantities such as the minimum and maximum Fourier mode, amplitude, mean, spectral decay and the child seed used inside the mixture.
 
-# Limitations and future work
+This metadata is important for later failure analysiss. It allows rollout errors to be grouped by initial-condition family and connected to properties such as high-frequency spectral content.
 
-TODO: Discuss limitations such as 1D scope, dataset size, solver assumptions, periodic boundaries, loss tuning, and possible extensions to 2D or stronger PINO methods.
+## Parameter sampling and trajectory metadata
 
-# Conclusion
+For each trajectory, the pipeline samples equation parameters such as $\varepsilon$ and mobility $M$ from the data-generation configuration. Parameter specifications may be constants, uniform ranges, log-uniform ranges or discrete value lists. In the current baseline experimentts, mobility is fixed, while $\varepsilon$ varies across trajectories.
 
-TODO: Give a short final summary of the project and the main answer to the research question.
+Each trajectory stores:
 
-# References
+$$
+(u_{0:T},\ x,\ t,\ \varepsilon,\ M,\ \text{seed},\ \text{initial-condition metadata}).
+$$
+
+The dataset is saved as a compressed `.npz` file, with JSON metadata included inside the file. This makes the generated datasets reproducible and inspectable without rerunning the solvers.
+
+## Training, validation and test splits
+
+Splits are created at the trajectory level, not the one-step-pair level. This is important because adjacent time steps from the same trajectory are highly correlated. If time stepss from the same trajectory appeared in both training and testing, the one-step test error would overstate generalization.
+
+The split utility randomly permutes trajectory indices using a fixed seed and then assigns disjoin train, validation and test sets according to configured fractions. The training split is used to optimize the model, the validation split is used for checkpoint selection and the test split is reserved for final evaluation.
+
+## One-step dataset configuration
+
+A stored trajectory dataset is converted into one-step samples by taking every adjacent saved pair within each selected trajectory. For a trajectory
+
+$$
+u_0,u_1,\ldots,u_T,
+$$
+
+the one-step dataset contains
+
+$$
+(u_0,u_1),(u_1,u_2),\ldots,(u_{T-1},u_T).
+$$
+
+The input channels are configurable. In the baseline experiments, the model input at each grid point is
+
+$$
+(u_n(x),x,\varepsilon).
+$$
+
+Thus, the model recieves the current phase field, the spatial coordinate and the phase-field parameter. Mobility is fixed in the present experiments and is therefore not included as an input channel. The target is the next phase field,
+
+$$
+u_{\text{target}}(x) = u_{n+1}(x).
+$$
+
+This construction is used for both direct and residual models. The dataset itself always returns the current state and next state.
+
+## Baseline and learned models
+
+The simplest baseline is persistence:
+
+$$
+\hat{u}_{n+1} = u_n.
+$$
+
+Persistence is meaningful baseline becauses the saved time step is small, so the true PDE time-step map is close to the identity. A learned model must thereffore do better than merely copying the current state.
+
+The initial neural baseline was a direct FNO,
+
+$$
+\hat{u}_{n+1} = \mathcal{G}_{\theta}(u_n,x,\varepsilon).
+$$
+
+However, this formulation was weak for the near-identity time-step map, especially for Allen--Cahn. The selected supervised baseline is therefore a residual FNO,
+
+$$
+\hat{u}_{n+1} = u_n + \mathcal{R}_{\theta}(u_n,x,\varepsilon).
+$$
+
+The residual model learns the PDE-induced update rather than the full next state. Persistence corresponds to the special case $\mathcal{R}_{\theta} = 0$, so residual learning asks the model to learn the correction to persistence.
+
+## Checkpoint selection
+
+Models are trained using mean squared error on the reconstructed next state. During training, validation loss is monitored after each epoch. The checkpoint with the lowest validation loss is saved as the best model, while the final epoch is saved separately as the last model.
+
+All serious reported results use the validation-selected checkpoint, `best_model.pt`, rather than the final checkpoint, `last_model.pt`. This distinction matters because later epochs can degrade even after a good validation optimum has been reached. The training pipeline therefore reports both best-checkpoint and last-checkpoint test metrics, while the baseline comparisons use the best checkpoint.
+
+## One-step evaluation
+
+One-step evaluation is performed on all adjacent pairs from each split. FFor each split, the model is compared against persistence using mean squared error and relative $L^2$ error. The relative error for a single sample is
+
+$$
+\mathrm{RelL2}(\hat{u}_{n+1}, u_{n+1}) = \frac{\lVert \hat{u}_{n+1} - u_{n+1}\rVert_2}{\lVert u_{n+1} \rVert_2}.
+$$
+
+The one-step comparison answers a local question: has the model learned a better approximation to the time-step map than simply copying the current state? This check is especially important before studying rollout behavior, because a modell that does not beat persistence one step at a time is unlikely to be a credible surrogate time-stepper.
+
+## Rollout evaluation
+
+Rollout evaluation is more demanding. The model is initialized with a reference initial condition and then applied autoregressively:
+
+$$
+\hat{u}_{n+1} = \hat{u}_n + \mathcal{R}_{\theta}(\hat{u}_n, x,\varepsilon).
+$$
+
+The predicted trajectory is compared with the full reference trajectory. This tests whether one-step errors accumulate, whether the model remains stable on its own predictions and whether it preservess the qualitative structure of the PDE.
+
+The persistence rollout baseline is
+
+$$
+\hat{u}_n = u_0 \qquad \text{for all } n.
+$$
+
+This baesline is included in the rollout tables because it measuress how much value the learned time-stepper adds over simply keeping the initial state fixed.
+
+The main rollout metrics are final relative $L^2$ error, mean relative $L^2$ error over time, maximum relative $L^2$ error over time and final MSE. In addition, the rollout evaluation computes energy and mass diagnosticss. For Allen--Cahn, energy dissipation is the primary structural diagnostic, while mass is only descriptive. For Cahn--Hilliard, both energy dissipation and mass conservation are physically meaningful.
+
+## In-distribution and out-of-distribution evaluation
+
+The in-distribution evaluation uses held-out test trajectories sampled from the same distribution as the training data. The out-of-distribution evaluations test three types of generalization:
+
+- **Low-$\varepsilon$ OOD:** trajectories with parameter values below the training range.
+- **High-$\varepsilon$ OOD:** trajectories with parameter values above the training range.
+- **Initial-condition OOD**: trajectories with shifted initial-conditon distributions.
+
+The OOD initial-condition setting is especially important because it tests whether the model has learned a robust PDE time-stepper or only interpolated between familiar initial-condition families. In the current baseline results, this setting reveals the clearest failure mode: Allen–Cahn rollouts struggle on high-frequency random-Fourier initial conditions.
+
+## Failure-mode diagnostics
+
+The trajectory metadata makes it possible to analyze failures by initial-condition kind. In addition, the spectral content of an initial condition can be summarized by the high-frequency power ratio
+
+$$
+\rho_{HF} = \frac{\sum_{k > k_c}|\hat{u}_k|^2}{\sum_{k\geq 0}|\hat{u}_k|^2},
+$$
+
+where $\hat{u}_k$ are Fourier coefficients of the initial condition and $k_c$ is a chosen cutoff.
+
+This diagnostic is useful because the Allen–Cahn equation strongly damps high-frequency modes. If a learned model underestimates this damping, it may produce visually stable rollouts that nevertheless retain too much high-frequency structure. The current OOD initial-condition analysis shows that Allen–Cahn rollout error is strongly correlated with high-frequency initial spectral power, while being essentially uncorrelated with $\varepsilon$. This suggests that the dominant failure mechanism is spectral extrapolation rather than parameter extrapolation.
+
+These diagnostics support the broader goal of the project: not only to train accurate neural operators, but also to identify where they fail and whether physics-aware losses can improve those failure modes.
+
+# Supervised baseline results
+
+This section reports the main supervised baseline results. The purpose is to establish a strong data-driven neural-operator basesline before adding physics-aware losses. The key comparisoon is between three models or baselines:
+
+* **Persistence,** which predicts $\hat{u}_{n+1} = u_n$.
+* **Direct FNO,** which predicts $\hat{u}_{n+1} = \mathcal{G}_{\theta}(u_n,x,\varepsilon)$.
+* **Residual FNO,** which predicts $\hat{u}_{n+1} = u_n + \mathcal{R}_{\theta}(u_n,x,\varepsilon)$.
+
+Persistence is included because the saved time step is small, so the true PDE flow map is close to the identity. A neural operator must therefore beat persistence to demonstrate that it has learned the PDE update rather than simply exploiting slow temporal evolution.
+
+## One-step prediction
+
+Table 1 reports one-step test errors for persistence, direct FNO, and residual FNO. The direct FNO was initially the most natural baseline, but it performed poorly for Allen--Cahn: its test relative $L^2$ error was worse than persistence. This indicated that directly learning the full next state was not a good parameterization for the near-identity time-step map.
+
+The residual FNO fixed this issue. For Allen--Cahn, the residual FNO reduced the test relative $L^2$ error from $9.45\times 10^{-4}$ for persistence to $2.71\times 10^{-5}$. For Cahn--Hilliard, the residual FNO reduced the test relative $L^2$ error from $3.79\times 10^{-3}$ for persistence to $1.21\times 10^{-4}$.
+
+| Equation       |        Model |               Test MSE |            Test RelL2 | RelL2 / persistence |
+| -------------- | -----------: | ---------------------: | --------------------: | ------------------: |
+| Allen--Cahn    |  Persistence |  $9.024\times 10^{-8}$ | $9.451\times 10^{-4}$ |             $1.000$ |
+| Allen--Cahn    |   Direct FNO |  $4.952\times 10^{-7}$ | $1.439\times 10^{-3}$ |             $1.522$ |
+| Allen--Cahn    | Residual FNO | $1.026\times 10^{-10}$ | $2.713\times 10^{-5}$ |            $0.0287$ |
+| Cahn--Hilliard |  Persistence |  $7.678\times 10^{-7}$ | $3.794\times 10^{-3}$ |             $1.000$ |
+| Cahn--Hilliard |   Direct FNO |  $5.688\times 10^{-9}$ | $1.067\times 10^{-3}$ |             $0.281$ |
+| Cahn--Hilliard | Residual FNO | $9.240\times 10^{-11}$ | $1.209\times 10^{-4}$ |            $0.0319$ |
+
+
+
+**Table 1:** *One-step test performance. The residual FNO strongly outperforms persistence for both equations. The direct FNO is particularly weak for Allen–Cahn, where it is worse than persistence.*
+
+The improvement from direct to residual prediction is one of the central findings of the baseline experiments. The direct model must learn the identity component and the small PDE update simultaneously. The residual model instead builds in the identity component and only learns the update. Since persistence corresponds to $\mathcal{R}_{\theta} = 0$, the residual formulation gives the model a better inductive bias for short-time PDE flow maps.
+
+For the remainder of the baseline experiments, the residual FNO is used as the selected supervised model for both Allen–Cahn and Cahn–Hilliard.
+
+## Rollout performance
+
+One-step prediction is not sufficient by itself. A learned time-stepper must also remain stable when applied autoregressively. Table 2 reports rollout performance for the selected residual FNO models. For each equation, rollouts are evaluated on an in-distribution test sett, two parameter-shift datasets and one initial-condition-shift dataset.
+
+The residual FNO strongly outperforms persistence in seven of the eight rollout settings. The model performs especially well on in-distribution rollouts and on ε-OOD rollouts. The main exception is Allen–Cahn OOD initial conditions, where the model still beats persistence but by a much smaller margin.
+
+| Equation       |         Evaluation set | $n$ |     Model final RelL2 | Persistence final RelL2 | Model / persistence |
+| -------------- | ---------------------: | --: | --------------------: | ----------------------: | ------------------: |
+| Allen--Cahn    |                ID test |  78 | $2.120\times 10^{-3}$ |   $9.594\times 10^{-2}$ |             $0.022$ |
+| Allen--Cahn    |  OOD $\varepsilon$ low |  64 | $2.700\times 10^{-3}$ |   $2.817\times 10^{-2}$ |             $0.096$ |
+| Allen--Cahn    | OOD $\varepsilon$ high |  64 | $3.490\times 10^{-3}$ |   $1.263\times 10^{-1}$ |             $0.028$ |
+| Allen--Cahn    |  OOD initial condition |  64 | $3.735\times 10^{-1}$ |   $5.787\times 10^{-1}$ |             $0.645$ |
+| Cahn--Hilliard |                ID test |  78 | $6.920\times 10^{-3}$ |   $3.305\times 10^{-1}$ |             $0.021$ |
+| Cahn--Hilliard |  OOD $\varepsilon$ low |  64 | $1.656\times 10^{-2}$ |   $2.250\times 10^{-1}$ |             $0.074$ |
+| Cahn--Hilliard | OOD $\varepsilon$ high |  64 | $8.470\times 10^{-3}$ |   $3.094\times 10^{-1}$ |             $0.027$ |
+| Cahn--Hilliard |  OOD initial condition |  64 | $2.910\times 10^{-3}$ |   $3.510\times 10^{-1}$ |             $0.008$ |
+
+
+**Table 2:** *Autoregressive rollout performance for the selected residual FNO baselines. The residual FNO strongly improves over persistence in most settings. The main weakness is Allen–Cahn under OOD initial conditions.*
+
+The in-distribution rollouts show that the residual FNO is a useful learned surrogate time-stepper. For Allen–Cahn, the model achieves a final rollout error roughly $2.2\%$ of persistence. For Cahn–Hilliard, the in-distribution final rollout error is roughly $2.1\%$ of persistence. This indicates that the model is not merely producing accurate one-step predictions, but can be applied repeatedly while remaining close to the reference trajectory.
+
+The OOD $\varepsilon$ results are also strong. For both equations, the model generalizes reasonably well to parameter values outside the training range. This suggests that including $\varepsilon$ as an input channel allows the residual FNO to learn a parameter-dependent time-step map rather than a model for one fixed PDE parameter.
+
+## Physical diagnostics
+
+The rollout evaluation also tracks energy and mass diagnostics. For Allen–Cahn, the primary structural property is energy dissipation. In the in-distribution and OOD $\varepsilon$ rollouts, the residual FNO preserves this qualitative behavior well: the predicted energy is monotone or nearly monotone along the evaluated trajectories.
+
+For Cahn–Hilliard, both energy dissipation and mass conservation are important. The residual FNO predicts the state accurately, but it does not exactly enforce mass conservation. The reference Cahn–Hilliard solver conserves mass up to floating-point error, while the learned model accumulates a small but nonzero mass drift during rollout. This is not catastrophic for the supervised baseline, but it is important: the model is accurate as a predictor, but it is not exactly structure-preserving.
+
+This distinction motivates the next stage of the project. A data-driven residual FNO can learn accurate rollouts, but physical structure is not guaranteed by the supervised loss alone. In later experiments, mass-aware, energy-aware, and PDE-residual losses can be tested against this baseline.
+
+## Allen--Cahn OOD initial-condition failure mode
+
+The clearest failure mode appears in the Allen--Cahn OOD initial-condition experiment. Aggregate performance is much weaker than in the other rollout settings: the mean final relative $L^2$ error is approximately $0.374$, compared with values around $10^{-3}$ for the Allen--Cahn ID and $\varepsilon$-OOD rollouts. However, this poor aggregate performance is not uniform across the OOD dataset. Grouping the rollout errors by initial-condition family shows that the failure is concentrated almost entirely in the random-Fourier trajectories.
+
+| Initial-condition kind | $n$ |     Mean final RelL2 |   Median final RelL2 |      Max final RelL2 |        Mean HF ratio |
+| ---------------------- | --: | -------------------: | -------------------: | -------------------: | -------------------: |
+| Multi-tanh interfaces  |  24 | $2.38\times 10^{-3}$ | $2.22\times 10^{-3}$ | $3.38\times 10^{-3}$ | $4.86\times 10^{-7}$ |
+| Localized bump         |  13 | $3.30\times 10^{-2}$ | $2.83\times 10^{-2}$ | $7.52\times 10^{-2}$ | $1.84\times 10^{-3}$ |
+| Random Fourier         |  27 | $8.67\times 10^{-1}$ | $6.43\times 10^{-1}$ |               $4.93$ | $2.64\times 10^{-1}$ |
+
+**Table 3:** *Allen--Cahn OOD initial-condition rollout error by initial-condition family. The failure is concentrated in the random-Fourier trajectories, which have much larger high-frequency spectral content than the other OOD initial-condition families.*
+
+The random-Fourier cases are not merely slightly harder. Their mean final relative $L^2$ error is approximately $0.867$, compared with $0.033$ for localized bumps and $0.0024$ for multi-tanh interfaces. The worst trajectory reaches final relative $L^2$ error $4.93$. By cntraost, the multi-tanh interface cases remain extremely accurate, despite belonging to the same OOD initial-condition dataset. This indicates that the OOD failure is not caused simply by evaluating outside the training distribution; it is tied to a specific kind of distribution shift.
+
+The worst trajectories are all random-Fourier initial conditions with substantial high-frequency content. In these cases, the reference Allen--Cahn solution rapidly smooths the initial oscillations, while the learned rollout keeps too much oscillatory structure for too long. The model does not appear to become numerically unstable: predicted energy remains dissipative in these rollouts. The failure is more specific. The residual FNO under-dissipates unseen high-frequency modes.
+
+To quantify this, the high-frequency power ratio $\rho_{HF}$ was computed for each OOD initial condition:
+
+$$
+\rho_{HF}=
+\frac{
+\sum_{k>18} |\hat u_k|^2
+}{
+\sum_{k\geq 0} |\hat u_k|^2
+}.
+$$
+
+The Pearson correlation between final rollout error and high-frequency power ratio is
+
+$$
+\operatorname{corr}*{Pearson}
+\left(
+\operatorname{RelL2}*{final},
+\rho_{HF}
+\right)
+=
+0.840.
+$$
+
+The Spearman rank correlation is even stronger:
+
+$$
+\operatorname{corr}*{Spearman}
+\left(
+\operatorname{RelL2}*{final},
+\rho_{HF}
+\right)
+=
+0.975.
+$$
+
+By contrast, the correlation between final rollout error and $\varepsilon$ is essentially zero:
+
+$$
+\operatorname{corr}*{Pearson}
+\left(
+\operatorname{RelL2}*{final},
+\varepsilon
+\right)
+=
+0.0003,
+\qquad
+\operatorname{corr}*{Spearman}
+\left(
+\operatorname{RelL2}*{final},
+\varepsilon
+\right)
+=
+-0.033.
+$$
+
+This strongly suggests that the failure is not primarily a parameter-extrapolation problem. It is a spectral generalization problem. The residual FNO handles ID trajectories, $\varepsilon$-OOD trajectories, and several OOD initial-condition families well, but it does not robustly extrapolate to random-Fourier initial conditions with high spectral power above the cutoff.
+
+This is a useful failure mode for the project. It suggests that the model has learned an accurate data-driven time-stepper on the training distribution, but has not learned a fully robust physical high-frequency dissipation mechanism. This motivates the next set of ablations: spectral losses, energy-aware losses, mass-aware losses, and PINO-style PDE residual losses.
+
+# Discussion and planned ablations
+
+The supervised residual FNO baseline establishes a strong starting point for the rest of the project. The residual formulation substantially outperforms persistence in one-step prediction and remains stable during autoregressive rollout in most evaluation settings. This is an important checkpoint: the project is no longer trying to make a neural operator work at all, but can now ask a more interesting question. Given a strong data-driven baseline, where does it fail, and can physics-aware training improve those failures?
+
+The current results suggest three main conclusions.
+
+First, residual prediction is a much better parameterization than direct next-state prediction for these short-time-step PDE maps. Since the saved time step is small, the exact map $u_n \mapsto u_{n+1}$ is close to the identity. Direct prediction forces the network to learn both the identity component and the small PDE-induced correction. Residual prediction builds in the identity component and asks the network to learn only the update. This explains why the residual FNO outperforms both persistence and the direct FNO, especially for Allen–Cahn.
+
+Second, the residual FNO is an accurate supervised surrogate on many evaluation sets, but it is not exactly structure-preserving. For Cahn–Hilliard, the reference solver conserves mass up to numerical precision, while the residual FNO accumulates small but nonzero mass drift during rollout. Similarly, energy dissipation is monitored but not guaranteed by the supervised loss. These observations are consistent with the broader concern in physics-informed operator learning: a purely data-driven loss can produce accurate predictions on the training distribution without enforcing the conservation or dissipation structure of the underlying PDE [@li2023pino; @chen2026pfpino].
+
+Third, the Allen–Cahn OOD initial-condition experiment reveals a concrete spectral failure mode. The residual FNO performs well on multi-interface and localized-bump initial conditions, but fails on high-frequency random-Fourier initial conditions. This failure is strongly correlated with the high-frequency power ratio of the initial condition and almost uncorrelated with ε. The model does not become unstable, and predicted energy remains dissipative. Instead, it under-dissipates high-frequency modes. This suggests that a model can satisfy a coarse qualitative property such as monotone energy decay while still learning the wrong physical dissipation rate for unseen frequencies.
+
+These conclusions motivate the next stage of the project: physics-aware and structure-aware ablations.
+
+## Ablation goals
+
+The purpose of the next phase is not only to reduce average test error. The goal is to understand which additions help which failure modes. In particular, the experiments should distinguish between:
+
++ Predictive accuracy: Does the model reduce one-step and rollout relative error?
+
++ Rollout stability: Does the model remain stable when applied autoregressively?
+
++ Mass conservation: For Cahn–Hilliard, does the model reduce or eliminate mass drift?
+
++ Energy dissipation: Does the model reduce positive energy increases during rollout?
+
++ Spectral robustness: Does the model better handle high-frequency OOD initial conditions?
+
++ OOD generalization: Does the model improve on parameter-shift and initial-condition-shift datasets?
+
+These goals are related but not identical. For example, a model may have excellent one-step MSE but poor long-time rollout behavior. A model may dissipate energy monotonically but still under-dissipate high-frequency modes. A model may reduce Cahn–Hilliard mass drift without improving state prediction error. The ablation study should therefore report both error metrics and structural diagnostics.
+
+## Candidate ablations
+
+The current baseline suggests several natural ablations.
+
+| Ablation                 | Main target                      | Expected benefit                                |
+| ------------------------ | -------------------------------- | ----------------------------------------------- |
+| Residual FNO             | Data-driven baseline             | Strong supervised reference model               |
+| Mass projection          | Cahn--Hilliard mass conservation | Enforce exact mass conservation during rollout  |
+| Mass penalty             | Cahn--Hilliard mass conservation | Reduce mass drift during training               |
+| Energy penalty           | Gradient-flow structure          | Penalize energy increases                       |
+| Spectral loss            | High-frequency failure mode      | Improve high-mode dissipation/generalization    |
+| PDE residual / PINO loss | Physical dynamics                | Encourage the learned update to satisfy the PDE |
+| Short rollout loss       | Error accumulation               | Improve autoregressive stability                |
+
+
+The first ablation, mass projection, is especially attractive because it does not require retraining. For Cahn--Hilliard, the predicted state can be corrected after each step by matching the initial mass:
+
+$$
+\hat{u}^{\text{proj}}_{n+1} = \hat{u}_{n+1} - \mathcal{M}[\hat{u}_{n+1}] + \mathcal{M}[u_0]
+$$
+
+This projection enforces the correct spatial mean exactly. It should reduce Cahn–Hilliard mass drift to numerical precision. However, it may not improve state error, because mass conservation is only one part of the dynamics. This makes it a useful diagnostic ablation: it tests how much of the rollout error is explained by mass drift alone.
+
+A trainable version of the same idea is a mass penalty. For Cahn–Hilliard, one can add a term
+
+$$
+\mathcal{L}_{\text{mass}} = \left(\mathcal{M}[\hat{u}_{n+1}] - \mathcal{M}[u_n] \right)^2
+$$
+
+to the supervised loss. Since exact Cahn–Hilliard dynamics conserve mass over each time step, this encourages the learned one-step map to preserve the spatial average. This is softer than projection, but it allows the network to learn mass-preserving updates during training.
+
+Energy-aware training is another natural ablation. Since both Allen–Cahn and Cahn–Hilliard are gradient flows of the same free energy, the exact dynamics satisfy
+
+$$
+E_{\varepsilon}[u_{n+1}] \leq E_{\varepsilon}[u_n]
+$$
+
+for sufficiently accurate time discretizations. A soft energy penalty can be written as
+
+$$
+\mathcal{L}_{\text{energy}} = \left[\max(E_{\varepsilon}[\hat{u}_{n+1}]-E_{\varepsilon}[u_n], 0)\right]^2
+$$
+
+This penalizes predicted one-step energy increases. However, the Allen–Cahn OOD failure mode shows that energy monotonicity alone may not be enough. In the high-frequency random-Fourier failures, predicted energy is already dissipative, but the model dissipates high-frequency content too slowly. Therefore, the energy penalty should be tested, but it should not be expected to solve the spectral failure mode by itself.
+
+The spectral failure suggests a more targeted ablation: a Fourier-weighted loss or high-frequency loss. A standard physical-space MSE treats all grid-point errors uniformly, while a spectral loss can emphasize errors in certain Fourier modes. For example, if $\hat{e}_k$ denotes the Fourier coefficient of the prediction error, one can define
+
+$$
+\mathcal{L}_{\text{spec}} = \sum_k w_k |\hat{e}_k|^2,
+$$
+
+where the weights $w_k$ increase with frequency. This could encourage the model to learn the damping of high-frequency modes more accurately. A related alternative is an $H^1$-type loss that penalizes derivative error:
+
+$$
+\mathcal{L}_{H^1} = \lVert\hat{u}_{n+1} - u_{n+1} \rVert_2^2 + \lambda\lVert\partial_x\hat{u}_{n+1}-\partial_x u_{n+1}\rVert_2^2
+$$
+
+These losses are directly motivated by the Allen–Cahn OOD random-Fourier failure.
+
+The most physics-informed ablation is a PINO-style PDE residual loss. For a predicted next state  $\hat{u}_{n+1}$, a simple discrete residual can compare the learned update with the PDE right-hand side:
+
+$$
+\mathcal{R}_{\text{PDE}}^{\text{AC}} = \frac{\hat{u}_{n+1} - u_n}{\Delta t} - M(\varepsilon^2\partial_{xx}\hat{u}_{n+1} + \hat{u}_{n+1} - \hat{u}^3_{n+1})
+$$
+
+for Allen--Cahn, and
+
+$$
+\mathcal{R}_{\text{PDE}}^{\text{CH}} = \frac{\hat{u}_{n+1} - u_n}{\Delta t} - M\partial_{xx}(-\varepsilon^2\partial_{xx}\hat{u}_{n+1} + \hat{u}^3_{n+1}-\hat{u}_{n+1})
+$$
+
+for Cahn--Hilliard. The corresponding loss is
+
+$$
+\mathcal{L}_{\text{PDE}} = \lVert\mathcal{R}_{\text{PDE}}\rVert_2^2.
+$$
+
+This loss directly penalizes deviations from the PDE. Because the current failure mode involves incorrect high-frequency dissipation, the PDE residual loss is particularly relevant: the differential operator explicitly encodes how curvature and high spatial frequencies should affect the time update. This connects naturally to physics-informed neural operator methods, where supervised data loss is combined with PDE residual penalties [@li2023pino; @chen2026pfpino].
+
+Finally, rollout-aware training can be used to address error accumulation. Instead of training only on one-step pairs, the model can be unrolled for several steps during training and penalized against the reference trajectory:
+
+$$
+\mathcal{L}_{\text{rollout}} = \sum_{j = 1}^K \alpha_j \lVert\hat{u}_{n+j}-u_{n+j}\rVert_2^2.
+$$
+
+This is more expensive than one-step training, but it directly targets the autoregressive setting used at evaluation time.
+
+## Proposed experimental order
+
+The ablations should be added gradually, from cheapest and most interpretable to more complex.
+
+1. Mass projection for Cahn–Hilliard rollouts. This requires no retraining and tests how much structure can be recovered by a simple correction.
+
+2. Mass-aware Cahn–Hilliard training. Add a soft mass penalty and compare against projection.
+
+3. Energy-aware training for Allen–Cahn and Cahn–Hilliard. Test whether penalizing energy increases improves structural diagnostics.
+
+4. Spectral or derivative-weighted loss. Focus especially on the Allen–Cahn OOD random-Fourier failure mode.
+
+5. PINO-style PDE residual loss. Add residual penalties using the existing spectral derivative tools.
+
+6. Short rollout fine-tuning. Train through several autoregressive steps and compare long-rollout stability.
+
+This order keeps the project controlled. Each ablation answers a specific question, and each can be compared against the same residual FNO baseline.
+
+## Expected Outcomes
+
+The expected outcomes are not that every physics-aware term improves every metric. A more realistic expectation is that different terms improve different failure modes.
+
+Mass projection should nearly eliminate Cahn–Hilliard mass drift, but may have limited effect on relative $L^2$ error. A mass penalty may reduce drift but probably not as exactly as projection. An energy penalty may reduce positive energy increases, but may not fix the Allen–Cahn high-frequency failure because that failure already has monotone energy decay. Spectral or PDE-residual losses are more likely to help with high-frequency OOD initial conditions because they directly target the learned update in modes where the supervised residual FNO extrapolates poorly.
+
+The central research question for the next phase is therefore: Which physics-aware additions improve structure preservation, and which ones improve actual OOD rollout accuracy? The current supervised residual FNO baseline makes this question testable. It is accurate enough to be a serious baseline, but imperfect enough to reveal meaningful failure modes.

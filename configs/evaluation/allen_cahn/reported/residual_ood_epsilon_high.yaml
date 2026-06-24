@@ -1,0 +1,13 @@
+dataset_path: results/data/ood/allen_cahn/epsilon_high.npz
+checkpoint_path: results/models/reported/allen_cahn/residual_fno/best_model.pt
+output_dir: results/evaluations/rollouts/reported/allen_cahn/ood_epsilon_high
+device: auto
+split: all
+n_examples: 100000
+max_plots: 5
+prediction_mode: auto
+
+one_step:
+  include_x: true
+  include_epsilon: true
+  include_mobility: false
