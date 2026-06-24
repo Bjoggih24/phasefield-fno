@@ -1,0 +1,4 @@
+equation,split,checkpoint_path,checkpoint_epoch,prediction_mode,n_trajectories,n_samples,batch_size,mse,mean_relative_l2,median_relative_l2,max_relative_l2,global_relative_l2,one_step_include_x,one_step_include_epsilon,one_step_include_mobility
+allen_cahn,train,results/models/reported/allen_cahn/residual_fno/last_model.pt,200,residual,358,35800,128,4.060938459094972e-09,0.00025324157485628386,0.000223863707563134,0.0009774223644568698,0.00016400713930012542,True,True,False
+allen_cahn,val,results/models/reported/allen_cahn/residual_fno/last_model.pt,200,residual,76,7600,128,4.118238295904841e-09,0.00025074007854173713,0.0002121913185670752,0.001079842137557415,0.0001613173321359902,True,True,False
+allen_cahn,test,results/models/reported/allen_cahn/residual_fno/last_model.pt,200,residual,78,7800,128,4.186137967041945e-09,0.00025003622663871423,0.0002245294585113841,0.0006401843236977126,0.00015667506351779606,True,True,False

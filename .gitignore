@@ -13,9 +13,7 @@ venv/
 # Jupyter
 .ipynb_checkpoints/
 
-# Results / generated artifacts
-results/*
-!results/README.md
+# Generated report artifacts
 report/figures/
 report/tables/
 report/generated/
@@ -43,6 +41,13 @@ report/report.pdf
 *.npz
 *.h5
 *.hdf5
+
+# Curated experiment artifacts are versioned under results/
+!results/**/*.pt
+!results/**/*.pth
+!results/**/*.npz
+!results/**/*.h5
+!results/**/*.hdf5
 
 # Private / large notes
 extra.py

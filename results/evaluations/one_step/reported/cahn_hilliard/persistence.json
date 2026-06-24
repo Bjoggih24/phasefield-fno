@@ -1,0 +1,110 @@
+[
+  {
+    "baseline": "persistence",
+    "equation": "cahn_hilliard",
+    "global_relative_l2": 0.010464968418097024,
+    "max_relative_l2": 3.7878636925739935,
+    "mean_relative_l2": 0.0034465228489347736,
+    "median_relative_l2": 0.0005886987397332027,
+    "mse": 8.633044629167651e-07,
+    "n_samples": 35800,
+    "n_trajectories": 358,
+    "split": "train"
+  },
+  {
+    "baseline": "zero",
+    "equation": "cahn_hilliard",
+    "global_relative_l2": 1.0,
+    "max_relative_l2": 1.0,
+    "mean_relative_l2": 1.0,
+    "median_relative_l2": 1.0,
+    "mse": 0.007882938565532618,
+    "n_samples": 35800,
+    "n_trajectories": 358,
+    "split": "train"
+  },
+  {
+    "baseline": "mean_field",
+    "equation": "cahn_hilliard",
+    "global_relative_l2": 0.3503217661750623,
+    "max_relative_l2": 0.9999687467290896,
+    "mean_relative_l2": 0.3208599908133819,
+    "median_relative_l2": 0.1909480773571786,
+    "mse": 0.0009674363145190795,
+    "n_samples": 35800,
+    "n_trajectories": 358,
+    "split": "train"
+  },
+  {
+    "baseline": "persistence",
+    "equation": "cahn_hilliard",
+    "global_relative_l2": 0.008835496650079887,
+    "max_relative_l2": 2.2650786548880593,
+    "mean_relative_l2": 0.0035211878282326537,
+    "median_relative_l2": 0.000581250181274506,
+    "mse": 6.465301035566073e-07,
+    "n_samples": 7600,
+    "n_trajectories": 76,
+    "split": "val"
+  },
+  {
+    "baseline": "zero",
+    "equation": "cahn_hilliard",
+    "global_relative_l2": 1.0,
+    "max_relative_l2": 1.0,
+    "mean_relative_l2": 1.0,
+    "median_relative_l2": 1.0,
+    "mse": 0.00828183965914848,
+    "n_samples": 7600,
+    "n_trajectories": 76,
+    "split": "val"
+  },
+  {
+    "baseline": "mean_field",
+    "equation": "cahn_hilliard",
+    "global_relative_l2": 0.35700833310581975,
+    "max_relative_l2": 0.9998319971131526,
+    "mean_relative_l2": 0.3375483214952184,
+    "median_relative_l2": 0.2995329901723217,
+    "mse": 0.001055561458894543,
+    "n_samples": 7600,
+    "n_trajectories": 76,
+    "split": "val"
+  },
+  {
+    "baseline": "persistence",
+    "equation": "cahn_hilliard",
+    "global_relative_l2": 0.010575519255995352,
+    "max_relative_l2": 2.6944451589516962,
+    "mean_relative_l2": 0.0037937342398053522,
+    "median_relative_l2": 0.0007347419586191355,
+    "mse": 7.678019130304534e-07,
+    "n_samples": 7800,
+    "n_trajectories": 78,
+    "split": "test"
+  },
+  {
+    "baseline": "zero",
+    "equation": "cahn_hilliard",
+    "global_relative_l2": 1.0,
+    "max_relative_l2": 1.0,
+    "mean_relative_l2": 1.0,
+    "median_relative_l2": 1.0,
+    "mse": 0.006865082950435343,
+    "n_samples": 7800,
+    "n_trajectories": 78,
+    "split": "test"
+  },
+  {
+    "baseline": "mean_field",
+    "equation": "cahn_hilliard",
+    "global_relative_l2": 0.382281565044146,
+    "max_relative_l2": 0.999644567091492,
+    "mean_relative_l2": 0.36985927349833625,
+    "median_relative_l2": 0.24915971005416618,
+    "mse": 0.0010032576957967538,
+    "n_samples": 7800,
+    "n_trajectories": 78,
+    "split": "test"
+  }
+]

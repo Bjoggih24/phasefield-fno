@@ -1,0 +1,25 @@
+{
+  "rollout_dir": "results/evaluations/rollouts/reported/allen_cahn/ood_epsilon_high",
+  "dataset_path": "results/data/ood/allen_cahn/epsilon_high.npz",
+  "metrics_path": "results/evaluations/rollouts/reported/allen_cahn/ood_epsilon_high/rollout_metrics.csv",
+  "output_dir": "results/analysis/failure_modes/runs/allen_cahn/ood_epsilon_high",
+  "metric_column": "model_relative_l2_final",
+  "high_frequency_cutoff": 18,
+  "n_trajectories_analyzed": 64,
+  "equation": "allen_cahn",
+  "top_correlation": {
+    "metric": "model_relative_l2_final",
+    "feature": "model_relative_l2_max",
+    "n": 64,
+    "pearson": 0.9949224332942149,
+    "spearman": 0.9983516483516482,
+    "abs_pearson": 0.9949224332942149,
+    "abs_spearman": 0.9983516483516482
+  },
+  "outputs": {
+    "trajectory_failure_features": "results/analysis/failure_modes/runs/allen_cahn/ood_epsilon_high/trajectory_failure_features.csv",
+    "by_ic_kind": "results/analysis/failure_modes/runs/allen_cahn/ood_epsilon_high/by_ic_kind.csv",
+    "numeric_correlations": "results/analysis/failure_modes/runs/allen_cahn/ood_epsilon_high/numeric_correlations.csv",
+    "worst_trajectories": "results/analysis/failure_modes/runs/allen_cahn/ood_epsilon_high/worst_trajectories.csv"
+  }
+}

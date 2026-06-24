@@ -1,0 +1,53 @@
+[
+  {
+    "batch_size": 128,
+    "checkpoint_epoch": 197,
+    "checkpoint_path": "results/models/reported/cahn_hilliard/direct_fno/best_model.pt",
+    "equation": "cahn_hilliard",
+    "global_relative_l2": 0.0006985088972285174,
+    "max_relative_l2": 0.11772046296656233,
+    "mean_relative_l2": 0.0007838094243579202,
+    "median_relative_l2": 0.00047669022352521124,
+    "mse": 3.846201443778363e-09,
+    "n_samples": 35800,
+    "n_trajectories": 358,
+    "one_step_include_epsilon": true,
+    "one_step_include_mobility": false,
+    "one_step_include_x": true,
+    "split": "train"
+  },
+  {
+    "batch_size": 128,
+    "checkpoint_epoch": 197,
+    "checkpoint_path": "results/models/reported/cahn_hilliard/direct_fno/best_model.pt",
+    "equation": "cahn_hilliard",
+    "global_relative_l2": 0.0010124836196758811,
+    "max_relative_l2": 0.10248848507446309,
+    "mean_relative_l2": 0.0008784502628974668,
+    "median_relative_l2": 0.0005615810454142809,
+    "mse": 8.4899049803798e-09,
+    "n_samples": 7600,
+    "n_trajectories": 76,
+    "one_step_include_epsilon": true,
+    "one_step_include_mobility": false,
+    "one_step_include_x": true,
+    "split": "val"
+  },
+  {
+    "batch_size": 128,
+    "checkpoint_epoch": 197,
+    "checkpoint_path": "results/models/reported/cahn_hilliard/direct_fno/best_model.pt",
+    "equation": "cahn_hilliard",
+    "global_relative_l2": 0.0009102294666727128,
+    "max_relative_l2": 0.12303446549164615,
+    "mean_relative_l2": 0.0010668346209557326,
+    "median_relative_l2": 0.0006369465084600652,
+    "mse": 5.687842612827545e-09,
+    "n_samples": 7800,
+    "n_trajectories": 78,
+    "one_step_include_epsilon": true,
+    "one_step_include_mobility": false,
+    "one_step_include_x": true,
+    "split": "test"
+  }
+]

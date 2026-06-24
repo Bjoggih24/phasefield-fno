@@ -1,0 +1,13 @@
+{
+  "best_checkpoint_epoch": 2,
+  "best_test_metrics": {
+    "loss": 2.4994523998773553e-08,
+    "relative_l2": 0.00048597512118972073
+  },
+  "last_checkpoint_epoch": 2,
+  "last_test_metrics": {
+    "loss": 2.4994523998773553e-08,
+    "relative_l2": 0.00048597512118972073
+  },
+  "selected_checkpoint": "best_model.pt"
+}

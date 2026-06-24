@@ -1,0 +1,25 @@
+{
+  "rollout_dir": "results/evaluations/rollouts/reported/cahn_hilliard/id",
+  "dataset_path": "results/data/reported/cahn_hilliard/mixture_large.npz",
+  "metrics_path": "results/evaluations/rollouts/reported/cahn_hilliard/id/rollout_metrics.csv",
+  "output_dir": "results/analysis/failure_modes/runs/cahn_hilliard/id",
+  "metric_column": "model_relative_l2_final",
+  "high_frequency_cutoff": 18,
+  "n_trajectories_analyzed": 78,
+  "equation": "cahn_hilliard",
+  "top_correlation": {
+    "metric": "model_relative_l2_final",
+    "feature": "model_relative_l2_max",
+    "n": 78,
+    "pearson": 0.9997901325053357,
+    "spearman": 0.9979514156729347,
+    "abs_pearson": 0.9997901325053357,
+    "abs_spearman": 0.9979514156729347
+  },
+  "outputs": {
+    "trajectory_failure_features": "results/analysis/failure_modes/runs/cahn_hilliard/id/trajectory_failure_features.csv",
+    "by_ic_kind": "results/analysis/failure_modes/runs/cahn_hilliard/id/by_ic_kind.csv",
+    "numeric_correlations": "results/analysis/failure_modes/runs/cahn_hilliard/id/numeric_correlations.csv",
+    "worst_trajectories": "results/analysis/failure_modes/runs/cahn_hilliard/id/worst_trajectories.csv"
+  }
+}

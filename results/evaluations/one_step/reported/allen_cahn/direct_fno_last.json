@@ -1,0 +1,53 @@
+[
+  {
+    "batch_size": 128,
+    "checkpoint_epoch": 200,
+    "checkpoint_path": "results/models/reported/allen_cahn/direct_fno/last_model.pt",
+    "equation": "allen_cahn",
+    "global_relative_l2": 0.001183883636471164,
+    "max_relative_l2": 0.00476993075276079,
+    "mean_relative_l2": 0.0013133836426108309,
+    "median_relative_l2": 0.0012335310482290349,
+    "mse": 2.116015948994675e-07,
+    "n_samples": 35800,
+    "n_trajectories": 358,
+    "one_step_include_epsilon": true,
+    "one_step_include_mobility": false,
+    "one_step_include_x": true,
+    "split": "train"
+  },
+  {
+    "batch_size": 128,
+    "checkpoint_epoch": 200,
+    "checkpoint_path": "results/models/reported/allen_cahn/direct_fno/last_model.pt",
+    "equation": "allen_cahn",
+    "global_relative_l2": 0.0018895299266232703,
+    "max_relative_l2": 0.021798363105259327,
+    "mean_relative_l2": 0.0018997013918443217,
+    "median_relative_l2": 0.0013763165932724445,
+    "mse": 5.650110743747977e-07,
+    "n_samples": 7600,
+    "n_trajectories": 76,
+    "one_step_include_epsilon": true,
+    "one_step_include_mobility": false,
+    "one_step_include_x": true,
+    "split": "val"
+  },
+  {
+    "batch_size": 128,
+    "checkpoint_epoch": 200,
+    "checkpoint_path": "results/models/reported/allen_cahn/direct_fno/last_model.pt",
+    "equation": "allen_cahn",
+    "global_relative_l2": 0.0021341587222268037,
+    "max_relative_l2": 0.012935084247457526,
+    "mean_relative_l2": 0.0020305558015454132,
+    "median_relative_l2": 0.001442764452985806,
+    "mse": 7.767248687508239e-07,
+    "n_samples": 7800,
+    "n_trajectories": 78,
+    "one_step_include_epsilon": true,
+    "one_step_include_mobility": false,
+    "one_step_include_x": true,
+    "split": "test"
+  }
+]

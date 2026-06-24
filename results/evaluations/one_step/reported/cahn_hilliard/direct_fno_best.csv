@@ -1,0 +1,4 @@
+equation,split,checkpoint_path,checkpoint_epoch,n_trajectories,n_samples,batch_size,mse,mean_relative_l2,median_relative_l2,max_relative_l2,global_relative_l2,one_step_include_x,one_step_include_epsilon,one_step_include_mobility
+cahn_hilliard,train,results/models/reported/cahn_hilliard/direct_fno/best_model.pt,197,358,35800,128,3.846201443778363e-09,0.0007838094243579202,0.00047669022352521124,0.11772046296656233,0.0006985088972285174,True,True,False
+cahn_hilliard,val,results/models/reported/cahn_hilliard/direct_fno/best_model.pt,197,76,7600,128,8.4899049803798e-09,0.0008784502628974668,0.0005615810454142809,0.10248848507446309,0.0010124836196758811,True,True,False
+cahn_hilliard,test,results/models/reported/cahn_hilliard/direct_fno/best_model.pt,197,78,7800,128,5.687842612827545e-09,0.0010668346209557326,0.0006369465084600652,0.12303446549164615,0.0009102294666727128,True,True,False
