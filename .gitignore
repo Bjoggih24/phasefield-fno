@@ -35,6 +35,9 @@ report/report.pdf
 .vscode/
 .idea/
 
+# Runtime logs
+*.log
+
 # Large files
 *.pt
 *.pth
