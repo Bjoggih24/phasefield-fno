@@ -240,7 +240,7 @@ def main() -> None:
     print(f"Device: {device}")
     print(f"Dataset: {config.dataset_path}")
     print(f"Prediction mode: {prediction_mode}")
-    print(f"Mass project: {config.mass_projection}")
+    print(f"Mass projection: {config.mass_projection}")
     print(f"Checkpoint: {config.checkpoint_path}")
     print(f"Output directory: {output_dir}")
     print(f"Split: {config.split}")

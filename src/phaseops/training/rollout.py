@@ -49,13 +49,14 @@ def select_trajectory_indices(
 
     raise ValueError(f"Unknown split {split!r}.")
 
+
 def project_to_initial_mean(
     u: NDArray[np.floating],
     *,
     initial_mean: float,
 ) -> Array:
     """
-    Project a state to have the prerscribed spatial mean.
+    Project a state to have the prescribed spatial mean.
 
     This is used as a simple mass-conservation correction for
     Cahn--Hilliard rollouts.
