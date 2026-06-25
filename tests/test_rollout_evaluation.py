@@ -203,3 +203,27 @@ def test_direct_rollout_with_zero_model_goes_to_zero_after_first_step() -> None:
         torch.as_tensor(prediction[1:]),
         torch.zeros_like(torch.as_tensor(prediction[1:])),
     )
+
+
+def test_mass_projected_rollout_preserves_initial_mean() -> None:
+    dataset = _make_tiny_dataset()
+    initial_state = dataset.trajectories[0, 0]
+    initial_mean = float(initial_state.mean())
+
+    prediction = rollout_fno(
+        model=ZeroOneStepModel(),
+        initial_state=initial_state,
+        x=dataset.x,
+        epsilon=float(dataset.epsilons[0]),
+        mobility=float(dataset.mobilities[0]),
+        n_steps=dataset.n_saved - 1,
+        config=OneStepDatasetConfig(),
+        device=torch.device("cpu"),
+        prediction_mode="direct",
+        mass_projection=True,
+    )
+
+    predicted_means = torch.as_tensor(prediction.mean(axis=1))
+    expected_means = torch.full_like(predicted_means, initial_mean)
+
+    torch.testing.assert_close(predicted_means, expected_means)

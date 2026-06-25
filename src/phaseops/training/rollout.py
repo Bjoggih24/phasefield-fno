@@ -49,6 +49,24 @@ def select_trajectory_indices(
 
     raise ValueError(f"Unknown split {split!r}.")
 
+def project_to_initial_mean(
+    u: NDArray[np.floating],
+    *,
+    initial_mean: float,
+) -> Array:
+    """
+    Project a state to have the prerscribed spatial mean.
+
+    This is used as a simple mass-conservation correction for
+    Cahn--Hilliard rollouts.
+    """
+    u_arr = np.asarray(u, dtype=np.float64)
+
+    if u_arr.ndim != 1:
+        raise ValueError("u must have shape (n_grid,).")
+
+    return u_arr - float(np.mean(u_arr)) + float(initial_mean)
+
 
 def make_single_step_input(
     *,
@@ -88,7 +106,6 @@ def make_single_step_input(
 
     return input_tensor.unsqueeze(0)
 
-
 @torch.no_grad()
 def rollout_fno(
     *,
@@ -101,15 +118,21 @@ def rollout_fno(
     config: OneStepDatasetConfig,
     device: torch.device,
     prediction_mode: PredictionMode = "direct",
+    mass_projection: bool = False,
 ) -> Array:
     """
     Generate an autoregressive FNO rollout.
 
     The initial state is copied into the first snapshot. Then the model is
     repeatedly applied to its own prediction.
+
+    If mass_projection is true, each predicted state is projected back to the
+    spatial mean of the initial state. This is intended for Cahn--Hilliard
+    rollouts, where the spatial mean is a conserved quantity.
     """
     if n_steps <= 0:
         raise ValueError("n_steps must be positive.")
+
     prediction_mode = validate_prediction_mode(prediction_mode)
 
     u = np.asarray(initial_state, dtype=np.float64).copy()
@@ -119,6 +142,8 @@ def rollout_fno(
 
     prediction = np.empty((n_steps + 1, u.size), dtype=np.float64)
     prediction[0] = u
+
+    initial_mean = float(np.mean(u))
 
     model.eval()
 
@@ -160,6 +185,9 @@ def rollout_fno(
         else:
             raise ValueError(f"Unknown prediction_mode {prediction_mode!r}.")
 
+        if mass_projection:
+            u = project_to_initial_mean(u, initial_mean=initial_mean)
+
         prediction[step] = u
 
     return prediction
@@ -173,6 +201,7 @@ def rollout_on_trajectory(
     config: OneStepDatasetConfig,
     device: torch.device,
     prediction_mode: PredictionMode = "direct",
+    mass_projection: bool = False,
 ) -> RolloutResult:
     """Roll out a model on one trajectory from a dataset."""
     if not 0 <= trajectory_index < dataset.n_trajectories:
@@ -194,6 +223,7 @@ def rollout_on_trajectory(
         config=config,
         device=device,
         prediction_mode=prediction_mode,
+        mass_projection=mass_projection,
     )
 
     return RolloutResult(

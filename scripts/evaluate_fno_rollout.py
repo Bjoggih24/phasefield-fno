@@ -50,6 +50,7 @@ class RolloutEvaluationConfig:
     max_plots: int
     one_step: dict[str, Any]
     prediction_mode: str
+    mass_projection: bool
 
     def __post_init__(self) -> None:
         if self.n_examples <= 0:
@@ -74,6 +75,7 @@ class RolloutEvaluationConfig:
             max_plots=int(raw.get("max_plots", raw.get("n_examples, 3"))),
             one_step=dict(raw.get("one_step", {})),
             prediction_mode=str(raw.get("prediction_mode", "auto")),
+            mass_projection=bool(raw.get("mass_projection", False)),
         )
 
 
@@ -208,7 +210,13 @@ def main() -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
 
     dataset = load_trajectory_dataset(config.dataset_path)
+
+    if config.mass_projection and dataset.equation != "cahn_hilliard":
+        raise ValueError(
+            "mass_projection=True is intended only for Cahn--Hilliard rollouts."
+        )
     model, checkpoint = load_fno_checkpoint(config.checkpoint_path, device=device)
+    
     prediction_mode = infer_prediction_mode_from_checkpoint(
         checkpoint,
         requested_mode=config.prediction_mode,
@@ -232,6 +240,7 @@ def main() -> None:
     print(f"Device: {device}")
     print(f"Dataset: {config.dataset_path}")
     print(f"Prediction mode: {prediction_mode}")
+    print(f"Mass project: {config.mass_projection}")
     print(f"Checkpoint: {config.checkpoint_path}")
     print(f"Output directory: {output_dir}")
     print(f"Split: {config.split}")
@@ -245,6 +254,7 @@ def main() -> None:
             config=one_step_config,
             device=device,
             prediction_mode=prediction_mode,
+            mass_projection=config.mass_projection,
         )
 
         params = PhaseFieldParams(epsilon=result.epsilon, mobility=result.mobility)
@@ -272,6 +282,7 @@ def main() -> None:
         row: dict[str, Any] = {
             "trajectory_index": int(trajectory_index),
             "prediction_mode": prediction_mode,
+            "mass_projection": bool(config.mass_projection),
             "ic_kind": _initial_condition_kind(dataset, int(trajectory_index)),
             "epsilon": float(result.epsilon),
             "mobility": float(result.mobility),
@@ -344,6 +355,7 @@ def main() -> None:
         "dataset_path": config.dataset_path,
         "checkpoint_path": config.checkpoint_path,
         "prediction_mode": prediction_mode,
+        "mass_projection": bool(config.mass_projection),
         "split": config.split,
         "n_evaluated": int(len(rows)),
         "max_plots": int(config.max_plots),
