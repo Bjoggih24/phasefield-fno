@@ -1,5 +1,5 @@
 dataset_path: results/data/ood/cahn_hilliard/initial_conditions.npz
-checkpoint_path: results/models/phase_a/cahn_hilliard/residual_fno_seed6103/best_model.pt
+checkpoint_path: results/models/seed_sensitivity/cahn_hilliard/residual_fno_seed6103/best_model.pt
 output_dir: results/evaluations/rollouts/ablations/mass_projection/cahn_hilliard/seed6103/ood_initial_conditions
 device: auto
 split: all

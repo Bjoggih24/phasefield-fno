@@ -3,6 +3,7 @@ title: "Energy- and Mass-Aware Fourier Neural Operators for Nonlinear Phase-Fiel
 subtitle: "Allen–Cahn and Cahn–Hilliard dynamics with structure diagnostics and OOD generalization"
 author: "Björgvin Hrafn Sigurðsson"
 date: today
+bibliography: references.bib
 execute:
   warning: false
   message: false
@@ -203,7 +204,7 @@ These diagnostics are used throughout the report to distinguish three different 
 
 # Neural operator formulation
 
-The goal of this project is to learn time-stepping operators for phase-field PDEs. Rather than training a neural network to predict a single finite-dimensional output from a fixed input vector, we train a model to approximate a map between functions. This is the neural-operator perspective: the input is a function, such as the current phase field $u_n(x)$, and the output is another function, such as the next phase field $u_{n+1}(x)$. Neural operators are designed for this setting because they aim to learn maps between function spaces, rather than only maps between fixed finite-dimensional vectors [@kovachki2023neuraloperator; @li2020fourier].
+The goal of this project is to learn time-stepping operators for phase-field PDEs. Rather than training a neural network to predict a single finite-dimensional output from a fixed input vector, we train a model to approximate a map between functions. This is the neural-operator perspective: the input is a function, such as the current phase field $u_n(x)$, and the output is another function, such as the next phase field $u_{n+1}(x)$. Neural operators are designed for this setting because they aim to learn maps between function spaces, rather than only maps between fixed finite-dimensional vectors [@kovachki2023neuraloperator; @li2021fno].
 
 In this project, the target operator is the discrete-time flow map
 
@@ -317,7 +318,7 @@ $$
 u_0,u_1,\ldots,u_T,
 $$
 
-where each $u_n$ is a phase field sampled on a one-dimensional periodic grid. The data-generation pipeline stores the full trrajectory tensor together with the spatial grid, saved time points, sampled physical parameters, random seeds, trajectory-level train/validation/test splits and metadata describing how each initial condition was generated.
+where each $u_n$ is a phase field sampled on a one-dimensional periodic grid. The data-generation pipeline stores the full trajectory tensor together with the spatial grid, saved time points, sampled physical parameters, random seeds, trajectory-level train/validation/test splits and metadata describing how each initial condition was generated.
 
 Each full trajectory is later converted into one-step pairs,
 
@@ -371,13 +372,13 @@ Initial conditions are generated from configurable families. The main families u
 - **Localized bump fields,** generated from smooth periodic Gaussian-like bumps.
 - **Small random perturbations,** used for near-constant perturbed states.
 
-The data-generation code also supports mixture initial conditions. In a mixture configuration, one initial-condition ffamily is sampled according to user-specified weights and then that family generates the actual initial state. The generated dataset stores not only the resulting trajectory, but also metadata recording the initial-condition kind and sampled parameters. For example, a trajectory generated from a random Fourier field stores quantities such as the minimum and maximum Fourier mode, amplitude, mean, spectral decay and the child seed used inside the mixture.
+The data-generation code also supports mixture initial conditions. In a mixture configuration, one initial-condition family is sampled according to user-specified weights and then that family generates the actual initial state. The generated dataset stores not only the resulting trajectory, but also metadata recording the initial-condition kind and sampled parameters. For example, a trajectory generated from a random Fourier field stores quantities such as the minimum and maximum Fourier mode, amplitude, mean, spectral decay and the child seed used inside the mixture.
 
-This metadata is important for later failure analysiss. It allows rollout errors to be grouped by initial-condition family and connected to properties such as high-frequency spectral content.
+This metadata is important for later failure analysis. It allows rollout errors to be grouped by initial-condition family and connected to properties such as high-frequency spectral content.
 
 ## Parameter sampling and trajectory metadata
 
-For each trajectory, the pipeline samples equation parameters such as $\varepsilon$ and mobility $M$ from the data-generation configuration. Parameter specifications may be constants, uniform ranges, log-uniform ranges or discrete value lists. In the current baseline experimentts, mobility is fixed, while $\varepsilon$ varies across trajectories.
+For each trajectory, the pipeline samples equation parameters such as $\varepsilon$ and mobility $M$ from the data-generation configuration. Parameter specifications may be constants, uniform ranges, log-uniform ranges or discrete value lists. In the current baseline experiments, mobility is fixed, while $\varepsilon$ varies across trajectories.
 
 Each trajectory stores:
 
@@ -429,7 +430,7 @@ $$
 \hat{u}_{n+1} = u_n.
 $$
 
-Persistence is meaningful baseline becauses the saved time step is small, so the true PDE time-step map is close to the identity. A learned model must thereffore do better than merely copying the current state.
+Persistence is meaningful baseline becauses the saved time step is small, so the true PDE time-step map is close to the identity. A learned model must therefore do better than merely copying the current state.
 
 The initial neural baseline was a direct FNO,
 
@@ -453,7 +454,7 @@ All serious reported results use the validation-selected checkpoint, `best_model
 
 ## One-step evaluation
 
-One-step evaluation is performed on all adjacent pairs from each split. FFor each split, the model is compared against persistence using mean squared error and relative $L^2$ error. The relative error for a single sample is
+One-step evaluation is performed on all adjacent pairs from each split. For each split, the model is compared against persistence using mean squared error and relative $L^2$ error. The relative error for a single sample is
 
 $$
 \mathrm{RelL2}(\hat{u}_{n+1}, u_{n+1}) = \frac{\lVert \hat{u}_{n+1} - u_{n+1}\rVert_2}{\lVert u_{n+1} \rVert_2}.
@@ -600,9 +601,9 @@ $$
 The Pearson correlation between final rollout error and high-frequency power ratio is
 
 $$
-\operatorname{corr}*{Pearson}
+\operatorname{corr}_{\mathrm{Pearson}}
 \left(
-\operatorname{RelL2}*{final},
+\operatorname{RelL2}_{\mathrm{final}},
 \rho_{HF}
 \right)
 =
@@ -612,9 +613,9 @@ $$
 The Spearman rank correlation is even stronger:
 
 $$
-\operatorname{corr}*{Spearman}
+\operatorname{corr}_{\mathrm{Spearman}}
 \left(
-\operatorname{RelL2}*{final},
+\operatorname{RelL2}_{\mathrm{final}},
 \rho_{HF}
 \right)
 =
@@ -624,17 +625,17 @@ $$
 By contrast, the correlation between final rollout error and $\varepsilon$ is essentially zero:
 
 $$
-\operatorname{corr}*{Pearson}
+\operatorname{corr}_{\mathrm{Pearson}}
 \left(
-\operatorname{RelL2}*{final},
+\operatorname{RelL2}_{\mathrm{final}},
 \varepsilon
 \right)
 =
 0.0003,
 \qquad
-\operatorname{corr}*{Spearman}
+\operatorname{corr}_{\mathrm{Spearman}}
 \left(
-\operatorname{RelL2}*{final},
+\operatorname{RelL2}_{\mathrm{final}},
 \varepsilon
 \right)
 =
@@ -645,19 +646,57 @@ This strongly suggests that the failure is not primarily a parameter-extrapolati
 
 This is a useful failure mode for the project. It suggests that the model has learned an accurate data-driven time-stepper on the training distribution, but has not learned a fully robust physical high-frequency dissipation mechanism. This motivates the next set of ablations: spectral losses, energy-aware losses, mass-aware losses, and PINO-style PDE residual losses.
 
+## Robustness and data-distribution audit
+
+The Allen--Cahn OOD initial-condition experiment revealed a large failure mode for the original residual FNO. However, a single failed rollout experiment does not by itself identify the cause. The failure could have been caused by random initialization, optimizer variance, insufficient sample size, or a genuine distribution shift in the initial-condition family. To separate these possibilities, we performed a small robustness and data-distribution audit.
+
+First, we repeated the residual FNO training with multiple model seeds while keeping the architecture, dataset, and training hyperparameters fixed. For Allen--Cahn, the OOD initial-condition failure persisted across all three independently trained residual FNOs. The mean final rollout relative $L^2$ error on the AC OOD-IC dataset was
+
+$$
+0.372 \pm 0.005,
+$$
+
+while the in-distribution and $\varepsilon$-OOD errors remained around $10^{-3}$. This shows that the OOD-IC failure is not a single-seed artifact. The model is consistently accurate on ID and parameter-shifted data, but consistently weak on the high-frequency IC-shifted dataset.
+
+Second, we tested whether the failure could be fixed by simply increasing the amount of training data from the original distribution. We generated a 1024-trajectory Allen--Cahn dataset using the same initial-condition distribution as the original 512-trajectory dataset. This improved the standardized reported-ID rollout error, but did not resolve the OOD-IC failure. The AC OOD-IC final rollout error remained high at approximately $0.355$, compared with approximately $0.372$ for the original residual FNO baseline.
+
+Third, we trained on a widened 512-trajectory Allen--Cahn initial-condition distribution. This dataset kept the same equation, grid, time-stepping, and $\varepsilon$ range, but broadened the initial-condition support toward higher Fourier modes, more interface pairs, and narrower localized bumps. This change dramatically improved OOD-IC performance. Across two wide-IC residual FNO seeds, the AC OOD-IC final rollout relative $L^2$ error was
+
+$$
+0.00889 \pm 0.00099.
+$$
+
+Thus, widening the IC distribution reduced the AC OOD-IC error by roughly a factor of $40$--$45$ compared with the original residual FNO baseline.
+
+| Training setting       | Training data                               | Seeds |                     Reported-ID final RelL2 |                       AC OOD-IC final RelL2 | OOD-IC model / persistence | Interpretation                               |
+| ---------------------- | ------------------------------------------- | ----: | ------------------------------------------: | ------------------------------------------: | -------------------------: | -------------------------------------------- |
+| Original residual FNO  | 512 trajectories, original IC distribution  |     3 | $1.93\times 10^{-3} \pm 2.69\times 10^{-4}$ | $3.72\times 10^{-1} \pm 5.20\times 10^{-3}$ |          $0.643 \pm 0.009$ | Seed-robust OOD-IC failure                   |
+| Same-IC larger dataset | 1024 trajectories, original IC distribution |     1 |                        $1.39\times 10^{-3}$ |                        $3.55\times 10^{-1}$ |                    $0.613$ | More same-distribution data is not enough    |
+| Wide-IC dataset        | 512 trajectories, widened IC distribution   |     2 | $3.12\times 10^{-3} \pm 1.26\times 10^{-3}$ | $8.89\times 10^{-3} \pm 9.91\times 10^{-4}$ |        $0.0154 \pm 0.0017$ | Broader IC support largely fixes the failure |
+
+**Table 4:** *Allen--Cahn data-distribution audit. The original residual FNO failure is robust across model seeds. Doubling the number of trajectories from the original IC distribution only slightly improves OOD-IC performance. In contrast, widening the IC distribution dramatically reduces the OOD-IC rollout error.*
+
+These results indicate that the Allen--Cahn OOD-IC failure is mainly a training-support problem rather than an inherent inability of the residual FNO architecture to represent the dynamics at this resolution. The architecture can learn accurate rollouts for high-frequency and many-interface states when those regimes are represented in the training distribution. However, the original supervised residual FNO does not extrapolate reliably to high-frequency IC regimes that are absent from training.
+
+This changes the interpretation of the failure mode. The original residual FNO did not fail because it was globally unstable or because it could not dissipate energy monotonically. Instead, it learned a strong time-stepper on the training distribution but did not learn a robust high-frequency dissipation mechanism outside that distribution. Energy monotonicity alone was therefore not sufficient to guarantee correct rollout dynamics under IC-distribution shift.
+
+
 # Discussion and planned ablations
 
 The supervised residual FNO baseline establishes a strong starting point for the rest of the project. The residual formulation substantially outperforms persistence in one-step prediction and remains stable during autoregressive rollout in most evaluation settings. This is an important checkpoint: the project is no longer trying to make a neural operator work at all, but can now ask a more interesting question. Given a strong data-driven baseline, where does it fail, and can physics-aware training improve those failures?
 
-The current results suggest three main conclusions.
+The current results suggest four main conclusions.
 
-First, residual prediction is a much better parameterization than direct next-state prediction for these short-time-step PDE maps. Since the saved time step is small, the exact map $u_n \mapsto u_{n+1}$ is close to the identity. Direct prediction forces the network to learn both the identity component and the small PDE-induced correction. Residual prediction builds in the identity component and asks the network to learn only the update. This explains why the residual FNO outperforms both persistence and the direct FNO, especially for Allen–Cahn.
+First, residual prediction is a much better parameterization than direct next-state prediction for these short-time-step PDE maps. Since the saved time step is small, the exact map $u_n \mapsto u_{n+1}$ is close to the identity. Direct prediction forces the network to learn both the identity component and the small PDE-induced correction. Residual prediction builds in the identity component and asks the network to learn only the update. This explains why the residual FNO outperforms both persistence and the direct FNO, especially for Allen--Cahn.
 
-Second, the residual FNO is an accurate supervised surrogate on many evaluation sets, but it is not exactly structure-preserving. For Cahn–Hilliard, the reference solver conserves mass up to numerical precision, while the residual FNO accumulates small but nonzero mass drift during rollout. Similarly, energy dissipation is monitored but not guaranteed by the supervised loss. These observations are consistent with the broader concern in physics-informed operator learning: a purely data-driven loss can produce accurate predictions on the training distribution without enforcing the conservation or dissipation structure of the underlying PDE [@li2023pino; @chen2026pfpino].
+Second, the residual FNO is an accurate supervised surrogate on many evaluation sets, but it is not exactly structure-preserving. For Cahn--Hilliard, the reference solver conserves mass up to numerical precision, while the residual FNO accumulates small but nonzero mass drift during rollout. Similarly, energy dissipation is monitored but not guaranteed by the supervised loss. These observations are consistent with the broader concern in physics-informed operator learning: a purely data-driven loss can produce accurate predictions on the training distribution without enforcing the conservation or dissipation structure of the underlying PDE.
 
-Third, the Allen–Cahn OOD initial-condition experiment reveals a concrete spectral failure mode. The residual FNO performs well on multi-interface and localized-bump initial conditions, but fails on high-frequency random-Fourier initial conditions. This failure is strongly correlated with the high-frequency power ratio of the initial condition and almost uncorrelated with ε. The model does not become unstable, and predicted energy remains dissipative. Instead, it under-dissipates high-frequency modes. This suggests that a model can satisfy a coarse qualitative property such as monotone energy decay while still learning the wrong physical dissipation rate for unseen frequencies.
+Third, the original Allen--Cahn OOD initial-condition experiment reveals a concrete spectral failure mode. The residual FNO performs well on multi-interface and localized-bump initial conditions, but fails on high-frequency random-Fourier initial conditions. This failure is strongly correlated with the high-frequency power ratio of the initial condition and almost uncorrelated with $\varepsilon$. The model does not become unstable, and predicted energy remains dissipative. Instead, it under-dissipates high-frequency modes. This suggests that a model can satisfy a coarse qualitative property such as monotone energy decay while still learning the wrong physical dissipation rate for unseen frequencies.
 
-These conclusions motivate the next stage of the project: physics-aware and structure-aware ablations.
+Fourth, the data-distribution audit shows that this failure is mostly caused by missing initial-condition support. Repeating the original residual FNO over several seeds confirmed that the failure is not an optimizer artifact. Doubling the amount of same-distribution training data did not fix the failure. However, training on a widened IC distribution reduced the OOD-IC rollout error by more than an order of magnitude. Thus, the residual FNO architecture can learn this regime when exposed to it, but it does not extrapolate reliably to high-frequency IC families absent from the training data.
+
+These conclusions motivate the next stage of the project: physics-aware, structure-aware, and spectral ablations. The goal is no longer simply to make the supervised FNO work. It already works well when the training distribution covers the relevant regimes. The more interesting question is whether additional structure can improve conservation, dissipation, rollout robustness, and data efficiency, especially when the training distribution does not fully cover the target IC regime.
+
 
 ## Ablation goals
 

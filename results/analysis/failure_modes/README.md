@@ -1,10 +1,13 @@
 # Rollout Failure Analysis
 
-This directory contains the output of:
+This directory contains enriched rollout-analysis outputs from:
 
 ```bash
 python scripts/analyze_rollout_failure_modes.py --analyze-all
 ```
+
+The analysis uses the reported rollout suites, not the later seed-sensitivity or
+training-data-audit rollouts.
 
 ## Layout
 
@@ -20,7 +23,7 @@ failure_modes/
 - `combined/numeric_correlations.csv`: correlations between rollout error and
   scalar trajectory/spectral features.
 - `combined/trajectory_failure_features.csv`: full enriched per-trajectory
-  table across all rollout suites.
+  table across all reported rollout suites.
 - `combined/summary.json`: analysis settings and source paths.
 
 ## Per-Run Files
@@ -40,6 +43,30 @@ The main report failure case is:
 runs/allen_cahn/ood_initial_conditions/
 ```
 
-In particular, `worst_trajectories.csv` and `numeric_correlations.csv` show that
-the Allen-Cahn failure is concentrated in high-frequency random Fourier initial
-conditions.
+In particular:
+
+- `worst_trajectories.csv` shows that the largest Allen-Cahn OOD-IC errors are
+  concentrated in random-Fourier initial conditions.
+- `numeric_correlations.csv` shows that the final rollout error is strongly
+  correlated with high-frequency spectral power and weakly correlated with
+  epsilon.
+
+## Relation To Later Studies
+
+This folder explains the original reported failure mode. The follow-up studies
+live elsewhere:
+
+- Multi-seed robustness check: `results/evaluations/rollouts/seed_sensitivity/`
+- Allen-Cahn training-data support audit:
+  `results/evaluations/rollouts/training_data_audit/`
+- Cahn-Hilliard mass projection ablation:
+  `results/evaluations/rollouts/ablations/mass_projection/`
+
+So the story is:
+
+1. `failure_modes/` identifies the Allen-Cahn OOD-IC high-frequency failure.
+2. `seed_sensitivity/` checks that the failure is robust across model seeds.
+3. `training_data_audit/` checks whether changing training data support fixes
+   the failure.
+4. `ablations/mass_projection/` is separate and targets Cahn-Hilliard mass
+   conservation, not the Allen-Cahn high-frequency failure.

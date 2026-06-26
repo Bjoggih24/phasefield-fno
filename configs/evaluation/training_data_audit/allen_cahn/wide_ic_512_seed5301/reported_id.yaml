@@ -1,0 +1,12 @@
+dataset_path: results/data/reported/allen_cahn/mixture_large.npz
+checkpoint_path: results/models/training_data_audit/allen_cahn/residual_fno_wide_ic_512_seed5301/best_model.pt
+output_dir: results/evaluations/rollouts/training_data_audit/allen_cahn/wide_ic_512_seed5301/reported_id
+device: auto
+split: test
+n_examples: 100000
+max_plots: 0
+prediction_mode: auto
+one_step:
+  include_x: true
+  include_epsilon: true
+  include_mobility: false
