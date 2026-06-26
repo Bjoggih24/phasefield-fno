@@ -1,0 +1,17 @@
+{
+  "best_checkpoint_epoch": 185,
+  "best_test_metrics": {
+    "data_loss": 8.121769392438471e-11,
+    "loss": 8.361301997038131e-11,
+    "mass_loss": 2.3953251985813927e-13,
+    "relative_l2": 9.44072362695946e-05
+  },
+  "last_checkpoint_epoch": 200,
+  "last_test_metrics": {
+    "data_loss": 4.3473924959246373e-10,
+    "loss": 4.940919621386806e-10,
+    "mass_loss": 5.935271238612331e-12,
+    "relative_l2": 0.00019235596710738415
+  },
+  "selected_checkpoint": "best_model.pt"
+}

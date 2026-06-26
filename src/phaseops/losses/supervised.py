@@ -15,6 +15,75 @@ def mse_loss(prediction: Tensor, target: Tensor) -> Tensor:
     return F.mse_loss(prediction, target)
 
 
+def mass_conservation_loss(
+    prediction: Tensor,
+    inputs: Tensor,
+) -> Tensor:
+    """
+    Return a batch-averaged one-step mass conservation loss.
+
+    The current state is assumed to be the first input channel. For a uniform
+    periodic grid, matching spatial means is equivalent to matching total mass
+    up to multiplication by the fixed domain length.
+
+    The loss is
+
+        mean_batch ( mean_x(prediction) - mean_x(current_state) )^2.
+    """
+    if prediction.ndim != 3:
+        raise ValueError("prediction must have shape (batch, n_grid, channels).")
+    if inputs.ndim != 3:
+        raise ValueError("inputs must have shape (batch, n_grid, channels).")
+    if prediction.shape[0] != inputs.shape[0] or prediction.shape[1] != inputs.shape[1]:
+        raise ValueError("prediction and inputs must agree on batch and grid size.")
+    if prediction.shape[-1] != 1:
+        raise ValueError("mass_conservation_loss currently expects one output channel.")
+    if inputs.shape[-1] < 1:
+        raise ValueError("inputs must contain the current state as first channel.")
+
+    current_state = inputs[..., 0:1]
+
+    prediction_mean = prediction.mean(dim=1)
+    current_mean = current_state.mean(dim=1)
+
+    return F.mse_loss(prediction_mean, current_mean)
+
+
+def weighted_supervised_loss(
+    *,
+    prediction: Tensor,
+    target: Tensor,
+    inputs: Tensor,
+    data_weight: float = 1.0,
+    mass_weight: float = 0.0,
+) -> dict[str, Tensor]:
+    """
+    Return weighted supervised loss and component losses.
+
+    The total loss is
+
+        data_weight * MSE(prediction, target)
+        + mass_weight * mass_conservation_loss(prediction, inputs).
+
+    The component losses are returned unweighted so training logs remain
+    interpretable across different weights.
+    """
+    if data_weight < 0.0:
+        raise ValueError("data_weight must be non-negative.")
+    if mass_weight < 0.0:
+        raise ValueError("mass_weight must be non-negative.")
+
+    data = mse_loss(prediction, target)
+    mass = mass_conservation_loss(prediction, inputs)
+    total = data_weight * data + mass_weight * mass
+
+    return {
+        "loss": total,
+        "data_loss": data,
+        "mass_loss": mass,
+    }
+
+
 def relative_l2_error(
     prediction: Tensor,
     target: Tensor,

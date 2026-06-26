@@ -8,10 +8,15 @@ from torch.optim import AdamW
 
 from phaseops.data.datasets import OneStepDatasetConfig, make_dataloaders
 from phaseops.data.generate import DataGenerationConfig, generate_trajectory_dataset
-from phaseops.losses.supervised import relative_l2_error
+from phaseops.losses.supervised import (
+    mass_conservation_loss,
+    relative_l2_error,
+    weighted_supervised_loss,
+)
 from phaseops.models.fno1d import FNO1D, FNO1DConfig
 from phaseops.training.supervised import (
     apply_prediction_mode,
+    build_loss_weights,
     evaluate_supervised,
     train_one_epoch,
 )
@@ -117,17 +122,25 @@ def test_train_one_epoch_and_evaluate_run() -> None:
         prediction_mode="residual",
     )
 
-    assert set(residual_eval_metrics) == {"loss", "relative_l2"}
+    assert {"loss", "data_loss", "mass_loss", "relative_l2"} <= set(
+        residual_eval_metrics
+    )
     assert np.isfinite(residual_eval_metrics["loss"])
     assert np.isfinite(residual_eval_metrics["relative_l2"])
 
-    assert set(train_metrics) == {"loss", "relative_l2"}
-    assert set(val_metrics) == {"loss", "relative_l2"}
+    expected_metric_keys = {"loss", "data_loss", "mass_loss", "relative_l2"}
+    assert expected_metric_keys <= set(train_metrics)
+    assert expected_metric_keys <= set(val_metrics)
 
     assert np.isfinite(train_metrics["loss"])
     assert np.isfinite(train_metrics["relative_l2"])
     assert np.isfinite(val_metrics["loss"])
     assert np.isfinite(val_metrics["relative_l2"])
+
+    assert np.isfinite(train_metrics["data_loss"])
+    assert np.isfinite(train_metrics["mass_loss"])
+    assert np.isfinite(val_metrics["data_loss"])
+    assert np.isfinite(val_metrics["mass_loss"])
 
 
 def test_apply_prediction_mode_direct_and_residual() -> None:
@@ -150,3 +163,51 @@ def test_apply_prediction_mode_direct_and_residual() -> None:
 
     torch.testing.assert_close(direct, raw_output)
     torch.testing.assert_close(residual, torch.full((2, 4, 1), 2.5))
+
+
+def test_mass_conservation_loss_is_zero_for_equal_means() -> None:
+    inputs = torch.zeros(2, 8, 3)
+    prediction = torch.zeros(2, 8, 1)
+
+    inputs[..., 0:1] = 0.25
+    prediction[...] = 0.25
+
+    loss = mass_conservation_loss(prediction, inputs)
+
+    assert torch.isclose(loss, torch.tensor(0.0))
+
+
+def test_mass_conservation_loss_detects_mean_shift() -> None:
+    inputs = torch.zeros(2, 8, 3)
+    prediction = torch.ones(2, 8, 1)
+
+    loss = mass_conservation_loss(prediction, inputs)
+
+    assert torch.isclose(loss, torch.tensor(1.0))
+
+
+def test_weighted_supervised_loss_contains_components() -> None:
+    inputs = torch.zeros(2, 8, 3)
+    target = torch.zeros(2, 8, 1)
+    prediction = torch.ones(2, 8, 1)
+
+    losses = weighted_supervised_loss(
+        prediction=prediction,
+        target=target,
+        inputs=inputs,
+        data_weight=1.0,
+        mass_weight=10.0,
+    )
+
+    assert set(losses) == {"loss", "data_loss", "mass_loss"}
+    assert torch.isclose(losses["data_loss"], torch.tensor(1.0))
+    assert torch.isclose(losses["mass_loss"], torch.tensor(1.0))
+    assert torch.isclose(losses["loss"], torch.tensor(11.0))
+
+
+def test_build_loss_weights_defaults_and_custom_values() -> None:
+    defaults = build_loss_weights({})
+    custom = build_loss_weights({"data_weight": 2.0, "mass_weight": 10.0})
+
+    assert defaults == {"data_weight": 1.0, "mass_weight": 0.0}
+    assert custom == {"data_weight": 2.0, "mass_weight": 10.0}

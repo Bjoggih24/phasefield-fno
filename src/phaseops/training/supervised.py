@@ -21,7 +21,7 @@ from phaseops.data.datasets import (
     make_dataloaders,
 )
 from phaseops.data.storage import load_trajectory_dataset
-from phaseops.losses.supervised import mse_loss, relative_l2_error
+from phaseops.losses.supervised import relative_l2_error, weighted_supervised_loss
 from phaseops.models.fno1d import FNO1D, FNO1DConfig
 
 Tensor: TypeAlias = torch.Tensor
@@ -48,6 +48,7 @@ class SupervisedFNOTrainingConfig:
 
     one_step: dict[str, Any]
     model: dict[str, Any]
+    loss: dict[str, Any]
 
     def __post_init__(self) -> None:
         if self.batch_size <= 0:
@@ -61,6 +62,7 @@ class SupervisedFNOTrainingConfig:
         if self.num_workers < 0:
             raise ValueError("num_workers must be non-negative.")
         validate_prediction_mode(self.prediction_mode)
+        build_loss_weights(self.loss)
 
     @classmethod
     def from_dict(cls, raw: dict[str, Any]) -> SupervisedFNOTrainingConfig:
@@ -80,6 +82,7 @@ class SupervisedFNOTrainingConfig:
             num_workers=int(training.get("num_workers", 0)),
             one_step=dict(raw.get("one_step", {})),
             model=dict(raw.get("model", {})),
+            loss=dict(raw.get("loss", {})),
             prediction_mode=validate_prediction_mode(
                 str(training.get("prediction_mode", "direct"))
             ),
@@ -128,6 +131,27 @@ def validate_prediction_mode(mode: str) -> PredictionMode:
         return "residual"
 
     raise ValueError("prediction_mode must be either 'direct' or 'residual'.")
+
+
+def build_loss_weights(raw: dict[str, Any] | None = None) -> dict[str, float]:
+    """Build and validate supervised loss weights from config."""
+    raw = raw or {}
+
+    data_weight = float(raw.get("data_weight", 1.0))
+    mass_weight = float(raw.get("mass_weight", 0.0))
+
+    if data_weight < 0.0:
+        raise ValueError("loss.data_weight must be non-negative.")
+    if mass_weight < 0.0:
+        raise ValueError("loss.mass_weight must be non-negative.")
+    if data_weight == 0.0 and mass_weight == 0.0:
+        raise ValueError("At least one loss weight must be positive.")
+
+    return {
+        "data_weight": data_weight,
+        "mass_weight": mass_weight,
+    }
+    
 
 
 def apply_prediction_mode(
@@ -208,11 +232,16 @@ def train_one_epoch(
     optimizer: torch.optim.Optimizer,
     device: torch.device,
     prediction_mode: PredictionMode = "direct",
+    loss_weights: dict[str, float] | None = None,
 ) -> dict[str, float]:
     """Train for one epoch and return averaged metrics."""
     model.train()
 
+    weights = build_loss_weights(loss_weights)
+
     loss_sum = 0.0
+    data_loss_sum = 0.0
+    mass_loss_sum = 0.0
     rel_l2_sum = 0.0
     n_samples = 0
 
@@ -228,13 +257,24 @@ def train_one_epoch(
             inputs=inputs,
             prediction_mode=prediction_mode,
         )
-        loss = mse_loss(predictions, targets)
+
+        losses = weighted_supervised_loss(
+            prediction=predictions,
+            target=targets,
+            inputs=inputs,
+            data_weight=weights["data_weight"],
+            mass_weight=weights["mass_weight"],
+        )
+
+        loss = losses["loss"]
         rel_l2 = relative_l2_error(predictions, targets)
 
         loss.backward()
         optimizer.step()
 
         loss_sum += float(loss.detach().cpu()) * batch_size
+        data_loss_sum += float(losses["data_loss"].detach().cpu()) * batch_size
+        mass_loss_sum += float(losses["mass_loss"].detach().cpu()) * batch_size
         rel_l2_sum += float(rel_l2.detach().cpu()) * batch_size
         n_samples += batch_size
 
@@ -243,6 +283,8 @@ def train_one_epoch(
 
     return {
         "loss": loss_sum / n_samples,
+        "data_loss": data_loss_sum / n_samples,
+        "mass_loss": mass_loss_sum / n_samples,
         "relative_l2": rel_l2_sum / n_samples,
     }
 
@@ -254,11 +296,16 @@ def evaluate_supervised(
     dataloader: DataLoader,
     device: torch.device,
     prediction_mode: PredictionMode = "direct",
+    loss_weights: dict[str, float] | None = None,
 ) -> dict[str, float]:
     """Evaluate a supervised model and return averaged metrics."""
     model.eval()
 
+    weights = build_loss_weights(loss_weights)
+
     loss_sum = 0.0
+    data_loss_sum = 0.0
+    mass_loss_sum = 0.0
     rel_l2_sum = 0.0
     n_samples = 0
 
@@ -272,10 +319,20 @@ def evaluate_supervised(
             inputs=inputs,
             prediction_mode=prediction_mode,
         )
-        loss = mse_loss(predictions, targets)
+
+        losses = weighted_supervised_loss(
+            prediction=predictions,
+            target=targets,
+            inputs=inputs,
+            data_weight=weights["data_weight"],
+            mass_weight=weights["mass_weight"],
+        )
+
         rel_l2 = relative_l2_error(predictions, targets)
 
-        loss_sum += float(loss.detach().cpu()) * batch_size
+        loss_sum += float(losses["loss"].detach().cpu()) * batch_size
+        data_loss_sum += float(losses["data_loss"].detach().cpu()) * batch_size
+        mass_loss_sum += float(losses["mass_loss"].detach().cpu()) * batch_size
         rel_l2_sum += float(rel_l2.detach().cpu()) * batch_size
         n_samples += batch_size
 
@@ -284,6 +341,8 @@ def evaluate_supervised(
 
     return {
         "loss": loss_sum / n_samples,
+        "data_loss": data_loss_sum / n_samples,
+        "mass_loss": mass_loss_sum / n_samples,
         "relative_l2": rel_l2_sum / n_samples,
     }
 
@@ -373,6 +432,8 @@ def train_supervised_fno(
         weight_decay=config.weight_decay,
     )
 
+    loss_weights = build_loss_weights(config.loss)
+
     with (output_dir / "training_config_resolved.json").open(
         "w", encoding="utf-8"
     ) as f:
@@ -387,6 +448,7 @@ def train_supervised_fno(
         print(f"Output directory: {output_dir}")
         print(f"Input channels: {in_channels}")
         print(f"Prediction mode: {config.prediction_mode}")
+        print(f"Loss weights: {loss_weights}")
         print(f"Train batches: {len(train_loader)}")
         print(f"Val batches: {len(val_loader)}")
         print(f"Test batches: {len(test_loader)}")
@@ -404,13 +466,18 @@ def train_supervised_fno(
             dataloader=val_loader,
             device=device,
             prediction_mode=config.prediction_mode,
+            loss_weights=loss_weights,
         )
 
         row: HistoryRow = {
             "epoch": epoch,
             "train_loss": train_metrics["loss"],
+            "train_data_loss": train_metrics["data_loss"],
+            "train_mass_loss": train_metrics["mass_loss"],
             "train_relative_l2": train_metrics["relative_l2"],
             "val_loss": val_metrics["loss"],
+            "val_data_loss": val_metrics["data_loss"],
+            "val_mass_loss": val_metrics["mass_loss"],
             "val_relative_l2": val_metrics["relative_l2"],
         }
         history.append(row)
@@ -419,8 +486,12 @@ def train_supervised_fno(
             print(
                 f"Epoch {epoch:04d} | "
                 f"train loss {train_metrics['loss']:.6e} | "
+                f"train data {train_metrics['data_loss']:.6e} | "
+                f"train mass {train_metrics['mass_loss']:.6e} | "
                 f"train relL2 {train_metrics['relative_l2']:.6e} | "
                 f"val loss {val_metrics['loss']:.6e} | "
+                f"val data {val_metrics['data_loss']:.6e} | "
+                f"val mass {val_metrics['mass_loss']:.6e} | "
                 f"val relL2 {val_metrics['relative_l2']:.6e}"
             )
 
@@ -440,6 +511,7 @@ def train_supervised_fno(
         dataloader=test_loader,
         device=device,
         prediction_mode=config.prediction_mode,
+        loss_weights=loss_weights,
     )
 
     save_checkpoint(
@@ -469,6 +541,7 @@ def train_supervised_fno(
         dataloader=test_loader,
         device=device,
         prediction_mode=config.prediction_mode,
+        loss_weights=loss_weights,
     )
 
     best_epoch = int(best_checkpoint.get("epoch", -1))
