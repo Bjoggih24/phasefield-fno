@@ -17,7 +17,6 @@ venv/
 report/figures/
 report/tables/
 report/generated/
-report/torep.md
 report/residual_fno_results_summary.md
 report/updated_results_summary.md
 

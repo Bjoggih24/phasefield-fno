@@ -1,0 +1,30 @@
+{
+  "batch_size": 32,
+  "dataset_path": "results/data/reported/cahn_hilliard/mixture_large.npz",
+  "device": "auto",
+  "learning_rate": 0.0003,
+  "loss": {
+    "data_weight": 1.0,
+    "mass_weight": 10.0
+  },
+  "model": {
+    "activation": "gelu",
+    "modes": 24,
+    "n_layers": 4,
+    "out_channels": 1,
+    "projection_hidden_channels": 128,
+    "width": 64
+  },
+  "n_epochs": 200,
+  "num_workers": 0,
+  "one_step": {
+    "include_epsilon": true,
+    "include_mobility": false,
+    "include_x": true
+  },
+  "output_dir": "results/models/ablations/mass_penalty/cahn_hilliard/lambda_10/seed6103",
+  "prediction_mode": "residual",
+  "seed": 6103,
+  "shuffle_train": true,
+  "weight_decay": 0.0001
+}
