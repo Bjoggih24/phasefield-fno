@@ -1,0 +1,1204 @@
+Rollout root: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard
+Exists: True
+Found rollout summaries: 40
+
+====================================================================================================
+lambda_1 | seed6102 | id
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_1/seed6102/id/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_1/seed6102/best_model.pt
+dataset_path                               results/data/reported/cahn_hilliard/mixture_large.npz
+split                                      test
+n_evaluated                                78
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               4.674498e-02
+epsilon_max                                5.988720e-02
+model_relative_l2_final_mean               5.576672e-03
+model_relative_l2_final_max                3.834883e-02
+model_relative_l2_mean_mean                3.308254e-03
+model_relative_l2_max_mean                 5.912423e-03
+persistence_relative_l2_final_mean         3.305396e-01
+persistence_relative_l2_final_max          3.475148e+00
+model_mse_final_mean                       1.170338e-07
+model_mse_final_max                        2.022004e-06
+prediction_max_abs_mass_drift_mean         8.617809e-05
+prediction_max_abs_mass_drift_max          1.983625e-04
+reference_max_abs_mass_drift_mean          1.528030e-17
+reference_max_abs_mass_drift_max           8.326673e-17
+prediction_max_energy_increase_mean        8.256814e-09
+prediction_max_energy_increase_max         1.047387e-07
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           1.687142e-02
+
+====================================================================================================
+lambda_1 | seed6102 | ood_epsilon_high
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_1/seed6102/ood_epsilon_high/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_1/seed6102/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/epsilon_high.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               6.884954e-02
+epsilon_max                                7.465761e-02
+model_relative_l2_final_mean               1.061254e-02
+model_relative_l2_final_max                8.282641e-02
+model_relative_l2_mean_mean                7.924095e-03
+model_relative_l2_max_mean                 1.224151e-02
+persistence_relative_l2_final_mean         3.094233e-01
+persistence_relative_l2_final_max          3.763112e+00
+model_mse_final_mean                       5.857949e-07
+model_mse_final_max                        7.841910e-06
+prediction_max_abs_mass_drift_mean         7.792834e-05
+prediction_max_abs_mass_drift_max          2.741438e-04
+reference_max_abs_mass_drift_mean          1.178392e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        2.854906e-08
+prediction_max_energy_increase_max         3.753872e-07
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           3.429779e-02
+
+====================================================================================================
+lambda_1 | seed6102 | ood_epsilon_low
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_1/seed6102/ood_epsilon_low/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_1/seed6102/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/epsilon_low.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               2.912292e-02
+epsilon_max                                3.187339e-02
+model_relative_l2_final_mean               1.459871e-02
+model_relative_l2_final_max                1.412627e-01
+model_relative_l2_mean_mean                8.519666e-03
+model_relative_l2_max_mean                 1.557365e-02
+persistence_relative_l2_final_mean         2.249916e-01
+persistence_relative_l2_final_max          2.311009e+00
+model_mse_final_mean                       1.013064e-06
+model_mse_final_max                        1.268399e-05
+prediction_max_abs_mass_drift_mean         8.132059e-05
+prediction_max_abs_mass_drift_max          1.669332e-04
+reference_max_abs_mass_drift_mean          1.491794e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        5.800621e-11
+prediction_max_energy_increase_max         3.712398e-09
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           6.488558e-02
+
+====================================================================================================
+lambda_1 | seed6102 | ood_initial_conditions
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_1/seed6102/ood_initial_conditions/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_1/seed6102/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/initial_conditions.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               4.697168e-02
+epsilon_max                                5.961216e-02
+model_relative_l2_final_mean               2.252303e-03
+model_relative_l2_final_max                1.714932e-02
+model_relative_l2_mean_mean                1.635041e-03
+model_relative_l2_max_mean                 4.994736e-03
+persistence_relative_l2_final_mean         3.509579e-01
+persistence_relative_l2_final_max          3.521487e+00
+model_mse_final_mean                       1.088825e-08
+model_mse_final_max                        1.181575e-07
+prediction_max_abs_mass_drift_mean         4.974255e-05
+prediction_max_abs_mass_drift_max          1.297772e-04
+reference_max_abs_mass_drift_mean          1.118761e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        1.159071e-08
+prediction_max_energy_increase_max         1.536523e-07
+reference_max_energy_increase_mean         8.239937e-18
+reference_max_energy_increase_max          5.551115e-17
+model_vs_persistence_final_relL2           6.417586e-03
+
+====================================================================================================
+lambda_1 | seed6103 | id
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_1/seed6103/id/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_1/seed6103/best_model.pt
+dataset_path                               results/data/reported/cahn_hilliard/mixture_large.npz
+split                                      test
+n_evaluated                                78
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               4.674498e-02
+epsilon_max                                5.988720e-02
+model_relative_l2_final_mean               8.337748e-03
+model_relative_l2_final_max                1.798069e-01
+model_relative_l2_mean_mean                4.873152e-03
+model_relative_l2_max_mean                 8.727875e-03
+persistence_relative_l2_final_mean         3.305396e-01
+persistence_relative_l2_final_max          3.475148e+00
+model_mse_final_mean                       1.457121e-07
+model_mse_final_max                        2.111169e-06
+prediction_max_abs_mass_drift_mean         1.187496e-04
+prediction_max_abs_mass_drift_max          3.204887e-04
+reference_max_abs_mass_drift_mean          1.528030e-17
+reference_max_abs_mass_drift_max           8.326673e-17
+prediction_max_energy_increase_mean        1.801451e-08
+prediction_max_energy_increase_max         2.084965e-07
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           2.522466e-02
+
+====================================================================================================
+lambda_1 | seed6103 | ood_epsilon_high
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_1/seed6103/ood_epsilon_high/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_1/seed6103/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/epsilon_high.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               6.884954e-02
+epsilon_max                                7.465761e-02
+model_relative_l2_final_mean               1.603499e-02
+model_relative_l2_final_max                9.977475e-02
+model_relative_l2_mean_mean                1.096122e-02
+model_relative_l2_max_mean                 1.640941e-02
+persistence_relative_l2_final_mean         3.094233e-01
+persistence_relative_l2_final_max          3.763112e+00
+model_mse_final_mean                       8.809272e-07
+model_mse_final_max                        8.591631e-06
+prediction_max_abs_mass_drift_mean         3.813421e-04
+prediction_max_abs_mass_drift_max          6.203005e-04
+reference_max_abs_mass_drift_mean          1.178392e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        8.840112e-08
+prediction_max_energy_increase_max         7.265859e-07
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           5.182217e-02
+
+====================================================================================================
+lambda_1 | seed6103 | ood_epsilon_low
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_1/seed6103/ood_epsilon_low/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_1/seed6103/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/epsilon_low.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               2.912292e-02
+epsilon_max                                3.187339e-02
+model_relative_l2_final_mean               2.150440e-02
+model_relative_l2_final_max                2.206422e-01
+model_relative_l2_mean_mean                1.167792e-02
+model_relative_l2_max_mean                 2.200952e-02
+persistence_relative_l2_final_mean         2.249916e-01
+persistence_relative_l2_final_max          2.311009e+00
+model_mse_final_mean                       2.264060e-06
+model_mse_final_max                        3.973417e-05
+prediction_max_abs_mass_drift_mean         1.170359e-04
+prediction_max_abs_mass_drift_max          3.029823e-04
+reference_max_abs_mass_drift_mean          1.491794e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        3.785489e-08
+prediction_max_energy_increase_max         5.065088e-07
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           9.557865e-02
+
+====================================================================================================
+lambda_1 | seed6103 | ood_initial_conditions
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_1/seed6103/ood_initial_conditions/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_1/seed6103/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/initial_conditions.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               4.697168e-02
+epsilon_max                                5.961216e-02
+model_relative_l2_final_mean               3.636934e-03
+model_relative_l2_final_max                5.047828e-02
+model_relative_l2_mean_mean                2.656488e-03
+model_relative_l2_max_mean                 7.153635e-03
+persistence_relative_l2_final_mean         3.509579e-01
+persistence_relative_l2_final_max          3.521487e+00
+model_mse_final_mean                       2.759785e-08
+model_mse_final_max                        4.816156e-07
+prediction_max_abs_mass_drift_mean         5.821107e-05
+prediction_max_abs_mass_drift_max          1.287382e-04
+reference_max_abs_mass_drift_mean          1.118761e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        3.097523e-08
+prediction_max_energy_increase_max         3.144374e-07
+reference_max_energy_increase_mean         8.239937e-18
+reference_max_energy_increase_max          5.551115e-17
+model_vs_persistence_final_relL2           1.036288e-02
+
+====================================================================================================
+lambda_1 | seed6104 | id
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_1/seed6104/id/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_1/seed6104/best_model.pt
+dataset_path                               results/data/reported/cahn_hilliard/mixture_large.npz
+split                                      test
+n_evaluated                                78
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               4.674498e-02
+epsilon_max                                5.988720e-02
+model_relative_l2_final_mean               7.379833e-03
+model_relative_l2_final_max                1.091013e-01
+model_relative_l2_mean_mean                4.206461e-03
+model_relative_l2_max_mean                 7.433292e-03
+persistence_relative_l2_final_mean         3.305396e-01
+persistence_relative_l2_final_max          3.475148e+00
+model_mse_final_mean                       1.257841e-07
+model_mse_final_max                        1.255399e-06
+prediction_max_abs_mass_drift_mean         1.430264e-04
+prediction_max_abs_mass_drift_max          3.001748e-04
+reference_max_abs_mass_drift_mean          1.528030e-17
+reference_max_abs_mass_drift_max           8.326673e-17
+prediction_max_energy_increase_mean        2.049720e-08
+prediction_max_energy_increase_max         2.544575e-07
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           2.232662e-02
+
+====================================================================================================
+lambda_1 | seed6104 | ood_epsilon_high
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_1/seed6104/ood_epsilon_high/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_1/seed6104/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/epsilon_high.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               6.884954e-02
+epsilon_max                                7.465761e-02
+model_relative_l2_final_mean               1.120520e-02
+model_relative_l2_final_max                8.176219e-02
+model_relative_l2_mean_mean                8.457714e-03
+model_relative_l2_max_mean                 1.238300e-02
+persistence_relative_l2_final_mean         3.094233e-01
+persistence_relative_l2_final_max          3.763112e+00
+model_mse_final_mean                       7.190601e-07
+model_mse_final_max                        1.086509e-05
+prediction_max_abs_mass_drift_mean         7.526778e-05
+prediction_max_abs_mass_drift_max          3.296742e-04
+reference_max_abs_mass_drift_mean          1.178392e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        5.458453e-08
+prediction_max_energy_increase_max         8.477706e-07
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           3.621317e-02
+
+====================================================================================================
+lambda_1 | seed6104 | ood_epsilon_low
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_1/seed6104/ood_epsilon_low/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_1/seed6104/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/epsilon_low.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               2.912292e-02
+epsilon_max                                3.187339e-02
+model_relative_l2_final_mean               1.982869e-02
+model_relative_l2_final_max                1.854473e-01
+model_relative_l2_mean_mean                1.124389e-02
+model_relative_l2_max_mean                 2.022287e-02
+persistence_relative_l2_final_mean         2.249916e-01
+persistence_relative_l2_final_max          2.311009e+00
+model_mse_final_mean                       1.268755e-06
+model_mse_final_max                        1.141445e-05
+prediction_max_abs_mass_drift_mean         4.328004e-04
+prediction_max_abs_mass_drift_max          7.228038e-04
+reference_max_abs_mass_drift_mean          1.491794e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        1.166292e-07
+prediction_max_energy_increase_max         1.201274e-06
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           8.813081e-02
+
+====================================================================================================
+lambda_1 | seed6104 | ood_initial_conditions
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_1/seed6104/ood_initial_conditions/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_1/seed6104/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/initial_conditions.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               4.697168e-02
+epsilon_max                                5.961216e-02
+model_relative_l2_final_mean               3.245845e-03
+model_relative_l2_final_max                1.718870e-02
+model_relative_l2_mean_mean                2.198292e-03
+model_relative_l2_max_mean                 5.218208e-03
+persistence_relative_l2_final_mean         3.509579e-01
+persistence_relative_l2_final_max          3.521487e+00
+model_mse_final_mean                       1.937225e-08
+model_mse_final_max                        1.208948e-07
+prediction_max_abs_mass_drift_mean         7.081099e-05
+prediction_max_abs_mass_drift_max          1.153288e-04
+reference_max_abs_mass_drift_mean          1.118761e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        3.459705e-08
+prediction_max_energy_increase_max         2.347118e-07
+reference_max_energy_increase_mean         8.239937e-18
+reference_max_energy_increase_max          5.551115e-17
+model_vs_persistence_final_relL2           9.248529e-03
+
+====================================================================================================
+lambda_10 | seed6102 | id
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_10/seed6102/id/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_10_seed6102/best_model.pt
+dataset_path                               results/data/reported/cahn_hilliard/mixture_large.npz
+split                                      test
+n_evaluated                                78
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               4.674498e-02
+epsilon_max                                5.988720e-02
+model_relative_l2_final_mean               4.123819e-03
+model_relative_l2_final_max                3.383536e-02
+model_relative_l2_mean_mean                2.521089e-03
+model_relative_l2_max_mean                 4.423500e-03
+persistence_relative_l2_final_mean         3.305396e-01
+persistence_relative_l2_final_max          3.475148e+00
+model_mse_final_mean                       8.622907e-08
+model_mse_final_max                        1.534585e-06
+prediction_max_abs_mass_drift_mean         1.745482e-05
+prediction_max_abs_mass_drift_max          8.221991e-05
+reference_max_abs_mass_drift_mean          1.528030e-17
+reference_max_abs_mass_drift_max           8.326673e-17
+prediction_max_energy_increase_mean        3.916554e-09
+prediction_max_energy_increase_max         8.933427e-08
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           1.247602e-02
+
+====================================================================================================
+lambda_10 | seed6102 | id
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_10_seed6102/id/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_10_seed6102/best_model.pt
+dataset_path                               results/data/reported/cahn_hilliard/mixture_large.npz
+split                                      test
+n_evaluated                                78
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               4.674498e-02
+epsilon_max                                5.988720e-02
+model_relative_l2_final_mean               4.123819e-03
+model_relative_l2_final_max                3.383536e-02
+model_relative_l2_mean_mean                2.521089e-03
+model_relative_l2_max_mean                 4.423500e-03
+persistence_relative_l2_final_mean         3.305396e-01
+persistence_relative_l2_final_max          3.475148e+00
+model_mse_final_mean                       8.622907e-08
+model_mse_final_max                        1.534585e-06
+prediction_max_abs_mass_drift_mean         1.745482e-05
+prediction_max_abs_mass_drift_max          8.221991e-05
+reference_max_abs_mass_drift_mean          1.528030e-17
+reference_max_abs_mass_drift_max           8.326673e-17
+prediction_max_energy_increase_mean        3.916554e-09
+prediction_max_energy_increase_max         8.933427e-08
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           1.247602e-02
+
+====================================================================================================
+lambda_10 | seed6102 | ood_epsilon_high
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_10/seed6102/ood_epsilon_high/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_10_seed6102/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/epsilon_high.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               6.884954e-02
+epsilon_max                                7.465761e-02
+model_relative_l2_final_mean               9.113608e-03
+model_relative_l2_final_max                6.075415e-02
+model_relative_l2_mean_mean                6.797528e-03
+model_relative_l2_max_mean                 1.202657e-02
+persistence_relative_l2_final_mean         3.094233e-01
+persistence_relative_l2_final_max          3.763112e+00
+model_mse_final_mean                       4.641175e-07
+model_mse_final_max                        6.114195e-06
+prediction_max_abs_mass_drift_mean         4.418301e-05
+prediction_max_abs_mass_drift_max          1.228092e-04
+reference_max_abs_mass_drift_mean          1.178392e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        1.264462e-08
+prediction_max_energy_increase_max         1.245251e-07
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           2.945353e-02
+
+====================================================================================================
+lambda_10 | seed6102 | ood_epsilon_high
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_10_seed6102/ood_epsilon_high/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_10_seed6102/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/epsilon_high.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               6.884954e-02
+epsilon_max                                7.465761e-02
+model_relative_l2_final_mean               9.113608e-03
+model_relative_l2_final_max                6.075415e-02
+model_relative_l2_mean_mean                6.797528e-03
+model_relative_l2_max_mean                 1.202657e-02
+persistence_relative_l2_final_mean         3.094233e-01
+persistence_relative_l2_final_max          3.763112e+00
+model_mse_final_mean                       4.641175e-07
+model_mse_final_max                        6.114195e-06
+prediction_max_abs_mass_drift_mean         4.418301e-05
+prediction_max_abs_mass_drift_max          1.228092e-04
+reference_max_abs_mass_drift_mean          1.178392e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        1.264462e-08
+prediction_max_energy_increase_max         1.245251e-07
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           2.945353e-02
+
+====================================================================================================
+lambda_10 | seed6102 | ood_epsilon_low
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_10/seed6102/ood_epsilon_low/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_10_seed6102/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/epsilon_low.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               2.912292e-02
+epsilon_max                                3.187339e-02
+model_relative_l2_final_mean               1.440516e-02
+model_relative_l2_final_max                1.538401e-01
+model_relative_l2_mean_mean                8.486465e-03
+model_relative_l2_max_mean                 1.537718e-02
+persistence_relative_l2_final_mean         2.249916e-01
+persistence_relative_l2_final_max          2.311009e+00
+model_mse_final_mean                       9.880335e-07
+model_mse_final_max                        1.319013e-05
+prediction_max_abs_mass_drift_mean         2.472276e-05
+prediction_max_abs_mass_drift_max          6.528792e-05
+reference_max_abs_mass_drift_mean          1.491794e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        2.322887e-11
+prediction_max_energy_increase_max         1.486648e-09
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           6.402533e-02
+
+====================================================================================================
+lambda_10 | seed6102 | ood_epsilon_low
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_10_seed6102/ood_epsilon_low/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_10_seed6102/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/epsilon_low.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               2.912292e-02
+epsilon_max                                3.187339e-02
+model_relative_l2_final_mean               1.440516e-02
+model_relative_l2_final_max                1.538401e-01
+model_relative_l2_mean_mean                8.486465e-03
+model_relative_l2_max_mean                 1.537718e-02
+persistence_relative_l2_final_mean         2.249916e-01
+persistence_relative_l2_final_max          2.311009e+00
+model_mse_final_mean                       9.880335e-07
+model_mse_final_max                        1.319013e-05
+prediction_max_abs_mass_drift_mean         2.472276e-05
+prediction_max_abs_mass_drift_max          6.528792e-05
+reference_max_abs_mass_drift_mean          1.491794e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        2.322887e-11
+prediction_max_energy_increase_max         1.486648e-09
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           6.402533e-02
+
+====================================================================================================
+lambda_10 | seed6102 | ood_initial_conditions
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_10/seed6102/ood_initial_conditions/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_10_seed6102/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/initial_conditions.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               4.697168e-02
+epsilon_max                                5.961216e-02
+model_relative_l2_final_mean               1.754118e-03
+model_relative_l2_final_max                9.281973e-03
+model_relative_l2_mean_mean                1.369258e-03
+model_relative_l2_max_mean                 3.721304e-03
+persistence_relative_l2_final_mean         3.509579e-01
+persistence_relative_l2_final_max          3.521487e+00
+model_mse_final_mean                       6.869249e-09
+model_mse_final_max                        6.173527e-08
+prediction_max_abs_mass_drift_mean         1.232943e-05
+prediction_max_abs_mass_drift_max          4.793053e-05
+reference_max_abs_mass_drift_mean          1.118761e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        6.662477e-09
+prediction_max_energy_increase_max         6.633201e-08
+reference_max_energy_increase_mean         8.239937e-18
+reference_max_energy_increase_max          5.551115e-17
+model_vs_persistence_final_relL2           4.998087e-03
+
+====================================================================================================
+lambda_10 | seed6102 | ood_initial_conditions
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_10_seed6102/ood_initial_conditions/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_10_seed6102/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/initial_conditions.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               4.697168e-02
+epsilon_max                                5.961216e-02
+model_relative_l2_final_mean               1.754118e-03
+model_relative_l2_final_max                9.281973e-03
+model_relative_l2_mean_mean                1.369258e-03
+model_relative_l2_max_mean                 3.721304e-03
+persistence_relative_l2_final_mean         3.509579e-01
+persistence_relative_l2_final_max          3.521487e+00
+model_mse_final_mean                       6.869249e-09
+model_mse_final_max                        6.173527e-08
+prediction_max_abs_mass_drift_mean         1.232943e-05
+prediction_max_abs_mass_drift_max          4.793053e-05
+reference_max_abs_mass_drift_mean          1.118761e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        6.662477e-09
+prediction_max_energy_increase_max         6.633201e-08
+reference_max_energy_increase_mean         8.239937e-18
+reference_max_energy_increase_max          5.551115e-17
+model_vs_persistence_final_relL2           4.998087e-03
+
+====================================================================================================
+lambda_10 | seed6103 | id
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_10/seed6103/id/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_10/seed6103/best_model.pt
+dataset_path                               results/data/reported/cahn_hilliard/mixture_large.npz
+split                                      test
+n_evaluated                                78
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               4.674498e-02
+epsilon_max                                5.988720e-02
+model_relative_l2_final_mean               6.357747e-03
+model_relative_l2_final_max                8.791756e-02
+model_relative_l2_mean_mean                4.221267e-03
+model_relative_l2_max_mean                 6.963935e-03
+persistence_relative_l2_final_mean         3.305396e-01
+persistence_relative_l2_final_max          3.475148e+00
+model_mse_final_mean                       1.607337e-07
+model_mse_final_max                        3.364998e-06
+prediction_max_abs_mass_drift_mean         3.134997e-05
+prediction_max_abs_mass_drift_max          1.313997e-04
+reference_max_abs_mass_drift_mean          1.528030e-17
+reference_max_abs_mass_drift_max           8.326673e-17
+prediction_max_energy_increase_mean        1.973344e-09
+prediction_max_energy_increase_max         4.269557e-08
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           1.923445e-02
+
+====================================================================================================
+lambda_10 | seed6103 | ood_epsilon_high
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_10/seed6103/ood_epsilon_high/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_10/seed6103/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/epsilon_high.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               6.884954e-02
+epsilon_max                                7.465761e-02
+model_relative_l2_final_mean               1.443472e-02
+model_relative_l2_final_max                1.044416e-01
+model_relative_l2_mean_mean                1.031491e-02
+model_relative_l2_max_mean                 1.509697e-02
+persistence_relative_l2_final_mean         3.094233e-01
+persistence_relative_l2_final_max          3.763112e+00
+model_mse_final_mean                       8.574439e-07
+model_mse_final_max                        9.599877e-06
+prediction_max_abs_mass_drift_mean         2.825852e-04
+prediction_max_abs_mass_drift_max          6.447369e-04
+reference_max_abs_mass_drift_mean          1.178392e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        3.717895e-08
+prediction_max_energy_increase_max         4.400640e-07
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           4.665040e-02
+
+====================================================================================================
+lambda_10 | seed6103 | ood_epsilon_low
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_10/seed6103/ood_epsilon_low/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_10/seed6103/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/epsilon_low.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               2.912292e-02
+epsilon_max                                3.187339e-02
+model_relative_l2_final_mean               2.658551e-02
+model_relative_l2_final_max                2.819280e-01
+model_relative_l2_mean_mean                1.432455e-02
+model_relative_l2_max_mean                 2.682159e-02
+persistence_relative_l2_final_mean         2.249916e-01
+persistence_relative_l2_final_max          2.311009e+00
+model_mse_final_mean                       3.640526e-06
+model_mse_final_max                        6.580101e-05
+prediction_max_abs_mass_drift_mean         8.469953e-05
+prediction_max_abs_mass_drift_max          2.261372e-04
+reference_max_abs_mass_drift_mean          1.491794e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        3.569530e-08
+prediction_max_energy_increase_max         4.596826e-07
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           1.181622e-01
+
+====================================================================================================
+lambda_10 | seed6103 | ood_initial_conditions
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_10/seed6103/ood_initial_conditions/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_10/seed6103/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/initial_conditions.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               4.697168e-02
+epsilon_max                                5.961216e-02
+model_relative_l2_final_mean               3.886976e-03
+model_relative_l2_final_max                6.367980e-02
+model_relative_l2_mean_mean                3.072596e-03
+model_relative_l2_max_mean                 6.903341e-03
+persistence_relative_l2_final_mean         3.509579e-01
+persistence_relative_l2_final_max          3.521487e+00
+model_mse_final_mean                       3.403569e-08
+model_mse_final_max                        5.950664e-07
+prediction_max_abs_mass_drift_mean         1.187347e-05
+prediction_max_abs_mass_drift_max          4.905878e-05
+reference_max_abs_mass_drift_mean          1.118761e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        5.261945e-09
+prediction_max_energy_increase_max         5.741637e-08
+reference_max_energy_increase_mean         8.239937e-18
+reference_max_energy_increase_max          5.551115e-17
+model_vs_persistence_final_relL2           1.107533e-02
+
+====================================================================================================
+lambda_10 | seed6104 | id
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_10/seed6104/id/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_10/seed6104/best_model.pt
+dataset_path                               results/data/reported/cahn_hilliard/mixture_large.npz
+split                                      test
+n_evaluated                                78
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               4.674498e-02
+epsilon_max                                5.988720e-02
+model_relative_l2_final_mean               6.478480e-03
+model_relative_l2_final_max                5.713485e-02
+model_relative_l2_mean_mean                3.813795e-03
+model_relative_l2_max_mean                 6.581567e-03
+persistence_relative_l2_final_mean         3.305396e-01
+persistence_relative_l2_final_max          3.475148e+00
+model_mse_final_mean                       1.052895e-07
+model_mse_final_max                        8.629331e-07
+prediction_max_abs_mass_drift_mean         1.220560e-04
+prediction_max_abs_mass_drift_max          2.076545e-04
+reference_max_abs_mass_drift_mean          1.528030e-17
+reference_max_abs_mass_drift_max           8.326673e-17
+prediction_max_energy_increase_mean        1.293519e-08
+prediction_max_energy_increase_max         1.654738e-07
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           1.959971e-02
+
+====================================================================================================
+lambda_10 | seed6104 | ood_epsilon_high
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_10/seed6104/ood_epsilon_high/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_10/seed6104/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/epsilon_high.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               6.884954e-02
+epsilon_max                                7.465761e-02
+model_relative_l2_final_mean               1.088037e-02
+model_relative_l2_final_max                7.402509e-02
+model_relative_l2_mean_mean                8.099508e-03
+model_relative_l2_max_mean                 1.197258e-02
+persistence_relative_l2_final_mean         3.094233e-01
+persistence_relative_l2_final_max          3.763112e+00
+model_mse_final_mean                       6.157256e-07
+model_mse_final_max                        8.791625e-06
+prediction_max_abs_mass_drift_mean         1.340390e-04
+prediction_max_abs_mass_drift_max          4.900744e-04
+reference_max_abs_mass_drift_mean          1.178392e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        1.065018e-07
+prediction_max_energy_increase_max         1.281218e-06
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           3.516337e-02
+
+====================================================================================================
+lambda_10 | seed6104 | ood_epsilon_low
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_10/seed6104/ood_epsilon_low/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_10/seed6104/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/epsilon_low.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               2.912292e-02
+epsilon_max                                3.187339e-02
+model_relative_l2_final_mean               1.915287e-02
+model_relative_l2_final_max                2.138634e-01
+model_relative_l2_mean_mean                1.112159e-02
+model_relative_l2_max_mean                 1.951524e-02
+persistence_relative_l2_final_mean         2.249916e-01
+persistence_relative_l2_final_max          2.311009e+00
+model_mse_final_mean                       1.523839e-06
+model_mse_final_max                        1.642276e-05
+prediction_max_abs_mass_drift_mean         1.184871e-04
+prediction_max_abs_mass_drift_max          4.594202e-04
+reference_max_abs_mass_drift_mean          1.491794e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        5.364277e-09
+prediction_max_energy_increase_max         1.483583e-07
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           8.512705e-02
+
+====================================================================================================
+lambda_10 | seed6104 | ood_initial_conditions
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_10/seed6104/ood_initial_conditions/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_10/seed6104/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/initial_conditions.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               4.697168e-02
+epsilon_max                                5.961216e-02
+model_relative_l2_final_mean               3.022922e-03
+model_relative_l2_final_max                2.167589e-02
+model_relative_l2_mean_mean                2.088881e-03
+model_relative_l2_max_mean                 5.125056e-03
+persistence_relative_l2_final_mean         3.509579e-01
+persistence_relative_l2_final_max          3.521487e+00
+model_mse_final_mean                       1.602600e-08
+model_mse_final_max                        1.301358e-07
+prediction_max_abs_mass_drift_mean         6.011665e-05
+prediction_max_abs_mass_drift_max          1.018865e-04
+reference_max_abs_mass_drift_mean          1.118761e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        2.307181e-08
+prediction_max_energy_increase_max         1.304042e-07
+reference_max_energy_increase_mean         8.239937e-18
+reference_max_energy_increase_max          5.551115e-17
+model_vs_persistence_final_relL2           8.613346e-03
+
+====================================================================================================
+lambda_100 | seed6102 | id
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_100/seed6102/id/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_100/seed6102/best_model.pt
+dataset_path                               results/data/reported/cahn_hilliard/mixture_large.npz
+split                                      test
+n_evaluated                                78
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               4.674498e-02
+epsilon_max                                5.988720e-02
+model_relative_l2_final_mean               4.674550e-03
+model_relative_l2_final_max                7.072364e-02
+model_relative_l2_mean_mean                2.825676e-03
+model_relative_l2_max_mean                 5.044198e-03
+persistence_relative_l2_final_mean         3.305396e-01
+persistence_relative_l2_final_max          3.475148e+00
+model_mse_final_mean                       1.232506e-07
+model_mse_final_max                        4.051439e-06
+prediction_max_abs_mass_drift_mean         3.485628e-05
+prediction_max_abs_mass_drift_max          1.765784e-04
+reference_max_abs_mass_drift_mean          1.528030e-17
+reference_max_abs_mass_drift_max           8.326673e-17
+prediction_max_energy_increase_mean        4.645987e-09
+prediction_max_energy_increase_max         8.015629e-08
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           1.414218e-02
+
+====================================================================================================
+lambda_100 | seed6102 | ood_epsilon_high
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_100/seed6102/ood_epsilon_high/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_100/seed6102/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/epsilon_high.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               6.884954e-02
+epsilon_max                                7.465761e-02
+model_relative_l2_final_mean               1.270527e-02
+model_relative_l2_final_max                7.961221e-02
+model_relative_l2_mean_mean                8.728350e-03
+model_relative_l2_max_mean                 1.329144e-02
+persistence_relative_l2_final_mean         3.094233e-01
+persistence_relative_l2_final_max          3.763112e+00
+model_mse_final_mean                       6.393421e-07
+model_mse_final_max                        7.145592e-06
+prediction_max_abs_mass_drift_mean         2.711481e-04
+prediction_max_abs_mass_drift_max          4.746135e-04
+reference_max_abs_mass_drift_mean          1.178392e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        4.547789e-08
+prediction_max_energy_increase_max         5.080696e-07
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           4.106111e-02
+
+====================================================================================================
+lambda_100 | seed6102 | ood_epsilon_low
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_100/seed6102/ood_epsilon_low/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_100/seed6102/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/epsilon_low.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               2.912292e-02
+epsilon_max                                3.187339e-02
+model_relative_l2_final_mean               1.659006e-02
+model_relative_l2_final_max                1.785245e-01
+model_relative_l2_mean_mean                9.476019e-03
+model_relative_l2_max_mean                 1.769397e-02
+persistence_relative_l2_final_mean         2.249916e-01
+persistence_relative_l2_final_max          2.311009e+00
+model_mse_final_mean                       1.434378e-06
+model_mse_final_max                        1.990268e-05
+prediction_max_abs_mass_drift_mean         6.712450e-05
+prediction_max_abs_mass_drift_max          2.670393e-04
+reference_max_abs_mass_drift_mean          1.491794e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        1.223835e-08
+prediction_max_energy_increase_max         1.140638e-07
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           7.373635e-02
+
+====================================================================================================
+lambda_100 | seed6102 | ood_initial_conditions
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_100/seed6102/ood_initial_conditions/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_100/seed6102/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/initial_conditions.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               4.697168e-02
+epsilon_max                                5.961216e-02
+model_relative_l2_final_mean               1.706275e-03
+model_relative_l2_final_max                1.130614e-02
+model_relative_l2_mean_mean                1.351443e-03
+model_relative_l2_max_mean                 4.097419e-03
+persistence_relative_l2_final_mean         3.509579e-01
+persistence_relative_l2_final_max          3.521487e+00
+model_mse_final_mean                       8.001645e-09
+model_mse_final_max                        1.358527e-07
+prediction_max_abs_mass_drift_mean         1.753381e-05
+prediction_max_abs_mass_drift_max          5.014200e-05
+reference_max_abs_mass_drift_mean          1.118761e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        1.061598e-08
+prediction_max_energy_increase_max         1.060336e-07
+reference_max_energy_increase_mean         8.239937e-18
+reference_max_energy_increase_max          5.551115e-17
+model_vs_persistence_final_relL2           4.861764e-03
+
+====================================================================================================
+lambda_100 | seed6103 | id
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_100/seed6103/id/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_100/seed6103/best_model.pt
+dataset_path                               results/data/reported/cahn_hilliard/mixture_large.npz
+split                                      test
+n_evaluated                                78
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               4.674498e-02
+epsilon_max                                5.988720e-02
+model_relative_l2_final_mean               6.049605e-03
+model_relative_l2_final_max                8.086732e-02
+model_relative_l2_mean_mean                4.102433e-03
+model_relative_l2_max_mean                 7.125042e-03
+persistence_relative_l2_final_mean         3.305396e-01
+persistence_relative_l2_final_max          3.475148e+00
+model_mse_final_mean                       1.098531e-07
+model_mse_final_max                        1.273754e-06
+prediction_max_abs_mass_drift_mean         8.405086e-05
+prediction_max_abs_mass_drift_max          2.765882e-04
+reference_max_abs_mass_drift_mean          1.528030e-17
+reference_max_abs_mass_drift_max           8.326673e-17
+prediction_max_energy_increase_mean        6.385056e-09
+prediction_max_energy_increase_max         1.032894e-07
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           1.830221e-02
+
+====================================================================================================
+lambda_100 | seed6103 | ood_epsilon_high
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_100/seed6103/ood_epsilon_high/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_100/seed6103/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/epsilon_high.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               6.884954e-02
+epsilon_max                                7.465761e-02
+model_relative_l2_final_mean               1.443551e-02
+model_relative_l2_final_max                1.057073e-01
+model_relative_l2_mean_mean                1.049777e-02
+model_relative_l2_max_mean                 1.499070e-02
+persistence_relative_l2_final_mean         3.094233e-01
+persistence_relative_l2_final_max          3.763112e+00
+model_mse_final_mean                       8.872096e-07
+model_mse_final_max                        9.437980e-06
+prediction_max_abs_mass_drift_mean         2.301905e-04
+prediction_max_abs_mass_drift_max          5.005274e-04
+reference_max_abs_mass_drift_mean          1.178392e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        5.135811e-08
+prediction_max_energy_increase_max         5.236970e-07
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           4.665293e-02
+
+====================================================================================================
+lambda_100 | seed6103 | ood_epsilon_low
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_100/seed6103/ood_epsilon_low/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_100/seed6103/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/epsilon_low.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               2.912292e-02
+epsilon_max                                3.187339e-02
+model_relative_l2_final_mean               2.265537e-02
+model_relative_l2_final_max                2.398122e-01
+model_relative_l2_mean_mean                1.258246e-02
+model_relative_l2_max_mean                 2.298520e-02
+persistence_relative_l2_final_mean         2.249916e-01
+persistence_relative_l2_final_max          2.311009e+00
+model_mse_final_mean                       2.360026e-06
+model_mse_final_max                        3.959870e-05
+prediction_max_abs_mass_drift_mean         1.816307e-04
+prediction_max_abs_mass_drift_max          2.992653e-04
+reference_max_abs_mass_drift_mean          1.491794e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        4.615647e-08
+prediction_max_energy_increase_max         4.316227e-07
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           1.006943e-01
+
+====================================================================================================
+lambda_100 | seed6103 | ood_initial_conditions
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_100/seed6103/ood_initial_conditions/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_100/seed6103/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/initial_conditions.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               4.697168e-02
+epsilon_max                                5.961216e-02
+model_relative_l2_final_mean               3.634581e-03
+model_relative_l2_final_max                5.162405e-02
+model_relative_l2_mean_mean                2.923227e-03
+model_relative_l2_max_mean                 7.726151e-03
+persistence_relative_l2_final_mean         3.509579e-01
+persistence_relative_l2_final_max          3.521487e+00
+model_mse_final_mean                       2.670892e-08
+model_mse_final_max                        4.066985e-07
+prediction_max_abs_mass_drift_mean         4.003420e-05
+prediction_max_abs_mass_drift_max          1.080871e-04
+reference_max_abs_mass_drift_mean          1.118761e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        2.094678e-08
+prediction_max_energy_increase_max         2.183757e-07
+reference_max_energy_increase_mean         8.239937e-18
+reference_max_energy_increase_max          5.551115e-17
+model_vs_persistence_final_relL2           1.035617e-02
+
+====================================================================================================
+lambda_100 | seed6104 | id
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_100/seed6104/id/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_100/seed6104/best_model.pt
+dataset_path                               results/data/reported/cahn_hilliard/mixture_large.npz
+split                                      test
+n_evaluated                                78
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               4.674498e-02
+epsilon_max                                5.988720e-02
+model_relative_l2_final_mean               5.249570e-03
+model_relative_l2_final_max                6.834738e-02
+model_relative_l2_mean_mean                3.204545e-03
+model_relative_l2_max_mean                 5.479599e-03
+persistence_relative_l2_final_mean         3.305396e-01
+persistence_relative_l2_final_max          3.475148e+00
+model_mse_final_mean                       1.054283e-07
+model_mse_final_max                        2.544415e-06
+prediction_max_abs_mass_drift_mean         5.248305e-05
+prediction_max_abs_mass_drift_max          1.378199e-04
+reference_max_abs_mass_drift_mean          1.528030e-17
+reference_max_abs_mass_drift_max           8.326673e-17
+prediction_max_energy_increase_mean        1.435202e-09
+prediction_max_energy_increase_max         2.667965e-08
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           1.588182e-02
+
+====================================================================================================
+lambda_100 | seed6104 | ood_epsilon_high
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_100/seed6104/ood_epsilon_high/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_100/seed6104/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/epsilon_high.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               6.884954e-02
+epsilon_max                                7.465761e-02
+model_relative_l2_final_mean               1.120729e-02
+model_relative_l2_final_max                7.999306e-02
+model_relative_l2_mean_mean                8.464708e-03
+model_relative_l2_max_mean                 1.241189e-02
+persistence_relative_l2_final_mean         3.094233e-01
+persistence_relative_l2_final_max          3.763112e+00
+model_mse_final_mean                       6.880692e-07
+model_mse_final_max                        9.744596e-06
+prediction_max_abs_mass_drift_mean         5.417161e-05
+prediction_max_abs_mass_drift_max          1.578792e-04
+reference_max_abs_mass_drift_mean          1.178392e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        2.241801e-08
+prediction_max_energy_increase_max         3.662907e-07
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           3.621993e-02
+
+====================================================================================================
+lambda_100 | seed6104 | ood_epsilon_low
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_100/seed6104/ood_epsilon_low/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_100/seed6104/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/epsilon_low.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               2.912292e-02
+epsilon_max                                3.187339e-02
+model_relative_l2_final_mean               1.707901e-02
+model_relative_l2_final_max                1.913990e-01
+model_relative_l2_mean_mean                9.877789e-03
+model_relative_l2_max_mean                 1.793263e-02
+persistence_relative_l2_final_mean         2.249916e-01
+persistence_relative_l2_final_max          2.311009e+00
+model_mse_final_mean                       1.239772e-06
+model_mse_final_max                        1.437847e-05
+prediction_max_abs_mass_drift_mean         1.762267e-04
+prediction_max_abs_mass_drift_max          3.398103e-04
+reference_max_abs_mass_drift_mean          1.491794e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        5.487138e-08
+prediction_max_energy_increase_max         5.770464e-07
+reference_max_energy_increase_mean         0.000000e+00
+reference_max_energy_increase_max          0.000000e+00
+model_vs_persistence_final_relL2           7.590954e-02
+
+====================================================================================================
+lambda_100 | seed6104 | ood_initial_conditions
+path: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_100/seed6104/ood_initial_conditions/rollout_summary.json
+====================================================================================================
+checkpoint_path                            results/models/ablations/mass_penalty/cahn_hilliard/lambda_100/seed6104/best_model.pt
+dataset_path                               results/data/ood/cahn_hilliard/initial_conditions.npz
+split                                      all
+n_evaluated                                64
+prediction_mode                            residual
+mass_projection                            False
+epsilon_mean                               4.697168e-02
+epsilon_max                                5.961216e-02
+model_relative_l2_final_mean               2.382588e-03
+model_relative_l2_final_max                9.826482e-03
+model_relative_l2_mean_mean                1.822355e-03
+model_relative_l2_max_mean                 4.497695e-03
+persistence_relative_l2_final_mean         3.509579e-01
+persistence_relative_l2_final_max          3.521487e+00
+model_mse_final_mean                       1.231428e-08
+model_mse_final_max                        1.264880e-07
+prediction_max_abs_mass_drift_mean         2.652473e-05
+prediction_max_abs_mass_drift_max          1.016168e-04
+reference_max_abs_mass_drift_mean          1.118761e-17
+reference_max_abs_mass_drift_max           5.551115e-17
+prediction_max_energy_increase_mean        6.861877e-09
+prediction_max_energy_increase_max         1.601942e-07
+reference_max_energy_increase_mean         8.239937e-18
+reference_max_energy_increase_max          5.551115e-17
+model_vs_persistence_final_relL2           6.788813e-03
+
