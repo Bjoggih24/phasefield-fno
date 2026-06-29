@@ -84,8 +84,8 @@ def periodic_gradient_loss(
         )
     if prediction.ndim != 3:
         raise ValueError(
-        "prediction and target must have shape (batch, n_grid, channels)."
-    )
+            "prediction and target must have shape (batch, n_grid, channels)."
+        )
 
     prediction_gradient = periodic_first_difference(prediction)
     target_gradient = periodic_first_difference(target)

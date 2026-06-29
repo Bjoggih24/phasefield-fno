@@ -157,7 +157,6 @@ def build_loss_weights(raw: dict[str, Any] | None = None) -> dict[str, float]:
     }
     
 
-
 def apply_prediction_mode(
     *,
     raw_output: Tensor,
