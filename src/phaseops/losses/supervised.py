@@ -49,6 +49,50 @@ def mass_conservation_loss(
     return F.mse_loss(prediction_mean, current_mean)
 
 
+def periodic_first_difference(field: Tensor) -> Tensor:
+    """
+    Return periodic first differences along the spatial dimension.
+
+    This is a discrete H1-seminorm-style quantity. We intentionally do not
+    divide by dx here; for the fixed-resolution experiments in this project,
+    the constant grid-spacing factor can be absorbed into the configured loss
+    weight.
+    """
+    if field.ndim != 3:
+        raise ValueError("field must have shape (batch, n_grid, channels).")
+
+    return torch.roll(field, shifts=-1, dims=1) - field
+
+
+def periodic_gradient_loss(
+    prediction: Tensor,
+    target: Tensor,
+) -> Tensor:
+    """
+    Return a periodic finite-difference gradient matching loss.
+
+    The loss is
+
+        MSE(D_x prediction, D_x target),
+
+    where D_x is the periodic first-difference operator.
+    """
+    if prediction.shape != target.shape:
+        raise ValueError(
+            f"prediction and target must have the same shape, got "
+            f"{prediction.shape} and {target.shape}."
+        )
+    if prediction.ndim != 3:
+        raise ValueError(
+        "prediction and target must have shape (batch, n_grid, channels)."
+    )
+
+    prediction_gradient = periodic_first_difference(prediction)
+    target_gradient = periodic_first_difference(target)
+
+    return F.mse_loss(prediction_gradient, target_gradient)
+
+
 def weighted_supervised_loss(
     *,
     prediction: Tensor,
@@ -56,6 +100,7 @@ def weighted_supervised_loss(
     inputs: Tensor,
     data_weight: float = 1.0,
     mass_weight: float = 0.0,
+    gradient_weight: float = 0.0,
 ) -> dict[str, Tensor]:
     """
     Return weighted supervised loss and component losses.
@@ -63,7 +108,8 @@ def weighted_supervised_loss(
     The total loss is
 
         data_weight * MSE(prediction, target)
-        + mass_weight * mass_conservation_loss(prediction, inputs).
+        + mass_weight * mass_conservation_loss(prediction, inputs)
+        + gradient_weight * periodic_gradient_loss(prediction, target).
 
     The component losses are returned unweighted so training logs remain
     interpretable across different weights.
@@ -72,15 +118,20 @@ def weighted_supervised_loss(
         raise ValueError("data_weight must be non-negative.")
     if mass_weight < 0.0:
         raise ValueError("mass_weight must be non-negative.")
+    if gradient_weight < 0.0:
+        raise ValueError("gradient_weight must be non-negative.")
 
     data = mse_loss(prediction, target)
     mass = mass_conservation_loss(prediction, inputs)
-    total = data_weight * data + mass_weight * mass
+    gradient = periodic_gradient_loss(prediction, target)
+
+    total = data_weight * data + mass_weight * mass + gradient_weight * gradient
 
     return {
         "loss": total,
         "data_loss": data,
         "mass_loss": mass,
+        "gradient_loss": gradient,
     }
 
 

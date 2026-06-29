@@ -10,6 +10,7 @@ from phaseops.data.datasets import OneStepDatasetConfig, make_dataloaders
 from phaseops.data.generate import DataGenerationConfig, generate_trajectory_dataset
 from phaseops.losses.supervised import (
     mass_conservation_loss,
+    periodic_gradient_loss,
     relative_l2_error,
     weighted_supervised_loss,
 )
@@ -122,13 +123,19 @@ def test_train_one_epoch_and_evaluate_run() -> None:
         prediction_mode="residual",
     )
 
-    assert {"loss", "data_loss", "mass_loss", "relative_l2"} <= set(
+    assert {"loss", "data_loss", "mass_loss", "gradient_loss", "relative_l2"} <= set(
         residual_eval_metrics
     )
     assert np.isfinite(residual_eval_metrics["loss"])
     assert np.isfinite(residual_eval_metrics["relative_l2"])
 
-    expected_metric_keys = {"loss", "data_loss", "mass_loss", "relative_l2"}
+    expected_metric_keys = {
+        "loss",
+        "data_loss",
+        "mass_loss",
+        "gradient_loss",
+        "relative_l2",
+    }
     assert expected_metric_keys <= set(train_metrics)
     assert expected_metric_keys <= set(val_metrics)
 
@@ -141,6 +148,8 @@ def test_train_one_epoch_and_evaluate_run() -> None:
     assert np.isfinite(train_metrics["mass_loss"])
     assert np.isfinite(val_metrics["data_loss"])
     assert np.isfinite(val_metrics["mass_loss"])
+    assert np.isfinite(train_metrics["gradient_loss"])
+    assert np.isfinite(val_metrics["gradient_loss"])
 
 
 def test_apply_prediction_mode_direct_and_residual() -> None:
@@ -185,6 +194,26 @@ def test_mass_conservation_loss_detects_mean_shift() -> None:
 
     assert torch.isclose(loss, torch.tensor(1.0))
 
+def test_periodic_gradient_loss_is_zero_for_equal_fields() -> None:
+    target = torch.randn(2, 8, 1)
+    prediction = target.clone()
+
+    loss = periodic_gradient_loss(prediction, target)
+
+    assert torch.isclose(loss, torch.tensor(0.0))
+
+
+def test_periodic_gradient_loss_detects_spatial_difference_error() -> None:
+    target = torch.tensor(
+        [[[0.0], [1.0], [0.0], [1.0]]],
+        dtype=torch.float32,
+    )
+    prediction = torch.zeros_like(target)
+
+    loss = periodic_gradient_loss(prediction, target)
+
+    assert loss > 0.0
+
 
 def test_weighted_supervised_loss_contains_components() -> None:
     inputs = torch.zeros(2, 8, 3)
@@ -197,17 +226,33 @@ def test_weighted_supervised_loss_contains_components() -> None:
         inputs=inputs,
         data_weight=1.0,
         mass_weight=10.0,
+        gradient_weight=5.0,
     )
 
-    assert set(losses) == {"loss", "data_loss", "mass_loss"}
+    assert set(losses) == {"loss", "data_loss", "mass_loss", "gradient_loss"}
     assert torch.isclose(losses["data_loss"], torch.tensor(1.0))
     assert torch.isclose(losses["mass_loss"], torch.tensor(1.0))
+    assert torch.isclose(losses["gradient_loss"], torch.tensor(0.0))
     assert torch.isclose(losses["loss"], torch.tensor(11.0))
 
 
 def test_build_loss_weights_defaults_and_custom_values() -> None:
     defaults = build_loss_weights({})
-    custom = build_loss_weights({"data_weight": 2.0, "mass_weight": 10.0})
+    custom = build_loss_weights(
+        {
+            "data_weight": 2.0,
+            "mass_weight": 10.0,
+            "gradient_weight": 0.5,
+        }
+    )
 
-    assert defaults == {"data_weight": 1.0, "mass_weight": 0.0}
-    assert custom == {"data_weight": 2.0, "mass_weight": 10.0}
+    assert defaults == {
+        "data_weight": 1.0,
+        "mass_weight": 0.0,
+        "gradient_weight": 0.0,
+    }
+    assert custom == {
+        "data_weight": 2.0,
+        "mass_weight": 10.0,
+        "gradient_weight": 0.5,
+    }
