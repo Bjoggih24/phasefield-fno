@@ -1,0 +1,10 @@
+| equation | eval_dataset | ablation | variant | seed | model_relative_l2_final_mean | model_over_persistence_final_rel_l2 | prediction_max_abs_mass_drift_mean | prediction_max_energy_increase_mean | summary_path |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| allen_cahn | id | gradient_loss | gradient_0p1 | 5103 | 0.001419 | 0.014789 | 0.005656 | 0 | results/evaluations/rollouts/ablations/gradient_loss/allen_cahn/gradient_0p1/seed5103/id/rollout_summary.json |
+| allen_cahn | ood_epsilon_high | gradient_loss | gradient_10 | 5101 | 0.002235 | 0.017694 | 0.003004 | 0 | results/evaluations/rollouts/ablations/gradient_loss/allen_cahn/gradient_10/seed5101/ood_epsilon_high/rollout_summary.json |
+| allen_cahn | ood_epsilon_low | gradient_loss | gradient_10 | 5102 | 0.001530 | 0.054296 | 0.002805 | 1.682e-10 | results/evaluations/rollouts/ablations/gradient_loss/allen_cahn/gradient_10/seed5102/ood_epsilon_low/rollout_summary.json |
+| allen_cahn | ood_initial_conditions | gradient_loss | gradient_0p1 | 5102 | 0.367478 | 0.634993 | 0.003428 | 0 | results/evaluations/rollouts/ablations/gradient_loss/allen_cahn/gradient_0p1/seed5102/ood_initial_conditions/rollout_summary.json |
+| cahn_hilliard | id | mass_projection | mass_projection | 6102 | 0.003797 | 0.011486 | 9.508e-19 | 0 | results/evaluations/rollouts/ablations/mass_projection/cahn_hilliard/seed6102/id/rollout_summary.json |
+| cahn_hilliard | ood_epsilon_high | mass_projection | mass_projection | 6102 | 0.008056 | 0.026037 | 7.454e-19 | 0 | results/evaluations/rollouts/ablations/mass_projection/cahn_hilliard/seed6102/ood_epsilon_high/rollout_summary.json |
+| cahn_hilliard | ood_epsilon_low | mass_penalty | lambda_1 | 6103 | 0.015661 | 0.069608 | 2.448e-05 | 1.864e-09 | results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_1/seed6103/ood_epsilon_low/rollout_summary.json |
+| cahn_hilliard | ood_initial_conditions | mass_projection | mass_projection | 6102 | 0.002119 | 0.006037 | 8.707e-19 | 3.575e-13 | results/evaluations/rollouts/ablations/mass_projection/cahn_hilliard/seed6102/ood_initial_conditions/rollout_summary.json |
