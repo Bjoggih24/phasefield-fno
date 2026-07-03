@@ -497,6 +497,14 @@ def train_supervised_fno(
 
     one_step_config = build_one_step_config(config.one_step)
 
+    if loss_weights["pde_weight"] > 0.0:
+        if not one_step_config.include_x or not one_step_config.include_epsilon:
+            raise ValueError(
+                "Allen--Cahn PDE residual loss currently assumes one-step inputs "
+                "contain channels [u, x, epsilon], so include_x and "
+                "include_epsilon must both be true."
+            )
+
     train_loader, val_loader, test_loader = make_dataloaders(
         dataset,
         batch_size=config.batch_size,
