@@ -1,0 +1,18 @@
+{
+  "batch_size": 32,
+  "checkpoint": "results/models/seed_sensitivity/allen_cahn/residual_fno_seed5102/best_model.pt",
+  "dataset": "results/data/reported/allen_cahn/mixture_large.npz",
+  "grid_length": 1.0,
+  "lambda_for_0p01_data_scale": 9.774879159702443e-09,
+  "lambda_for_0p1_data_scale": 9.774879159702444e-08,
+  "lambda_for_1p0_data_scale": 9.774879159702443e-07,
+  "mean_data_loss": 5.17048428811534e-10,
+  "mean_gradient_loss": 2.791550689717169e-10,
+  "mean_mass_loss": 9.434002427172183e-09,
+  "mean_pde_loss": 0.0005289563383485074,
+  "mean_relative_l2": 5.943297862813779e-05,
+  "n_batches": 20,
+  "pde_dt": 0.001,
+  "prediction_mode": "residual",
+  "split": "val"
+}
