@@ -497,6 +497,8 @@ def train_supervised_fno(
 
     one_step_config = build_one_step_config(config.one_step)
 
+    loss_weights = build_loss_weights(config.loss)
+
     if loss_weights["pde_weight"] > 0.0:
         if not one_step_config.include_x or not one_step_config.include_epsilon:
             raise ValueError(
@@ -524,8 +526,6 @@ def train_supervised_fno(
         lr=config.learning_rate,
         weight_decay=config.weight_decay,
     )
-
-    loss_weights = build_loss_weights(config.loss)
 
     pde_dt: float | None = None
     grid_length: float | None = None

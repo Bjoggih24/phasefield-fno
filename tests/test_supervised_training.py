@@ -23,6 +23,7 @@ from phaseops.training.supervised import (
     evaluate_supervised,
     mean_free_update,
     train_one_epoch,
+    SupervisedFNOTrainingConfig,
 )
 
 
@@ -406,3 +407,37 @@ def test_weighted_supervised_loss_with_pde_component_is_finite() -> None:
     assert torch.isfinite(losses["pde_loss"])
     assert losses["pde_loss"] > 0.0
     assert torch.isfinite(losses["loss"])
+
+
+def test_training_config_accepts_pde_weight_with_standard_channels() -> None:
+    config = SupervisedFNOTrainingConfig(
+        dataset_path="unused.npz",
+        output_dir="unused",
+        seed=1,
+        device="cpu",
+        batch_size=2,
+        n_epochs=1,
+        learning_rate=1e-3,
+        weight_decay=0.0,
+        shuffle_train=False,
+        num_workers=0,
+        prediction_mode="residual",
+        one_step={
+            "include_x": True,
+            "include_epsilon": True,
+            "include_mobility": False,
+        },
+        model={
+            "out_channels": 1,
+            "modes": 4,
+            "width": 8,
+            "n_layers": 2,
+            "projection_hidden_channels": 16,
+        },
+        loss={
+            "data_weight": 1.0,
+            "pde_weight": 1e-7,
+        },
+    )
+
+    assert config.loss["pde_weight"] == 1e-7
