@@ -10,7 +10,6 @@ from typing import Any
 
 import pandas as pd
 
-
 DEFAULT_SUBGROUP_METRICS = [
     "model_relative_l2_final",
     "persistence_relative_l2_final",
@@ -211,7 +210,8 @@ def aggregate_ic_diagnostics(
         raise ValueError("Cannot aggregate an empty diagnostics table.")
 
     metrics = metrics or DEFAULT_SUBGROUP_METRICS
-    available_metrics = [metric for metric in metrics if metric in by_trajectory.columns]
+    available_metrics = [metric for metric in metrics if metric in 
+                        by_trajectory.columns]
 
     if not available_metrics:
         raise ValueError("None of the requested metrics are present.")

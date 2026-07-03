@@ -19,6 +19,7 @@ from phaseops.training.supervised import (
     apply_prediction_mode,
     build_loss_weights,
     evaluate_supervised,
+    mean_free_update,
     train_one_epoch,
 )
 
@@ -123,11 +124,23 @@ def test_train_one_epoch_and_evaluate_run() -> None:
         prediction_mode="residual",
     )
 
+    mean_free_eval_metrics = evaluate_supervised(
+        model=model,
+        dataloader=val_loader,
+        device=device,
+        prediction_mode="mean_free_residual",
+    )
+
     assert {"loss", "data_loss", "mass_loss", "gradient_loss", "relative_l2"} <= set(
         residual_eval_metrics
     )
+    assert {"loss", "data_loss", "mass_loss", "gradient_loss", "relative_l2"} <= set(
+        mean_free_eval_metrics
+    )
     assert np.isfinite(residual_eval_metrics["loss"])
     assert np.isfinite(residual_eval_metrics["relative_l2"])
+    assert np.isfinite(mean_free_eval_metrics["loss"])
+    assert np.isfinite(mean_free_eval_metrics["relative_l2"])
 
     expected_metric_keys = {
         "loss",
@@ -152,11 +165,18 @@ def test_train_one_epoch_and_evaluate_run() -> None:
     assert np.isfinite(val_metrics["gradient_loss"])
 
 
-def test_apply_prediction_mode_direct_and_residual() -> None:
+def test_apply_prediction_mode_direct_residual_and_mean_free_residual() -> None:
     inputs = torch.zeros(2, 4, 3)
-    inputs[..., 0:1] = 2.0
+    inputs[0, :, 0:1] = 2.0
+    inputs[1, :, 0:1] = -3.0
 
-    raw_output = torch.full((2, 4, 1), 0.5)
+    raw_output = torch.tensor(
+        [
+            [[0.0], [1.0], [2.0], [3.0]],
+            [[1.0], [1.0], [1.0], [1.0]],
+        ],
+        dtype=torch.float32,
+    )
 
     direct = apply_prediction_mode(
         raw_output=raw_output,
@@ -170,8 +190,30 @@ def test_apply_prediction_mode_direct_and_residual() -> None:
         prediction_mode="residual",
     )
 
+    mean_free_residual = apply_prediction_mode(
+        raw_output=raw_output,
+        inputs=inputs,
+        prediction_mode="mean_free_residual",
+    )
+
+    expected_mean_free = torch.tensor(
+        [
+            [[0.5], [1.5], [2.5], [3.5]],
+            [[-3.0], [-3.0], [-3.0], [-3.0]],
+        ],
+        dtype=torch.float32,
+    )
+
     torch.testing.assert_close(direct, raw_output)
-    torch.testing.assert_close(residual, torch.full((2, 4, 1), 2.5))
+    torch.testing.assert_close(residual[0, :, 0], torch.tensor([2.0, 3.0, 4.0, 5.0]))
+    torch.testing.assert_close(
+        residual[1, :, 0], 
+        torch.tensor([-2.0, -2.0, -2.0, -2.0]))
+    torch.testing.assert_close(mean_free_residual, expected_mean_free)
+    torch.testing.assert_close(
+        mean_free_residual.mean(dim=1),
+        inputs[..., 0:1].mean(dim=1),
+    )
 
 
 def test_mass_conservation_loss_is_zero_for_equal_means() -> None:
@@ -256,3 +298,22 @@ def test_build_loss_weights_defaults_and_custom_values() -> None:
         "mass_weight": 10.0,
         "gradient_weight": 0.5,
     }
+
+
+def test_mean_free_update_has_zero_spatial_mean() -> None:
+    raw_output = torch.tensor(
+        [
+            [[0.0], [1.0], [2.0], [3.0]],
+            [[2.0], [4.0], [6.0], [8.0]],
+        ],
+        dtype=torch.float32,
+    )
+
+    update = mean_free_update(raw_output)
+
+    torch.testing.assert_close(
+        update.mean(dim=1),
+        torch.zeros(2, 1),
+        atol=1e-7,
+        rtol=1e-7,
+    )

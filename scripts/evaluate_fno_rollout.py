@@ -57,8 +57,16 @@ class RolloutEvaluationConfig:
             raise ValueError("n_examples must be positive.")
         if self.split not in {"train", "val", "test", "all"}:
             raise ValueError("split must be one of 'train', 'val', 'test', 'all'.")
-        if self.prediction_mode not in {"auto", "direct", "residual"}:
-            raise ValueError("prediction_mode must be 'auto', 'direct', or 'residual'.")
+        if self.prediction_mode not in {
+            "auto", 
+            "direct", 
+            "residual",
+            "mean_free_residual",
+        }:
+            raise ValueError(
+                "prediction_mode must be 'auto', 'direct', 'residual', "
+                "or 'mean_free_residual'. "
+            )
         if self.max_plots < 0:
             raise ValueError("max_plots must be non-negative.")
 
@@ -221,6 +229,12 @@ def main() -> None:
         checkpoint,
         requested_mode=config.prediction_mode,
     )
+
+    if prediction_mode == "mean_free_residual" and dataset.equation != "cahn_hilliard":
+        raise ValueError(
+            "prediction_mode='mean_free_residual' is intended only for "
+            "Cahn--Hilliard rollout datasets."
+        )
 
     one_step_config = build_one_step_config(config.one_step)
 

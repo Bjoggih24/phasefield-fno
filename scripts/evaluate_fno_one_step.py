@@ -281,6 +281,10 @@ def apply_prediction_mode_numpy(
     if prediction_mode == "residual":
         return (current + raw).astype(np.float64)
 
+    if prediction_mode == "mean_free_residual":
+        mean_free_raw = raw - np.mean(raw, axis=1, keepdims=True)
+        return (current + mean_free_raw).astype(np.float64)
+
     raise ValueError(f"Unknown prediction_mode {prediction_mode!r}.")
 
 
@@ -301,6 +305,12 @@ def evaluate_checkpoint_on_split(
     one_step_config_raw = infer_one_step_config_raw(checkpoint)
     one_step_config = build_one_step_config(one_step_config_raw)
     prediction_mode = infer_prediction_mode(checkpoint)
+    
+    if prediction_mode == "mean_free_residual" and dataset.equation != "cahn_hilliard":
+        raise ValueError(
+            "prediction_mode='mean_free_residual' is intended only for "
+            "Cahn--Hilliard one-step evaluation datasets."
+        )
 
     inputs = build_model_inputs(
         u_current=u_current,

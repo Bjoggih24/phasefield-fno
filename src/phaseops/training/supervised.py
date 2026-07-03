@@ -26,7 +26,7 @@ from phaseops.models.fno1d import FNO1D, FNO1DConfig
 
 Tensor: TypeAlias = torch.Tensor
 HistoryRow = dict[str, int | float]
-PredictionMode = Literal["direct", "residual"]
+PredictionMode = Literal["direct", "residual", "mean_free_residual"]
 
 
 @dataclass(frozen=True)
@@ -129,8 +129,13 @@ def validate_prediction_mode(mode: str) -> PredictionMode:
         return "direct"
     if mode == "residual":
         return "residual"
+    if mode == "mean_free_residual":
+        return "mean_free_residual"
 
-    raise ValueError("prediction_mode must be either 'direct' or 'residual'.")
+    raise ValueError(
+        "prediction_mode must be one of "
+        "'direct', 'residual', or 'mean_free_residual'."
+    )
 
 
 def build_loss_weights(raw: dict[str, Any] | None = None) -> dict[str, float]:
@@ -155,7 +160,27 @@ def build_loss_weights(raw: dict[str, Any] | None = None) -> dict[str, float]:
         "mass_weight": mass_weight,
         "gradient_weight": gradient_weight,
     }
-    
+
+
+def mean_free_update(raw_output: Tensor) -> Tensor:
+    """
+    Project a predicted update to have zero spatial mean.
+
+    This is used for conservative residual prediction. If
+
+        delta_u = raw_output - mean_x(raw_output),
+
+    then the residual update
+
+        u_{k+1} = u_k + delta_u
+
+    preserves the spatial mean of u_k exactly up to floating-point precision.
+    """
+    if raw_output.ndim != 3:
+        raise ValueError("raw_output must have shape (batch, n_grid, out_channels).")
+
+    return raw_output - raw_output.mean(dim=1, keepdim=True)
+
 
 def apply_prediction_mode(
     *,
@@ -171,6 +196,11 @@ def apply_prediction_mode(
     In residual mode, the model predicts a correction delta_u, and the
     next-state prediction is u_k + delta_u. The current state u_k is assumed
     to be the first input channel.
+
+    In mean_free_residual mode, the model predicts a correction delta_u, but
+    the correction is projected to have zero spatial mean before being added
+    to u_k. This hard-codes one-step mean conservation and is intended for
+    Cahn--Hilliard.
     """
     if raw_output.ndim != 3:
         raise ValueError("raw_output must have shape (batch, n_grid, out_channels).")
@@ -184,13 +214,18 @@ def apply_prediction_mode(
     if prediction_mode == "direct":
         return raw_output
 
-    if prediction_mode == "residual":
+    if prediction_mode in {"residual", "mean_free_residual"}:
         current_state = inputs[..., 0:1]
         if current_state.shape != raw_output.shape:
             raise ValueError(
-                "Residual mode requires raw_output shape to match current-state shape."
+                "Residual modes require raw_output shape to match current-state shape."
             )
-        return current_state + raw_output
+
+        update = raw_output
+        if prediction_mode == "mean_free_residual":
+            update = mean_free_update(update)
+
+        return current_state + update
 
     raise ValueError(f"Unknown prediction_mode {prediction_mode!r}.")
 
@@ -425,6 +460,16 @@ def train_supervised_fno(
     output_dir.mkdir(parents=True, exist_ok=True)
 
     dataset = load_trajectory_dataset(config.dataset_path)
+
+    if (
+        config.prediction_mode == "mean_free_residual"
+        and dataset.equation != "cahn_hilliard"
+    ):
+        raise ValueError(
+            "prediction_mode='mean_free_residual' is intended only for "
+            "Cahn--Hilliard training datasets."
+        )
+        
     one_step_config = build_one_step_config(config.one_step)
 
     train_loader, val_loader, test_loader = make_dataloaders(

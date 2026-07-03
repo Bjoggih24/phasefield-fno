@@ -69,6 +69,22 @@ def project_to_initial_mean(
     return u_arr - float(np.mean(u_arr)) + float(initial_mean)
 
 
+def project_to_zero_mean(
+    u: NDArray[np.floating],
+) -> Array:
+    """
+    Project a one-dimensional update to have zero spatial mean.
+
+    This is used by mean-free residual rollouts for Cahn--Hilliard.
+    """
+    u_arr = np.asarray(u, dtype=np.float64)
+
+    if u_arr.ndim != 1:
+        raise ValueError("u must have shape (n_grid,).")
+
+    return u_arr - float(np.mean(u_arr))
+
+
 def make_single_step_input(
     *,
     u: NDArray[np.floating],
@@ -130,6 +146,10 @@ def rollout_fno(
     If mass_projection is true, each predicted state is projected back to the
     spatial mean of the initial state. This is intended for Cahn--Hilliard
     rollouts, where the spatial mean is a conserved quantity.
+
+    If prediction_mode is mean_free_residual, the model output is interpreted
+    as a residual update and projected to have zero spatial mean before being
+    added to the current state.
     """
     if n_steps <= 0:
         raise ValueError("n_steps must be positive.")
@@ -183,6 +203,8 @@ def rollout_fno(
             u = raw_output
         elif prediction_mode == "residual":
             u = u + raw_output
+        elif prediction_mode == "mean_free_residual":
+            u = u + project_to_zero_mean(raw_output)
         else:
             raise ValueError(f"Unknown prediction_mode {prediction_mode!r}.")
 
