@@ -33,8 +33,7 @@ def parse_diagnostic_method_spec(spec: str) -> DiagnosticMethod:
     """Parse a CLI method specification of the form name=path."""
     if "=" not in spec:
         raise ValueError(
-            "Method specification must have the form name=path, "
-            f"got {spec!r}."
+            "Method specification must have the form name=path, " f"got {spec!r}."
         )
 
     name, raw_path = spec.split("=", maxsplit=1)
@@ -210,8 +209,9 @@ def aggregate_ic_diagnostics(
         raise ValueError("Cannot aggregate an empty diagnostics table.")
 
     metrics = metrics or DEFAULT_SUBGROUP_METRICS
-    available_metrics = [metric for metric in metrics if metric in 
-                        by_trajectory.columns]
+    available_metrics = [
+        metric for metric in metrics if metric in by_trajectory.columns
+    ]
 
     if not available_metrics:
         raise ValueError("None of the requested metrics are present.")
@@ -310,9 +310,11 @@ def compute_ic_delta_vs_reference(
 
         rows.append(out)
 
-    return pd.DataFrame(rows).sort_values(
-        ["equation", "eval_dataset", "ic_kind", "method"]
-    ).reset_index(drop=True)
+    return (
+        pd.DataFrame(rows)
+        .sort_values(["equation", "eval_dataset", "ic_kind", "method"])
+        .reset_index(drop=True)
+    )
 
 
 def worst_trajectories(

@@ -58,8 +58,8 @@ class RolloutEvaluationConfig:
         if self.split not in {"train", "val", "test", "all"}:
             raise ValueError("split must be one of 'train', 'val', 'test', 'all'.")
         if self.prediction_mode not in {
-            "auto", 
-            "direct", 
+            "auto",
+            "direct",
             "residual",
             "mean_free_residual",
         }:
@@ -224,7 +224,7 @@ def main() -> None:
             "mass_projection=True is intended only for Cahn--Hilliard rollouts."
         )
     model, checkpoint = load_fno_checkpoint(config.checkpoint_path, device=device)
-    
+
     prediction_mode = infer_prediction_mode_from_checkpoint(
         checkpoint,
         requested_mode=config.prediction_mode,

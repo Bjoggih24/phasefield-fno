@@ -315,9 +315,7 @@ def train_one_epoch(
         loss_sum += float(loss.detach().cpu()) * batch_size
         data_loss_sum += float(losses["data_loss"].detach().cpu()) * batch_size
         mass_loss_sum += float(losses["mass_loss"].detach().cpu()) * batch_size
-        gradient_loss_sum += (
-            float(losses["gradient_loss"].detach().cpu()) * batch_size
-        )
+        gradient_loss_sum += float(losses["gradient_loss"].detach().cpu()) * batch_size
         rel_l2_sum += float(rel_l2.detach().cpu()) * batch_size
         n_samples += batch_size
 
@@ -379,9 +377,7 @@ def evaluate_supervised(
         loss_sum += float(losses["loss"].detach().cpu()) * batch_size
         data_loss_sum += float(losses["data_loss"].detach().cpu()) * batch_size
         mass_loss_sum += float(losses["mass_loss"].detach().cpu()) * batch_size
-        gradient_loss_sum += (
-            float(losses["gradient_loss"].detach().cpu()) * batch_size
-        )
+        gradient_loss_sum += float(losses["gradient_loss"].detach().cpu()) * batch_size
         rel_l2_sum += float(rel_l2.detach().cpu()) * batch_size
         n_samples += batch_size
 
@@ -469,7 +465,7 @@ def train_supervised_fno(
             "prediction_mode='mean_free_residual' is intended only for "
             "Cahn--Hilliard training datasets."
         )
-        
+
     one_step_config = build_one_step_config(config.one_step)
 
     train_loader, val_loader, test_loader = make_dataloaders(

@@ -11,9 +11,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-DEFAULT_ROOT = Path(
-    "results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard"
-)
+DEFAULT_ROOT = Path("results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard")
 
 KEY_METRICS = [
     "checkpoint_path",

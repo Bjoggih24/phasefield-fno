@@ -207,8 +207,8 @@ def test_apply_prediction_mode_direct_residual_and_mean_free_residual() -> None:
     torch.testing.assert_close(direct, raw_output)
     torch.testing.assert_close(residual[0, :, 0], torch.tensor([2.0, 3.0, 4.0, 5.0]))
     torch.testing.assert_close(
-        residual[1, :, 0], 
-        torch.tensor([-2.0, -2.0, -2.0, -2.0]))
+        residual[1, :, 0], torch.tensor([-2.0, -2.0, -2.0, -2.0])
+    )
     torch.testing.assert_close(mean_free_residual, expected_mean_free)
     torch.testing.assert_close(
         mean_free_residual.mean(dim=1),
@@ -235,6 +235,7 @@ def test_mass_conservation_loss_detects_mean_shift() -> None:
     loss = mass_conservation_loss(prediction, inputs)
 
     assert torch.isclose(loss, torch.tensor(1.0))
+
 
 def test_periodic_gradient_loss_is_zero_for_equal_fields() -> None:
     target = torch.randn(2, 8, 1)

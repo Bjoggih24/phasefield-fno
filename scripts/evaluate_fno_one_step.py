@@ -305,7 +305,7 @@ def evaluate_checkpoint_on_split(
     one_step_config_raw = infer_one_step_config_raw(checkpoint)
     one_step_config = build_one_step_config(one_step_config_raw)
     prediction_mode = infer_prediction_mode(checkpoint)
-    
+
     if prediction_mode == "mean_free_residual" and dataset.equation != "cahn_hilliard":
         raise ValueError(
             "prediction_mode='mean_free_residual' is intended only for "

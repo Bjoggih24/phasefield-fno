@@ -123,6 +123,7 @@ def make_single_step_input(
 
     return input_tensor.unsqueeze(0)
 
+
 @torch.no_grad()
 def rollout_fno(
     *,

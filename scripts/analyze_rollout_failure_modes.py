@@ -358,9 +358,7 @@ def analyze_one_rollout(
         metadata_rows.append(flatten_metadata(metadata))
 
         u0 = dataset.trajectories[trajectory_index, 0]
-        spectral_rows.append(
-            spectral_features(u0, cutoff=high_frequency_cutoff)
-        )
+        spectral_rows.append(spectral_features(u0, cutoff=high_frequency_cutoff))
 
     metadata_df = pd.DataFrame(metadata_rows)
     spectral_df = pd.DataFrame(spectral_rows)
@@ -455,9 +453,9 @@ def analyze_one_rollout(
         print()
         print("Top correlations:")
         print(
-            correlations[
-                ["feature", "pearson", "spearman", "n"]
-            ].head(10).to_string(index=False)
+            correlations[["feature", "pearson", "spearman", "n"]]
+            .head(10)
+            .to_string(index=False)
         )
 
     return {

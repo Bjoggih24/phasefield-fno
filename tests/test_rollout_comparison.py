@@ -104,10 +104,13 @@ def test_rollout_comparison_tables(tmp_path) -> None:
 
     assert len(delta) == 1
     assert delta.loc[0, "method"] == "mass_projection"
-    assert delta.loc[0, "method_model_final_relL2"] < delta.loc[
-        0,
-        "reference_model_final_relL2",
-    ]
+    assert (
+        delta.loc[0, "method_model_final_relL2"]
+        < delta.loc[
+            0,
+            "reference_model_final_relL2",
+        ]
+    )
     assert delta.loc[0, "pred_mass_drift_reduction_factor"] > 1e10
 
     markdown = make_report_markdown_table(aggregate)

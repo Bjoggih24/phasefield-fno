@@ -38,13 +38,12 @@ def parse_method_spec(spec: str) -> RolloutMethod:
     """Parse a CLI method specification of the form name=path."""
     if "=" not in spec:
         raise ValueError(
-            "Method specification must have the form name=path, "
-            f"got {spec!r}."
+            "Method specification must have the form name=path, " f"got {spec!r}."
         )
 
     name, raw_path = spec.split("=", maxsplit=1)
     name = name.strip()
-    raw_path = raw_path.strip() 
+    raw_path = raw_path.strip()
 
     if not name:
         raise ValueError("Method name must be non-empty.")
@@ -66,7 +65,7 @@ def _safe_float(value: Any) -> float | None:
     except ValueError:
         return None
 
-    
+
 def _safe_ratio(numerator: Any, denominator: Any) -> float | None:
     """Return numerator / denominator unless the denominator is missing or zero."""
     num = _safe_float(numerator)
@@ -154,22 +153,14 @@ def _row_from_summary(
         "model_over_persistence": _safe_ratio(model_final, persistence_final),
         "model_mean_relL2": summary.get("model_relative_l2_mean_mean"),
         "model_max_relL2_mean": summary.get("model_relative_l2_max_mean"),
-        "model_final_relL2_worst_traj": summary.get(
-            "model_relative_l2_final_max"
-        ),
+        "model_final_relL2_worst_traj": summary.get("model_relative_l2_final_max"),
         "model_max_relL2_worst_traj": summary.get("model_relative_l2_max_max"),
-        "pred_energy_increase_mean": summary.get(
-            "prediction_max_energy_increase_mean"
-        ),
+        "pred_energy_increase_mean": summary.get("prediction_max_energy_increase_mean"),
         "pred_energy_increase_worst_traj": summary.get(
             "prediction_max_energy_increase_max"
         ),
-        "pred_mass_drift_mean": summary.get(
-            "prediction_max_abs_mass_drift_mean"
-        ),
-        "pred_mass_drift_worst_traj": summary.get(
-            "prediction_max_abs_mass_drift_max"
-        ),
+        "pred_mass_drift_mean": summary.get("prediction_max_abs_mass_drift_mean"),
+        "pred_mass_drift_worst_traj": summary.get("prediction_max_abs_mass_drift_max"),
         "summary_path": str(summary_path),
     }
 
@@ -251,7 +242,7 @@ def aggregate_comparison(
     return grouped.sort_values(["equation", "eval_dataset", "method"]).reset_index(
         drop=True
     )
- 
+
 
 def compute_delta_vs_reference(
     aggregate: pd.DataFrame,
@@ -333,9 +324,11 @@ def compute_delta_vs_reference(
 
         rows.append(out)
 
-    return pd.DataFrame(rows).sort_values(
-        ["equation", "eval_dataset", "method"]
-    ).reset_index(drop=True)
+    return (
+        pd.DataFrame(rows)
+        .sort_values(["equation", "eval_dataset", "method"])
+        .reset_index(drop=True)
+    )
 
 
 def _format_number(value: Any, *, precision: int = 3) -> str:
