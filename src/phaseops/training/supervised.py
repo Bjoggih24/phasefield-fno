@@ -145,6 +145,7 @@ def build_loss_weights(raw: dict[str, Any] | None = None) -> dict[str, float]:
     data_weight = float(raw.get("data_weight", 1.0))
     mass_weight = float(raw.get("mass_weight", 0.0))
     gradient_weight = float(raw.get("gradient_weight", 0.0))
+    pde_weight = float(raw.get("pde_weight", 0.0))
 
     if data_weight < 0.0:
         raise ValueError("loss.data_weight must be non-negative.")
@@ -152,13 +153,21 @@ def build_loss_weights(raw: dict[str, Any] | None = None) -> dict[str, float]:
         raise ValueError("loss.mass_weight must be non-negative.")
     if gradient_weight < 0.0:
         raise ValueError("loss.gradient_weight must be non-negative.")
-    if data_weight == 0.0 and mass_weight == 0.0 and gradient_weight == 0.0:
+    if pde_weight < 0.0:
+        raise ValueError("loss.pde_weight must be non-negative.")
+    if (
+        data_weight == 0.0
+        and mass_weight == 0.0
+        and gradient_weight == 0.0
+        and pde_weight == 0.0
+    ):
         raise ValueError("At least one loss weight must be positive.")
 
     return {
         "data_weight": data_weight,
         "mass_weight": mass_weight,
         "gradient_weight": gradient_weight,
+        "pde_weight": pde_weight,
     }
 
 
@@ -271,6 +280,9 @@ def train_one_epoch(
     device: torch.device,
     prediction_mode: PredictionMode = "direct",
     loss_weights: dict[str, float] | None = None,
+    pde_dt: float | None = None,
+    grid_length: float | None = None,
+    pde_equation: str = "allen_cahn",
 ) -> dict[str, float]:
     """Train for one epoch and return averaged metrics."""
     model.train()
@@ -281,6 +293,7 @@ def train_one_epoch(
     data_loss_sum = 0.0
     mass_loss_sum = 0.0
     gradient_loss_sum = 0.0
+    pde_loss_sum = 0.0
     rel_l2_sum = 0.0
     n_samples = 0
 
@@ -304,6 +317,10 @@ def train_one_epoch(
             data_weight=weights["data_weight"],
             mass_weight=weights["mass_weight"],
             gradient_weight=weights["gradient_weight"],
+            pde_weight=weights["pde_weight"],
+            pde_dt=pde_dt,
+            grid_length=grid_length,
+            pde_equation=pde_equation,
         )
 
         loss = losses["loss"]
@@ -316,6 +333,7 @@ def train_one_epoch(
         data_loss_sum += float(losses["data_loss"].detach().cpu()) * batch_size
         mass_loss_sum += float(losses["mass_loss"].detach().cpu()) * batch_size
         gradient_loss_sum += float(losses["gradient_loss"].detach().cpu()) * batch_size
+        pde_loss_sum += float(losses["pde_loss"].detach().cpu()) * batch_size
         rel_l2_sum += float(rel_l2.detach().cpu()) * batch_size
         n_samples += batch_size
 
@@ -327,6 +345,7 @@ def train_one_epoch(
         "data_loss": data_loss_sum / n_samples,
         "mass_loss": mass_loss_sum / n_samples,
         "gradient_loss": gradient_loss_sum / n_samples,
+        "pde_loss": pde_loss_sum / n_samples,
         "relative_l2": rel_l2_sum / n_samples,
     }
 
@@ -339,6 +358,9 @@ def evaluate_supervised(
     device: torch.device,
     prediction_mode: PredictionMode = "direct",
     loss_weights: dict[str, float] | None = None,
+    pde_dt: float | None = None,
+    grid_length: float | None = None,
+    pde_equation: str = "allen_cahn",
 ) -> dict[str, float]:
     """Evaluate a supervised model and return averaged metrics."""
     model.eval()
@@ -349,6 +371,7 @@ def evaluate_supervised(
     data_loss_sum = 0.0
     mass_loss_sum = 0.0
     gradient_loss_sum = 0.0
+    pde_loss_sum = 0.0
     rel_l2_sum = 0.0
     n_samples = 0
 
@@ -370,6 +393,10 @@ def evaluate_supervised(
             data_weight=weights["data_weight"],
             mass_weight=weights["mass_weight"],
             gradient_weight=weights["gradient_weight"],
+            pde_weight=weights["pde_weight"],
+            pde_dt=pde_dt,
+            grid_length=grid_length,
+            pde_equation=pde_equation,
         )
 
         rel_l2 = relative_l2_error(predictions, targets)
@@ -378,6 +405,7 @@ def evaluate_supervised(
         data_loss_sum += float(losses["data_loss"].detach().cpu()) * batch_size
         mass_loss_sum += float(losses["mass_loss"].detach().cpu()) * batch_size
         gradient_loss_sum += float(losses["gradient_loss"].detach().cpu()) * batch_size
+        pde_loss_sum += float(losses["pde_loss"].detach().cpu()) * batch_size
         rel_l2_sum += float(rel_l2.detach().cpu()) * batch_size
         n_samples += batch_size
 
@@ -389,6 +417,7 @@ def evaluate_supervised(
         "data_loss": data_loss_sum / n_samples,
         "mass_loss": mass_loss_sum / n_samples,
         "gradient_loss": gradient_loss_sum / n_samples,
+        "pde_loss": pde_loss_sum / n_samples,
         "relative_l2": rel_l2_sum / n_samples,
     }
 
@@ -490,6 +519,24 @@ def train_supervised_fno(
 
     loss_weights = build_loss_weights(config.loss)
 
+    pde_dt: float | None = None
+    grid_length: float | None = None
+    pde_equation = dataset.equation
+
+    if loss_weights["pde_weight"] > 0.0:
+        if dataset.equation != "allen_cahn":
+            raise ValueError(
+                "loss.pde_weight > 0 is currently supported "
+                "only for Allen--Cahn datasets."
+            )
+        if dataset.t.size < 2:
+            raise ValueError(
+                "Dataset must contain at least two saved times " "for PDE loss."
+            )
+
+        pde_dt = float(dataset.t[1] - dataset.t[0])
+        grid_length = float(dataset.metadata["grid"]["length"])
+
     with (output_dir / "training_config_resolved.json").open(
         "w", encoding="utf-8"
     ) as f:
@@ -508,6 +555,9 @@ def train_supervised_fno(
         print(f"Train batches: {len(train_loader)}")
         print(f"Val batches: {len(val_loader)}")
         print(f"Test batches: {len(test_loader)}")
+        if loss_weights["pde_weight"] > 0.0:
+            print(f"PDE residual dt: {pde_dt}")
+            print(f"PDE residual grid length: {grid_length}")
 
     for epoch in range(1, config.n_epochs + 1):
         train_metrics = train_one_epoch(
@@ -517,6 +567,9 @@ def train_supervised_fno(
             device=device,
             prediction_mode=config.prediction_mode,
             loss_weights=loss_weights,
+            pde_dt=pde_dt,
+            grid_length=grid_length,
+            pde_equation=pde_equation,
         )
         val_metrics = evaluate_supervised(
             model=model,
@@ -524,6 +577,9 @@ def train_supervised_fno(
             device=device,
             prediction_mode=config.prediction_mode,
             loss_weights=loss_weights,
+            pde_dt=pde_dt,
+            grid_length=grid_length,
+            pde_equation=pde_equation,
         )
 
         row: HistoryRow = {
@@ -532,11 +588,13 @@ def train_supervised_fno(
             "train_data_loss": train_metrics["data_loss"],
             "train_mass_loss": train_metrics["mass_loss"],
             "train_gradient_loss": train_metrics["gradient_loss"],
+            "train_pde_loss": train_metrics["pde_loss"],
             "train_relative_l2": train_metrics["relative_l2"],
             "val_loss": val_metrics["loss"],
             "val_data_loss": val_metrics["data_loss"],
             "val_mass_loss": val_metrics["mass_loss"],
             "val_gradient_loss": val_metrics["gradient_loss"],
+            "val_pde_loss": val_metrics["pde_loss"],
             "val_relative_l2": val_metrics["relative_l2"],
         }
         history.append(row)
@@ -548,11 +606,13 @@ def train_supervised_fno(
                 f"train data {train_metrics['data_loss']:.6e} | "
                 f"train mass {train_metrics['mass_loss']:.6e} | "
                 f"train grad {train_metrics['gradient_loss']:.6e} | "
+                f"train pde {train_metrics['pde_loss']:.6e} | "
                 f"train relL2 {train_metrics['relative_l2']:.6e} | "
                 f"val loss {val_metrics['loss']:.6e} | "
                 f"val data {val_metrics['data_loss']:.6e} | "
                 f"val mass {val_metrics['mass_loss']:.6e} | "
                 f"val grad {val_metrics['gradient_loss']:.6e} | "
+                f"val pde {val_metrics['pde_loss']:.6e} | "
                 f"val relL2 {val_metrics['relative_l2']:.6e}"
             )
 
@@ -573,6 +633,9 @@ def train_supervised_fno(
         device=device,
         prediction_mode=config.prediction_mode,
         loss_weights=loss_weights,
+        pde_dt=pde_dt,
+        grid_length=grid_length,
+        pde_equation=pde_equation,
     )
 
     save_checkpoint(
@@ -603,6 +666,9 @@ def train_supervised_fno(
         device=device,
         prediction_mode=config.prediction_mode,
         loss_weights=loss_weights,
+        pde_dt=pde_dt,
+        grid_length=grid_length,
+        pde_equation=pde_equation,
     )
 
     best_epoch = int(best_checkpoint.get("epoch", -1))

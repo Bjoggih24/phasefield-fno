@@ -9,8 +9,10 @@ from torch.optim import AdamW
 from phaseops.data.datasets import OneStepDatasetConfig, make_dataloaders
 from phaseops.data.generate import DataGenerationConfig, generate_trajectory_dataset
 from phaseops.losses.supervised import (
+    allen_cahn_pde_residual_loss,
     mass_conservation_loss,
     periodic_gradient_loss,
+    periodic_spectral_second_derivative,
     relative_l2_error,
     weighted_supervised_loss,
 )
@@ -147,6 +149,7 @@ def test_train_one_epoch_and_evaluate_run() -> None:
         "data_loss",
         "mass_loss",
         "gradient_loss",
+        "pde_loss",
         "relative_l2",
     }
     assert expected_metric_keys <= set(train_metrics)
@@ -272,10 +275,17 @@ def test_weighted_supervised_loss_contains_components() -> None:
         gradient_weight=5.0,
     )
 
-    assert set(losses) == {"loss", "data_loss", "mass_loss", "gradient_loss"}
+    assert set(losses) == {
+        "loss",
+        "data_loss",
+        "mass_loss",
+        "gradient_loss",
+        "pde_loss",
+    }
     assert torch.isclose(losses["data_loss"], torch.tensor(1.0))
     assert torch.isclose(losses["mass_loss"], torch.tensor(1.0))
     assert torch.isclose(losses["gradient_loss"], torch.tensor(0.0))
+    assert torch.isclose(losses["pde_loss"], torch.tensor(0.0))
     assert torch.isclose(losses["loss"], torch.tensor(11.0))
 
 
@@ -286,6 +296,7 @@ def test_build_loss_weights_defaults_and_custom_values() -> None:
             "data_weight": 2.0,
             "mass_weight": 10.0,
             "gradient_weight": 0.5,
+            "pde_weight": 1.0e-6,
         }
     )
 
@@ -293,11 +304,13 @@ def test_build_loss_weights_defaults_and_custom_values() -> None:
         "data_weight": 1.0,
         "mass_weight": 0.0,
         "gradient_weight": 0.0,
+        "pde_weight": 0.0,
     }
     assert custom == {
         "data_weight": 2.0,
         "mass_weight": 10.0,
         "gradient_weight": 0.5,
+        "pde_weight": 1.0e-6,
     }
 
 
@@ -318,3 +331,78 @@ def test_mean_free_update_has_zero_spatial_mean() -> None:
         atol=1e-7,
         rtol=1e-7,
     )
+
+
+def test_periodic_spectral_second_derivative_matches_sine() -> None:
+    n_grid = 64
+    grid_length = 1.0
+    mode = 3
+
+    x = torch.linspace(
+        0.0,
+        grid_length,
+        n_grid + 1,
+        dtype=torch.float64,
+    )[:-1]
+    field = torch.sin(2.0 * torch.pi * mode * x / grid_length)
+    field = field.view(1, n_grid, 1)
+
+    second = periodic_spectral_second_derivative(
+        field,
+        grid_length=grid_length,
+    )
+
+    expected = -((2.0 * torch.pi * mode / grid_length) ** 2) * field
+
+    torch.testing.assert_close(second, expected, atol=1e-9, rtol=1e-9)
+
+
+def test_allen_cahn_pde_residual_loss_is_zero_for_constant_equilibrium() -> None:
+    batch_size = 2
+    n_grid = 16
+
+    inputs = torch.zeros(batch_size, n_grid, 3)
+    prediction = torch.ones(batch_size, n_grid, 1)
+
+    inputs[..., 0:1] = 1.0
+    inputs[..., 1:2] = torch.linspace(0.0, 1.0, n_grid).view(1, n_grid, 1)
+    inputs[..., 2:3] = 0.05
+
+    loss = allen_cahn_pde_residual_loss(
+        prediction=prediction,
+        inputs=inputs,
+        dt=1e-3,
+        grid_length=1.0,
+        mobility=1.0,
+    )
+
+    assert torch.isclose(loss, torch.tensor(0.0), atol=1e-10)
+
+
+def test_weighted_supervised_loss_with_pde_component_is_finite() -> None:
+    batch_size = 2
+    n_grid = 16
+
+    inputs = torch.zeros(batch_size, n_grid, 3)
+    target = torch.zeros(batch_size, n_grid, 1)
+    prediction = 0.1 * torch.ones(batch_size, n_grid, 1)
+
+    inputs[..., 0:1] = 0.0
+    inputs[..., 1:2] = torch.linspace(0.0, 1.0, n_grid).view(1, n_grid, 1)
+    inputs[..., 2:3] = 0.05
+
+    losses = weighted_supervised_loss(
+        prediction=prediction,
+        target=target,
+        inputs=inputs,
+        data_weight=1.0,
+        mass_weight=0.0,
+        gradient_weight=0.0,
+        pde_weight=1.0,
+        pde_dt=1e-3,
+        grid_length=1.0,
+    )
+
+    assert torch.isfinite(losses["pde_loss"])
+    assert losses["pde_loss"] > 0.0
+    assert torch.isfinite(losses["loss"])

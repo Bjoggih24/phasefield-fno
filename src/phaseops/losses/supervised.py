@@ -93,6 +93,99 @@ def periodic_gradient_loss(
     return F.mse_loss(prediction_gradient, target_gradient)
 
 
+def periodic_spectral_second_derivative(
+    field: Tensor,
+    *,
+    grid_length: float,
+) -> Tensor:
+    """
+    Return the periodic spectral second derivative along the spatial dimension.
+
+    The input is expected to have shape (batch, n_grid, 1). For a periodic
+    Fourier mode exp(i k x), the second derivative multiplies the Fourier
+    coefficient by -k^2.
+    """
+    if field.ndim != 3:
+        raise ValueError("field must have shape (batch, n_grid, channels).")
+    if field.shape[-1] != 1:
+        raise ValueError("periodic_spectral_second_derivative expects one channel.")
+    if grid_length <= 0.0:
+        raise ValueError("grid_length must be positive.")
+
+    n_grid = field.shape[1]
+    dx = float(grid_length) / float(n_grid)
+
+    values = field.squeeze(-1)
+    coeffs = torch.fft.rfft(values, dim=1)
+
+    freqs = torch.fft.rfftfreq(
+        n_grid,
+        d=dx,
+        device=field.device,
+    ).to(dtype=field.dtype)
+    wavenumbers = 2.0 * torch.pi * freqs
+
+    d2_coeffs = -(wavenumbers[None, :] ** 2) * coeffs
+    d2_values = torch.fft.irfft(d2_coeffs, n=n_grid, dim=1)
+
+    return d2_values.unsqueeze(-1)
+
+
+def allen_cahn_pde_residual_loss(
+    *,
+    prediction: Tensor,
+    inputs: Tensor,
+    dt: float,
+    grid_length: float,
+    mobility: float = 1.0,
+    epsilon_channel_index: int = 2,
+) -> Tensor:
+    """
+    Return an Allen--Cahn PDE residual loss.
+
+    The current state u_n is assumed to be the first input channel. The epsilon
+    field is assumed to be the channel at epsilon_channel_index. For the current
+    project configs this is channel 2 because inputs are [u, x, epsilon].
+
+    The residual is
+
+        r = (prediction - u_n) / dt
+            - M * (epsilon^2 * prediction_xx + prediction - prediction^3).
+
+    The loss is MSE(r, 0).
+    """
+    if prediction.ndim != 3:
+        raise ValueError("prediction must have shape (batch, n_grid, channels).")
+    if inputs.ndim != 3:
+        raise ValueError("inputs must have shape (batch, n_grid, channels).")
+    if prediction.shape[0] != inputs.shape[0] or prediction.shape[1] != inputs.shape[1]:
+        raise ValueError("prediction and inputs must agree on batch and grid size.")
+    if prediction.shape[-1] != 1:
+        raise ValueError("Allen--Cahn PDE loss expects one output channel.")
+    if inputs.shape[-1] <= epsilon_channel_index:
+        raise ValueError(
+            "inputs must contain epsilon at the configured epsilon_channel_index."
+        )
+    if dt <= 0.0:
+        raise ValueError("dt must be positive.")
+    if mobility <= 0.0:
+        raise ValueError("mobility must be positive.")
+
+    current_state = inputs[..., 0:1]
+    epsilon = inputs[..., epsilon_channel_index : epsilon_channel_index + 1]
+
+    prediction_xx = periodic_spectral_second_derivative(
+        prediction,
+        grid_length=grid_length,
+    )
+
+    time_derivative = (prediction - current_state) / float(dt)
+    rhs = float(mobility) * (epsilon**2 * prediction_xx + prediction - prediction**3)
+    residual = time_derivative - rhs
+
+    return F.mse_loss(residual, torch.zeros_like(residual))
+
+
 def weighted_supervised_loss(
     *,
     prediction: Tensor,
@@ -101,6 +194,11 @@ def weighted_supervised_loss(
     data_weight: float = 1.0,
     mass_weight: float = 0.0,
     gradient_weight: float = 0.0,
+    pde_weight: float = 0.0,
+    pde_dt: float | None = None,
+    grid_length: float | None = None,
+    mobility: float = 1.0,
+    pde_equation: str = "allen_cahn",
 ) -> dict[str, Tensor]:
     """
     Return weighted supervised loss and component losses.
@@ -109,7 +207,8 @@ def weighted_supervised_loss(
 
         data_weight * MSE(prediction, target)
         + mass_weight * mass_conservation_loss(prediction, inputs)
-        + gradient_weight * periodic_gradient_loss(prediction, target).
+        + gradient_weight * periodic_gradient_loss(prediction, target)
+        + pde_weight * pde_residual_loss(prediction, inputs).
 
     The component losses are returned unweighted so training logs remain
     interpretable across different weights.
@@ -120,18 +219,46 @@ def weighted_supervised_loss(
         raise ValueError("mass_weight must be non-negative.")
     if gradient_weight < 0.0:
         raise ValueError("gradient_weight must be non-negative.")
+    if pde_weight < 0.0:
+        raise ValueError("pde_weight must be non-negative.")
 
     data = mse_loss(prediction, target)
     mass = mass_conservation_loss(prediction, inputs)
     gradient = periodic_gradient_loss(prediction, target)
 
-    total = data_weight * data + mass_weight * mass + gradient_weight * gradient
+    if pde_weight > 0.0:
+        if pde_equation != "allen_cahn":
+            raise ValueError(
+                "PDE residual loss is currently implemented for " "Allen--Cahn only."
+            )
+        if pde_dt is None:
+            raise ValueError("pde_dt must be provided when pde_weight > 0.")
+        if grid_length is None:
+            raise ValueError("grid_length must be provided when pde_weight > 0.")
+
+        pde = allen_cahn_pde_residual_loss(
+            prediction=prediction,
+            inputs=inputs,
+            dt=float(pde_dt),
+            grid_length=float(grid_length),
+            mobility=float(mobility),
+        )
+    else:
+        pde = prediction.new_tensor(0.0)
+
+    total = (
+        data_weight * data
+        + mass_weight * mass
+        + gradient_weight * gradient
+        + pde_weight * pde
+    )
 
     return {
         "loss": total,
         "data_loss": data,
         "mass_loss": mass,
         "gradient_loss": gradient,
+        "pde_loss": pde,
     }
 
 
