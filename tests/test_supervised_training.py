@@ -18,12 +18,12 @@ from phaseops.losses.supervised import (
 )
 from phaseops.models.fno1d import FNO1D, FNO1DConfig
 from phaseops.training.supervised import (
+    SupervisedFNOTrainingConfig,
     apply_prediction_mode,
     build_loss_weights,
     evaluate_supervised,
     mean_free_update,
     train_one_epoch,
-    SupervisedFNOTrainingConfig,
 )
 
 

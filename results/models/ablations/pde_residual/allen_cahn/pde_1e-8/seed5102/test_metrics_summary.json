@@ -1,0 +1,21 @@
+{
+  "best_checkpoint_epoch": 196,
+  "best_test_metrics": {
+    "data_loss": 1.0079401336185527e-10,
+    "gradient_loss": 4.105767812234217e-11,
+    "loss": 1.0190071218809716e-10,
+    "mass_loss": 5.889294780896788e-09,
+    "pde_loss": 0.00011066989627299615,
+    "relative_l2": 2.722763490545241e-05
+  },
+  "last_checkpoint_epoch": 200,
+  "last_test_metrics": {
+    "data_loss": 1.3777647207230545e-10,
+    "gradient_loss": 4.0937941095836206e-11,
+    "loss": 1.3926505392268209e-10,
+    "mass_loss": 6.179484887068562e-09,
+    "pde_loss": 0.00014885819061116005,
+    "relative_l2": 3.569822928768236e-05
+  },
+  "selected_checkpoint": "best_model.pt"
+}
