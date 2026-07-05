@@ -1,0 +1,14 @@
+dataset_path: results/data/ood/allen_cahn/epsilon_high.npz
+checkpoint_path: results/models/ablations/short_rollout/allen_cahn/smoke/short_rollout_k3_seed5102/best_model.pt
+output_dir: results/evaluations/rollouts/ablations/short_rollout/allen_cahn/smoke/short_rollout_k3_seed5102/ood_epsilon_high
+device: auto
+split: all
+n_examples: 100000
+max_plots: 0
+prediction_mode: auto
+mass_projection: false
+
+one_step:
+  include_x: true
+  include_epsilon: true
+  include_mobility: false
