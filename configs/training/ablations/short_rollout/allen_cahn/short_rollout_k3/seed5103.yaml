@@ -1,0 +1,35 @@
+dataset_path: results/data/reported/allen_cahn/mixture_large.npz
+output_dir: results/models/ablations/short_rollout/allen_cahn/short_rollout_k3/seed5103
+seed: 5103
+device: auto
+
+training:
+  batch_size: 16
+  n_epochs: 200
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  shuffle_train: true
+  num_workers: 0
+  prediction_mode: residual
+
+rollout:
+  steps: 3
+
+loss:
+  data_weight: 1.0
+  mass_weight: 0.0
+  gradient_weight: 0.0
+  pde_weight: 0.0
+
+one_step:
+  include_x: true
+  include_epsilon: true
+  include_mobility: false
+
+model:
+  out_channels: 1
+  modes: 24
+  width: 64
+  n_layers: 4
+  projection_hidden_channels: 128
+  activation: gelu
