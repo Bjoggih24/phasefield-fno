@@ -1,0 +1,33 @@
+{
+  "batch_size": 16,
+  "dataset_path": "results/data/training_data_audit/allen_cahn/mixture_wide_ic_512.npz",
+  "device": "auto",
+  "learning_rate": 0.0003,
+  "loss": {
+    "data_weight": 1.0,
+    "gradient_weight": 0.0,
+    "mass_weight": 0.0,
+    "pde_weight": 1e-06
+  },
+  "model": {
+    "activation": "gelu",
+    "modes": 24,
+    "n_layers": 4,
+    "out_channels": 1,
+    "projection_hidden_channels": 128,
+    "width": 64
+  },
+  "n_epochs": 200,
+  "num_workers": 0,
+  "one_step": {
+    "include_epsilon": true,
+    "include_mobility": false,
+    "include_x": true
+  },
+  "output_dir": "results/models/ablations/combined/allen_cahn/tier_b/wide_ic_k3_pde_1e-6/seed5101",
+  "prediction_mode": "residual",
+  "rollout_steps": 3,
+  "seed": 5101,
+  "shuffle_train": true,
+  "weight_decay": 0.0001
+}
