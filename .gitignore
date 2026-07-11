@@ -55,3 +55,6 @@ report/report.pdf
 extra.py
 notebooks/
 notes/
+
+# Bash scripts
+scripts/*.sh
