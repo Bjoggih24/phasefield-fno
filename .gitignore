@@ -55,6 +55,10 @@ report/report.pdf
 extra.py
 notebooks/
 notes/
+l.md
 
-# Bash scripts
-scripts/*.sh
+# Local one-off shell wrappers
+scripts/resume_*.sh
+scripts/*.local.sh
+scripts/local/
+scripts/tmp/
