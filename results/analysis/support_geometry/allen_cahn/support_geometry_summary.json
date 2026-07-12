@@ -1,0 +1,268 @@
+{
+  "calibration_quantile": 0.95,
+  "datasets": {
+    "ood_epsilon_high": "results/data/ood/allen_cahn/epsilon_high.npz",
+    "ood_epsilon_low": "results/data/ood/allen_cahn/epsilon_low.npz",
+    "ood_initial_conditions": "results/data/ood/allen_cahn/initial_conditions.npz",
+    "original": "results/data/reported/allen_cahn/mixture_large.npz",
+    "wide": "results/data/training_data_audit/allen_cahn/mixture_wide_ic_512.npz"
+  },
+  "equation": "allen_cahn",
+  "feature_table_rows": {
+    "id": 78,
+    "ood_epsilon_high": 64,
+    "ood_epsilon_low": 64,
+    "ood_initial_conditions": 64,
+    "original_train": 358,
+    "wide_id": 78,
+    "wide_train": 358
+  },
+  "geometries": {
+    "original_relative": {
+      "dropped_feature_columns": [],
+      "feature_columns": [
+        "hf_ratio",
+        "hf_power",
+        "gradient_l2",
+        "total_variation",
+        "spectral_centroid",
+        "spectral_k95",
+        "max_abs",
+        "mean",
+        "std"
+      ],
+      "mean": [
+        1.3887678288783181e-08,
+        2.6673397521880606e-09,
+        4.294990168958808,
+        3.40438405771298,
+        1.8062298257173937,
+        3.536312849162011,
+        0.5553379795700863,
+        -0.0009490210561926417,
+        0.3109992019672525
+      ],
+      "n_fit_rows": 358,
+      "name": "original_relative",
+      "scale": [
+        7.411186278360538e-08,
+        1.563328240929253e-08,
+        2.9664451988712446,
+        2.4030619405999922,
+        1.2476753429237568,
+        2.8328815170837798,
+        0.21378755380831113,
+        0.10204149920188402,
+        0.2062111495688428
+      ]
+    },
+    "original_wide_common": {
+      "dropped_feature_columns": [],
+      "feature_columns": [
+        "hf_ratio",
+        "hf_power",
+        "gradient_l2",
+        "total_variation",
+        "spectral_centroid",
+        "spectral_k95",
+        "max_abs",
+        "mean",
+        "std"
+      ],
+      "mean": [
+        0.003695192975993728,
+        0.00015614788507651103,
+        4.9665152615234875,
+        3.9782679891876906,
+        2.315448206924799,
+        4.659217877094972,
+        0.537823724628649,
+        -0.002737352177564966,
+        0.2902032867826988
+      ],
+      "n_fit_rows": 716,
+      "name": "original_wide_common",
+      "scale": [
+        0.01907936784033989,
+        0.0008891791547428268,
+        3.764795832813804,
+        3.075555820979925,
+        2.040654868274453,
+        4.690542184061725,
+        0.2014489484123439,
+        0.10253578794952242,
+        0.19036614999758789
+      ]
+    },
+    "wide_relative": {
+      "dropped_feature_columns": [],
+      "feature_columns": [
+        "hf_ratio",
+        "hf_power",
+        "gradient_l2",
+        "total_variation",
+        "spectral_centroid",
+        "spectral_k95",
+        "max_abs",
+        "mean",
+        "std"
+      ],
+      "mean": [
+        0.0073903720643091675,
+        0.0003122931028132699,
+        5.638040354088167,
+        4.552151920662402,
+        2.8246665881322044,
+        5.782122905027933,
+        0.5203094696872117,
+        -0.004525683298937288,
+        0.2694073715981451
+      ],
+      "n_fit_rows": 358,
+      "name": "wide_relative",
+      "scale": [
+        0.02647141585520223,
+        0.0012379484965739957,
+        4.318065111569081,
+        3.533368787992142,
+        2.5006487362213745,
+        5.784057647324749,
+        0.18666746159207698,
+        0.10299665919383705,
+        0.17055956070117648
+      ]
+    }
+  },
+  "high_frequency_cutoff": 18,
+  "k_neighbors": 5,
+  "methods": {
+    "baseline_original_512": {
+      "root": "results/evaluations/rollouts/seed_sensitivity/allen_cahn",
+      "training_support": "original"
+    },
+    "original_k3_gradient_10": {
+      "root": "results/evaluations/rollouts/ablations/combined/allen_cahn/tier_a/original_k3_gradient_10",
+      "training_support": "original"
+    },
+    "short_rollout_k3": {
+      "root": "results/evaluations/rollouts/ablations/short_rollout/allen_cahn/short_rollout_k3",
+      "training_support": "original"
+    },
+    "wide_ic_512": {
+      "root": "results/evaluations/rollouts/ablations/data_support/allen_cahn/wide_ic_512",
+      "training_support": "wide"
+    },
+    "wide_ic_k3": {
+      "root": "results/evaluations/rollouts/ablations/combined/allen_cahn/tier_a/wide_ic_k3",
+      "training_support": "wide"
+    }
+  },
+  "output_rows": {
+    "rollout_geometry_by_seed": 4050,
+    "rollout_geometry_by_trajectory": 1350,
+    "rollout_metrics_by_seed": 4050,
+    "support_scores": 348
+  },
+  "support_models": {
+    "original_common": {
+      "calibration_quantile": 0.95,
+      "geometry": "original_wide_common",
+      "k_neighbors": 5,
+      "knn_mean_radius": 0.9953448033730115,
+      "leave_one_out_knn_mean": {
+        "max": 1.9359279208612397,
+        "mean": 0.4936026924138822,
+        "median": 0.4431105216867989,
+        "min": 0.03337800406760668,
+        "q90": 0.9096233951145364,
+        "q95": 0.9953448033730115
+      },
+      "leave_one_out_nearest": {
+        "max": 1.3908307438008545,
+        "mean": 0.3450234198316889,
+        "median": 0.3183130774743532,
+        "min": 0.0018047650844044722,
+        "q90": 0.7050714727663572,
+        "q95": 0.7902154854654766
+      },
+      "n_reference": 358,
+      "name": "original_train",
+      "nearest_radius": 0.7902154854654766
+    },
+    "original_relative": {
+      "calibration_quantile": 0.95,
+      "geometry": "original_relative",
+      "k_neighbors": 5,
+      "knn_mean_radius": 1.5873129945348892,
+      "leave_one_out_knn_mean": {
+        "max": 7.687995655144031,
+        "mean": 0.696939107705297,
+        "median": 0.5250846099784328,
+        "min": 0.036527265828370854,
+        "q90": 1.2185650687647307,
+        "q95": 1.5873129945348892
+      },
+      "leave_one_out_nearest": {
+        "max": 5.895499108179519,
+        "mean": 0.4614387219812646,
+        "median": 0.38486291184439436,
+        "min": 0.0018808063420402777,
+        "q90": 0.9308949499949476,
+        "q95": 1.0661093041373042
+      },
+      "n_reference": 358,
+      "name": "original_train",
+      "nearest_radius": 1.0661093041373042
+    },
+    "wide_common": {
+      "calibration_quantile": 0.95,
+      "geometry": "original_wide_common",
+      "k_neighbors": 5,
+      "knn_mean_radius": 1.978607992595735,
+      "leave_one_out_knn_mean": {
+        "max": 10.959534322042705,
+        "mean": 0.7714233189195344,
+        "median": 0.49530722659961274,
+        "min": 0.05350077681623564,
+        "q90": 1.6035473396697835,
+        "q95": 1.978607992595735
+      },
+      "leave_one_out_nearest": {
+        "max": 9.900615838207045,
+        "mean": 0.5162949351526861,
+        "median": 0.3396343977105163,
+        "min": 0.0012940870682714481,
+        "q90": 1.0885171726209888,
+        "q95": 1.4481515100604339
+      },
+      "n_reference": 358,
+      "name": "wide_train",
+      "nearest_radius": 1.4481515100604339
+    },
+    "wide_relative": {
+      "calibration_quantile": 0.95,
+      "geometry": "wide_relative",
+      "k_neighbors": 5,
+      "knn_mean_radius": 1.7031446873682345,
+      "leave_one_out_knn_mean": {
+        "max": 8.047698118242174,
+        "mean": 0.6920330129209604,
+        "median": 0.4836048374414781,
+        "min": 0.05717680220575301,
+        "q90": 1.4075456458550577,
+        "q95": 1.7031446873682345
+      },
+      "leave_one_out_nearest": {
+        "max": 7.247459578246009,
+        "mean": 0.465827000909463,
+        "median": 0.3270157409978167,
+        "min": 0.0012999132700492067,
+        "q90": 0.9705607501162125,
+        "q95": 1.3009622072687037
+      },
+      "n_reference": 358,
+      "name": "wide_train",
+      "nearest_radius": 1.3009622072687037
+    }
+  }
+}
