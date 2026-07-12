@@ -3,13 +3,19 @@
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
 
 from phaseops.analysis.support_geometry import (
     PRIMARY_IC_FEATURE_COLUMNS,
     build_initial_condition_feature_table,
     extract_initial_condition_features,
+    fit_empirical_support_model,
+    fit_standardized_feature_geometry,
     one_sided_parseval_power,
+    pairwise_euclidean_distances,
     periodic_total_variation,
+    score_feature_table_against_support,
+    standardize_feature_table,
 )
 from phaseops.data.generate import TrajectoryDataset
 from phaseops.data.splits import SplitIndices
@@ -223,3 +229,258 @@ def test_invalid_high_frequency_cutoff_raises() -> None:
         assert "Nyquist mode" in str(exc)
     else:
         raise AssertionError("Expected ValueError for cutoff above Nyquist mode.")
+
+
+def test_standardized_geometry_centers_and_scales_reference_features() -> None:
+    table = pd.DataFrame(
+        {
+            "feature_a": [0.0, 1.0, 2.0, 3.0],
+            "feature_b": [2.0, 4.0, 6.0, 8.0],
+        }
+    )
+
+    geometry = fit_standardized_feature_geometry(
+        table,
+        name="test_geometry",
+        feature_columns=("feature_a", "feature_b"),
+    )
+
+    transformed = standardize_feature_table(
+        table,
+        geometry=geometry,
+    )
+
+    np.testing.assert_allclose(
+        np.mean(transformed, axis=0),
+        np.zeros(2),
+        atol=1e-12,
+        rtol=0.0,
+    )
+
+    np.testing.assert_allclose(
+        np.std(transformed, axis=0, ddof=0),
+        np.ones(2),
+        atol=1e-12,
+        rtol=0.0,
+    )
+
+    assert geometry.feature_columns == (
+        "feature_a",
+        "feature_b",
+    )
+    assert geometry.dropped_feature_columns == ()
+    assert geometry.n_fit_rows == 4
+
+
+def test_standardized_geometry_drops_constant_features() -> None:
+    table = pd.DataFrame(
+        {
+            "varying": [0.0, 1.0, 2.0, 3.0],
+            "constant": [5.0, 5.0, 5.0, 5.0],
+        }
+    )
+
+    geometry = fit_standardized_feature_geometry(
+        table,
+        name="drop_constant",
+        feature_columns=("varying", "constant"),
+    )
+
+    assert geometry.feature_columns == ("varying",)
+    assert geometry.dropped_feature_columns == ("constant",)
+
+    transformed = standardize_feature_table(
+        table,
+        geometry=geometry,
+    )
+
+    assert transformed.shape == (4, 1)
+
+
+def test_pairwise_euclidean_distances_matches_known_values() -> None:
+    query = np.array(
+        [
+            [0.0, 0.0],
+            [3.0, 4.0],
+        ]
+    )
+
+    reference = np.array(
+        [
+            [0.0, 0.0],
+            [0.0, 4.0],
+        ]
+    )
+
+    distances = pairwise_euclidean_distances(
+        query,
+        reference,
+    )
+
+    expected = np.array(
+        [
+            [0.0, 4.0],
+            [5.0, 3.0],
+        ]
+    )
+
+    np.testing.assert_allclose(
+        distances,
+        expected,
+        atol=1e-12,
+        rtol=0.0,
+    )
+
+
+def test_empirical_support_score_increases_for_distant_queries() -> None:
+    reference = pd.DataFrame(
+        {
+            "feature": [0.0, 1.0, 2.0, 3.0, 4.0],
+        }
+    )
+
+    query = pd.DataFrame(
+        {
+            "label": ["near", "far"],
+            "feature": [2.1, 10.0],
+        }
+    )
+
+    geometry = fit_standardized_feature_geometry(
+        reference,
+        name="one_dimensional",
+        feature_columns=("feature",),
+    )
+
+    support_model = fit_empirical_support_model(
+        reference,
+        geometry=geometry,
+        name="reference_cloud",
+        calibration_quantile=0.95,
+        k_neighbors=2,
+    )
+
+    scored = score_feature_table_against_support(
+        query,
+        support_model=support_model,
+    )
+
+    near = scored.loc[scored["label"] == "near"].iloc[0]
+    far = scored.loc[scored["label"] == "far"].iloc[0]
+
+    assert near["support_distance_nn"] < far["support_distance_nn"]
+    assert near["support_distance_knn_mean"] < far["support_distance_knn_mean"]
+    assert near["support_score_nn"] < far["support_score_nn"]
+    assert near["support_score_knn_mean"] < far["support_score_knn_mean"]
+
+
+def test_common_geometry_compares_distances_to_different_clouds() -> None:
+    original = pd.DataFrame(
+        {
+            "feature": [0.0, 1.0, 2.0],
+        }
+    )
+
+    wide = pd.DataFrame(
+        {
+            "feature": [0.0, 1.0, 2.0, 8.0, 9.0],
+        }
+    )
+
+    common_reference = pd.concat(
+        [
+            original,
+            wide,
+        ],
+        ignore_index=True,
+    )
+
+    query = pd.DataFrame(
+        {
+            "feature": [8.5],
+        }
+    )
+
+    common_geometry = fit_standardized_feature_geometry(
+        common_reference,
+        name="common",
+        feature_columns=("feature",),
+    )
+
+    original_support = fit_empirical_support_model(
+        original,
+        geometry=common_geometry,
+        name="original",
+        k_neighbors=1,
+    )
+
+    wide_support = fit_empirical_support_model(
+        wide,
+        geometry=common_geometry,
+        name="wide",
+        k_neighbors=1,
+    )
+
+    original_score = score_feature_table_against_support(
+        query,
+        support_model=original_support,
+    )
+
+    wide_score = score_feature_table_against_support(
+        query,
+        support_model=wide_support,
+    )
+
+    assert (
+        wide_score.loc[0, "support_distance_nn"]
+        < original_score.loc[0, "support_distance_nn"]
+    )
+
+
+def test_excluding_aligned_self_recovers_leave_one_out_distances() -> None:
+    reference = pd.DataFrame(
+        {
+            "feature": [0.0, 1.0, 2.0, 3.0],
+        }
+    )
+
+    geometry = fit_standardized_feature_geometry(
+        reference,
+        name="self_exclusion",
+        feature_columns=("feature",),
+    )
+
+    support_model = fit_empirical_support_model(
+        reference,
+        geometry=geometry,
+        name="reference",
+        k_neighbors=1,
+    )
+
+    ordinary_scores = score_feature_table_against_support(
+        reference,
+        support_model=support_model,
+        exclude_aligned_self=False,
+    )
+
+    leave_one_out_scores = score_feature_table_against_support(
+        reference,
+        support_model=support_model,
+        exclude_aligned_self=True,
+    )
+
+    np.testing.assert_allclose(
+        ordinary_scores["support_distance_nn"].to_numpy(),
+        np.zeros(len(reference)),
+        atol=1e-12,
+        rtol=0.0,
+    )
+
+    np.testing.assert_allclose(
+        leave_one_out_scores["support_distance_nn"].to_numpy(),
+        support_model.leave_one_out_nearest_distances,
+        atol=1e-12,
+        rtol=0.0,
+    )
+
+    assert np.all(leave_one_out_scores["support_distance_nn"].to_numpy() > 0.0)

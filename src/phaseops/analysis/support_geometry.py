@@ -9,6 +9,7 @@ remain independently testable.
 from __future__ import annotations
 
 from collections.abc import Iterable
+from dataclasses import dataclass
 from typing import Any, TypeAlias
 
 import numpy as np
@@ -376,3 +377,497 @@ def build_initial_condition_feature_table(
         rows.append(row)
 
     return pd.DataFrame(rows)
+
+
+@dataclass(frozen=True)
+class StandardizedFeatureGeometry:
+    """
+    A standardized Euclidean coordinate system for IC features.
+
+    The geometry stores the feature mean and scale fitted on a designated
+    reference table. Only features with nonzero empirical variation are kept.
+    """
+
+    name: str
+    feature_columns: tuple[str, ...]
+    dropped_feature_columns: tuple[str, ...]
+    mean: Array
+    scale: Array
+    n_fit_rows: int
+
+    def __post_init__(self) -> None:
+        if not self.name:
+            raise ValueError("Geometry name must be non-empty.")
+
+        if not self.feature_columns:
+            raise ValueError("At least one active feature column is required.")
+
+        if self.n_fit_rows < 2:
+            raise ValueError("A geometry requires at least two fitting rows.")
+
+        expected_shape = (len(self.feature_columns),)
+
+        if self.mean.shape != expected_shape:
+            raise ValueError(
+                f"mean shape {self.mean.shape} does not match "
+                f"active feature count {expected_shape}."
+            )
+
+        if self.scale.shape != expected_shape:
+            raise ValueError(
+                f"scale shape {self.scale.shape} does not match "
+                f"active feature count {expected_shape}."
+            )
+
+        if not np.all(np.isfinite(self.mean)):
+            raise ValueError("Geometry mean contains non-finite values.")
+
+        if not np.all(np.isfinite(self.scale)):
+            raise ValueError("Geometry scale contains non-finite values.")
+
+        if np.any(self.scale <= 0.0):
+            raise ValueError("All active feature scales must be positive.")
+
+
+@dataclass(frozen=True)
+class EmpiricalSupportModel:
+    """One empirical training cloud represented in a fixed feature geometry.
+
+    The standardization geometry and empirical reference cloud are deliberately
+    separate. Multiple support models can therefore share one common geometry.
+    """
+
+    name: str
+    geometry: StandardizedFeatureGeometry
+    reference_matrix: Array
+    calibration_quantile: float
+    k_neighbors: int
+    nearest_radius: float
+    knn_mean_radius: float
+    leave_one_out_nearest_distances: Array
+    leave_one_out_knn_mean_distances: Array
+
+    def __post_init__(self) -> None:
+        if not self.name:
+            raise ValueError("Support-model name must be non-empty.")
+
+        if self.reference_matrix.ndim != 2:
+            raise ValueError("reference_matrix must be two-dimensional.")
+
+        if self.reference_matrix.shape[0] < 2:
+            raise ValueError("An empirical support model needs at least two rows.")
+
+        if self.reference_matrix.shape[1] != len(self.geometry.feature_columns):
+            raise ValueError(
+                "Reference matrix feature count does not match its geometry."
+            )
+
+        if not np.all(np.isfinite(self.reference_matrix)):
+            raise ValueError("Reference matrix contains non-finite values.")
+
+        if not 0.0 < self.calibration_quantile <= 1.0:
+            raise ValueError("calibration_quantile must lie in the interval (0, 1].")
+
+        if self.k_neighbors <= 0:
+            raise ValueError("k_neighbors must be positive.")
+
+        if self.k_neighbors >= self.reference_matrix.shape[0]:
+            raise ValueError(
+                "k_neighbors must be smaller than the reference-cloud size "
+                "because leave-one-out calibration excludes each point itself."
+            )
+
+        expected_shape = (self.reference_matrix.shape[0],)
+
+        if self.leave_one_out_nearest_distances.shape != expected_shape:
+            raise ValueError("leave_one_out_nearest_distances has the wrong shape.")
+
+        if self.leave_one_out_knn_mean_distances.shape != expected_shape:
+            raise ValueError("leave_one_out_knn_mean_distances has the wrong shape.")
+
+        if self.nearest_radius <= 0.0:
+            raise ValueError("nearest_radius must be positive.")
+
+        if self.knn_mean_radius <= 0.0:
+            raise ValueError("knn_mean_radius must be positive.")
+
+    @property
+    def n_reference(self) -> int:
+        """Number of initial conditions in the empirical support cloud."""
+        return int(self.reference_matrix.shape[0])
+
+
+def _feature_matrix(
+    table: pd.DataFrame,
+    *,
+    feature_columns: Iterable[str],
+) -> Array:
+    """Extract and validate a finite numeric feature matrix."""
+    columns = tuple(feature_columns)
+
+    if not columns:
+        raise ValueError("At least one feature column is required.")
+
+    if len(set(columns)) != len(columns):
+        raise ValueError("Feature columns must not contain duplicates.")
+
+    missing_columns = [column for column in columns if column not in table.columns]
+
+    if missing_columns:
+        raise ValueError(
+            "Feature table is missing required columns: " + ", ".join(missing_columns)
+        )
+
+    if table.empty:
+        raise ValueError("Feature table must contain at least one row.")
+
+    matrix = table.loc[:, list(columns)].to_numpy(
+        dtype=np.float64,
+        copy=True,
+    )
+
+    if matrix.ndim != 2:
+        raise ValueError("Feature matrix must be two-dimensional.")
+
+    if not np.all(np.isfinite(matrix)):
+        bad_columns = [
+            column
+            for column, values in zip(
+                columns,
+                matrix.T,
+                strict=True,
+            )
+            if not np.all(np.isfinite(values))
+        ]
+        raise ValueError(
+            "Feature matrix contains non-finite values in columns: "
+            + ", ".join(bad_columns)
+        )
+
+    return matrix
+
+
+def fit_standardized_feature_geometry(
+    table: pd.DataFrame,
+    *,
+    name: str,
+    feature_columns: Iterable[str] = PRIMARY_IC_FEATURE_COLUMNS,
+    scale_tolerance: float = 1.0e-14,
+) -> StandardizedFeatureGeometry:
+    """Fit a diagonal standardized Euclidean feature geometry.
+
+    Feature means and population standard deviations are computed from
+    ``table``. Columns with empirical scale at or below ``scale_tolerance`` are
+    removed from the active geometry.
+    """
+    if scale_tolerance < 0.0:
+        raise ValueError("scale_tolerance must be nonnegative.")
+
+    requested_columns = tuple(feature_columns)
+    matrix = _feature_matrix(
+        table,
+        feature_columns=requested_columns,
+    )
+
+    if matrix.shape[0] < 2:
+        raise ValueError("Geometry fitting requires at least two rows.")
+
+    mean = np.mean(matrix, axis=0)
+    scale = np.std(matrix, axis=0, ddof=0)
+
+    active_mask = scale > scale_tolerance
+
+    if not np.any(active_mask):
+        raise ValueError(
+            "All requested features have zero or negligible empirical variation."
+        )
+
+    active_columns = tuple(
+        column
+        for column, is_active in zip(
+            requested_columns,
+            active_mask,
+            strict=True,
+        )
+        if is_active
+    )
+
+    dropped_columns = tuple(
+        column
+        for column, is_active in zip(
+            requested_columns,
+            active_mask,
+            strict=True,
+        )
+        if not is_active
+    )
+
+    return StandardizedFeatureGeometry(
+        name=name,
+        feature_columns=active_columns,
+        dropped_feature_columns=dropped_columns,
+        mean=mean[active_mask].astype(np.float64),
+        scale=scale[active_mask].astype(np.float64),
+        n_fit_rows=int(matrix.shape[0]),
+    )
+
+
+def standardize_feature_table(
+    table: pd.DataFrame,
+    *,
+    geometry: StandardizedFeatureGeometry,
+) -> Array:
+    """Transform feature-table rows into one fitted standardized geometry."""
+    matrix = _feature_matrix(
+        table,
+        feature_columns=geometry.feature_columns,
+    )
+
+    standardized = (matrix - geometry.mean[None, :]) / geometry.scale[None, :]
+
+    return standardized.astype(np.float64)
+
+
+def pairwise_euclidean_distances(
+    query_matrix: NDArray[np.floating],
+    reference_matrix: NDArray[np.floating],
+) -> Array:
+    """Compute Euclidean distances between all query and reference rows."""
+    query = np.asarray(query_matrix, dtype=np.float64)
+    reference = np.asarray(reference_matrix, dtype=np.float64)
+
+    if query.ndim != 2 or reference.ndim != 2:
+        raise ValueError("Both feature matrices must be two-dimensional.")
+
+    if query.shape[0] == 0 or reference.shape[0] == 0:
+        raise ValueError("Feature matrices must contain at least one row.")
+
+    if query.shape[1] != reference.shape[1]:
+        raise ValueError(
+            "Query and reference matrices must have the same feature count."
+        )
+
+    if not np.all(np.isfinite(query)):
+        raise ValueError("Query matrix contains non-finite values.")
+
+    if not np.all(np.isfinite(reference)):
+        raise ValueError("Reference matrix contains non-finite values.")
+
+    query_squared_norm = np.sum(
+        query**2,
+        axis=1,
+        keepdims=True,
+    )
+
+    reference_squared_norm = np.sum(
+        reference**2,
+        axis=1,
+        keepdims=True,
+    ).T
+
+    squared_distances = (
+        query_squared_norm + reference_squared_norm - 2.0 * query @ reference.T
+    )
+
+    # Roundoff can produce tiny negative values for identical vectors.
+    squared_distances = np.maximum(squared_distances, 0.0)
+
+    return np.sqrt(squared_distances).astype(np.float64)
+
+
+def _nearest_and_knn_mean_distances(
+    pairwise_distances: NDArray[np.floating],
+    *,
+    k_neighbors: int,
+) -> tuple[Array, Array]:
+    """Return nearest and mean-k-nearest distances for each query row."""
+    distances = np.asarray(pairwise_distances, dtype=np.float64)
+
+    if distances.ndim != 2:
+        raise ValueError("pairwise_distances must be two-dimensional.")
+
+    if k_neighbors <= 0:
+        raise ValueError("k_neighbors must be positive.")
+
+    if k_neighbors > distances.shape[1]:
+        raise ValueError("k_neighbors cannot exceed the number of reference points.")
+
+    ordered = np.sort(distances, axis=1)
+    nearest = ordered[:, 0]
+    knn_mean = np.mean(
+        ordered[:, :k_neighbors],
+        axis=1,
+    )
+
+    return (
+        nearest.astype(np.float64),
+        knn_mean.astype(np.float64),
+    )
+
+
+def fit_empirical_support_model(
+    reference_table: pd.DataFrame,
+    *,
+    geometry: StandardizedFeatureGeometry,
+    name: str,
+    calibration_quantile: float = 0.95,
+    k_neighbors: int = 5,
+) -> EmpiricalSupportModel:
+    """Fit empirical support calibration for one reference training cloud.
+
+    Calibration uses leave-one-out distances within the reference cloud.
+    The nearest-neighbor score and mean-k-nearest score are normalized by
+    separate within-training distance quantiles.
+    """
+    if not 0.0 < calibration_quantile <= 1.0:
+        raise ValueError("calibration_quantile must lie in the interval (0, 1].")
+
+    reference_matrix = standardize_feature_table(
+        reference_table,
+        geometry=geometry,
+    )
+
+    n_reference = reference_matrix.shape[0]
+
+    if n_reference < 2:
+        raise ValueError("Reference cloud must contain at least two rows.")
+
+    if k_neighbors <= 0:
+        raise ValueError("k_neighbors must be positive.")
+
+    if k_neighbors >= n_reference:
+        raise ValueError(
+            "k_neighbors must be smaller than the number of reference rows."
+        )
+
+    leave_one_out_matrix = pairwise_euclidean_distances(
+        reference_matrix,
+        reference_matrix,
+    )
+
+    np.fill_diagonal(
+        leave_one_out_matrix,
+        np.inf,
+    )
+
+    leave_one_out_nearest, leave_one_out_knn_mean = _nearest_and_knn_mean_distances(
+        leave_one_out_matrix,
+        k_neighbors=k_neighbors,
+    )
+
+    nearest_radius = float(
+        np.quantile(
+            leave_one_out_nearest,
+            calibration_quantile,
+        )
+    )
+
+    knn_mean_radius = float(
+        np.quantile(
+            leave_one_out_knn_mean,
+            calibration_quantile,
+        )
+    )
+
+    if nearest_radius <= 0.0:
+        raise ValueError(
+            "Nearest-neighbor calibration radius is zero. "
+            "The reference cloud may contain too many duplicate feature vectors."
+        )
+
+    if knn_mean_radius <= 0.0:
+        raise ValueError(
+            "Mean-k-nearest calibration radius is zero. "
+            "The reference cloud may contain too many duplicate feature vectors."
+        )
+
+    return EmpiricalSupportModel(
+        name=name,
+        geometry=geometry,
+        reference_matrix=reference_matrix,
+        calibration_quantile=float(calibration_quantile),
+        k_neighbors=int(k_neighbors),
+        nearest_radius=nearest_radius,
+        knn_mean_radius=knn_mean_radius,
+        leave_one_out_nearest_distances=leave_one_out_nearest,
+        leave_one_out_knn_mean_distances=leave_one_out_knn_mean,
+    )
+
+
+def score_feature_table_against_support(
+    query_table: pd.DataFrame,
+    *,
+    support_model: EmpiricalSupportModel,
+    exclude_aligned_self: bool = False,
+) -> pd.DataFrame:
+    """Attach empirical support distances and normalized scores to query rows.
+
+    Parameters
+    ----------
+    query_table:
+        Feature table containing the query initial conditions.
+    support_model:
+        Fitted empirical support model.
+    exclude_aligned_self:
+        Set to ``True`` only when the query rows are the same rows, in the same
+        order, as the reference cloud. The diagonal self-distance is then
+        excluded, producing leave-one-out training scores.
+    """
+    query_matrix = standardize_feature_table(
+        query_table,
+        geometry=support_model.geometry,
+    )
+
+    distances = pairwise_euclidean_distances(
+        query_matrix,
+        support_model.reference_matrix,
+    )
+
+    if exclude_aligned_self:
+        if query_matrix.shape != support_model.reference_matrix.shape:
+            raise ValueError(
+                "exclude_aligned_self requires query and reference matrices "
+                "with identical shapes."
+            )
+
+        if not np.allclose(
+            query_matrix,
+            support_model.reference_matrix,
+            rtol=1.0e-12,
+            atol=1.0e-12,
+        ):
+            raise ValueError(
+                "exclude_aligned_self requires query rows to match the "
+                "reference rows in the same order."
+            )
+
+        np.fill_diagonal(
+            distances,
+            np.inf,
+        )
+
+    nearest_distance, knn_mean_distance = _nearest_and_knn_mean_distances(
+        distances,
+        k_neighbors=support_model.k_neighbors,
+    )
+
+    result = query_table.copy()
+
+    result["geometry_name"] = support_model.geometry.name
+    result["support_name"] = support_model.name
+    result["support_reference_size"] = support_model.n_reference
+    result["support_feature_count"] = len(support_model.geometry.feature_columns)
+    result["support_k_neighbors"] = support_model.k_neighbors
+    result["support_calibration_quantile"] = support_model.calibration_quantile
+
+    result["support_distance_nn"] = nearest_distance
+    result["support_distance_knn_mean"] = knn_mean_distance
+
+    result["support_radius_nn"] = support_model.nearest_radius
+    result["support_radius_knn_mean"] = support_model.knn_mean_radius
+
+    result["support_score_nn"] = nearest_distance / support_model.nearest_radius
+
+    result["support_score_knn_mean"] = knn_mean_distance / support_model.knn_mean_radius
+
+    return result
