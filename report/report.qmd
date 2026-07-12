@@ -828,3 +828,588 @@ The expected outcomes are not that every physics-aware term improves every metri
 Mass projection should nearly eliminate Cahn–Hilliard mass drift, but may have limited effect on relative $L^2$ error. A mass penalty may reduce drift but probably not as exactly as projection. An energy penalty may reduce positive energy increases, but may not fix the Allen–Cahn high-frequency failure because that failure already has monotone energy decay. Spectral or PDE-residual losses are more likely to help with high-frequency OOD initial conditions because they directly target the learned update in modes where the supervised residual FNO extrapolates poorly.
 
 The central research question for the next phase is therefore: Which physics-aware additions improve structure preservation, and which ones improve actual OOD rollout accuracy? The current supervised residual FNO baseline makes this question testable. It is accurate enough to be a serious baseline, but imperfect enough to reveal meaningful failure modes.
+
+# Support geometry and predictable OOD failure
+
+The preceding experiments reveal that several distinct mechanisms contribute to the performance of learned phase-field time-steppers. Residual prediction improves learning of the near-identity one-step map. Short-rollout training reduces autoregressive error accumulation. Gradient-based and PDE-residual losses improve performance under selected parameter shifts. None of these interventions, however, resolves the severe Allen--Cahn failure under the original out-of-distribution initial-condition test. In contrast, broadening the initial-condition training distribution reduces this error by nearly two orders of magnitude.
+
+This motivates a different question from conventional model selection. Rather than asking only which model or loss produces the smallest average rollout error, we ask where the learned time-stepper is reliable in initial-condition space, where it fails, and whether this transition can be predicted from the geometry of the training distribution.
+
+The aim of this section is to formalize that question. We introduce notation for the state space, initial-condition generators, empirical training sets, feature-space geometry, and distance to the observed training cloud. This notation will be used both for the initial diagnostic analysis and for the later controlled support-ladder experiment.
+
+## Continuous and discrete state spaces
+
+The Allen--Cahn phase field is defined on the periodic spatial domain
+
+$$
+\Omega=[0,L).
+$$
+
+Because the phase-field energy depends on a spatial derivative, a natural continuous state space is
+
+$$
+\mathcal{X}
+=
+H^1_{\mathrm{per}}(\Omega).
+$$
+
+All empirical computations are carried out on a fixed periodic grid
+
+$$
+x_j
+=
+\frac{jL}{N},
+\qquad
+j=0,\ldots,N-1.
+$$
+
+The corresponding numerical state space is
+
+$$
+\mathcal{X}_N=
+\mathbb{R}^N,
+$$
+
+with periodic indexing understood. A sampled initial condition is represented by
+
+$$
+u_0
+=
+\left(
+u_0(x_0),
+\ldots,
+u_0(x_{N-1})
+\right)
+\in
+\mathcal{X}_N.
+$$
+
+The continuous space motivates the choice of physically meaningful quantities, while all empirical distances are ultimately computed using finite-dimensional representations of elements of the numerical state space.
+
+## Initial-condition families and generators
+
+Let
+
+$$
+\mathcal{C}
+=
+\left\{
+\mathrm{smooth},
+\mathrm{Fourier},
+\mathrm{interface},
+\mathrm{bump}
+\right\}
+$$
+
+denote the collection of initial-condition families used in the controlled support study.
+
+For each family, define an initial-condition generator
+
+$$
+G_c:
+\Theta_{s,c}
+\times
+\Xi_c
+\longrightarrow
+\mathcal{X}_N.
+$$
+
+The family index is denoted by
+
+$$
+c\in\mathcal{C},
+$$
+
+and the support level is denoted by
+
+$$
+s\in{0,1,2,3}.
+$$
+
+The controlled parameter domain
+
+$$
+\Theta_{s,c}
+$$
+
+contains the quantities that determine the width of the initial-condition family. Depending on the family, these may include Fourier-mode limits, spectral decay, number of interface pairs, number of localized bumps, and bump widths.
+
+The auxiliary random space
+
+$$
+\Xi_c
+$$
+
+contains randomness that does not directly define the support level, such as Fourier coefficients, phases, signs, locations, and random seeds.
+
+Let
+
+$$
+\nu_{s,c}
+$$
+
+denote the probability law used to sample the controlled and auxiliary variables for family $c$ at support level $s$. The induced family distribution is the pushforward measure
+
+$$
+\mathbb{P}_{s,c}
+=
+(G_c)_{\#}\nu_{s,c}.
+$$
+
+The complete initial-condition distribution at support level $s$ is the mixture
+
+$$
+\mathbb{P}^{\mathrm{IC}}_s
+=
+\sum_{c\in\mathcal{C}}
+\pi_c
+\mathbb{P}_{s,c},
+$$
+
+where
+
+$$
+\sum_{c\in\mathcal{C}}\pi_c=1.
+$$
+
+The mixture weights will be held fixed across the controlled support-ladder experiment. Only the parameter domains of the individual generators will be widened. This is intended to isolate the effect of support width from changes in the relative frequency of the initial-condition families.
+
+## Nested support levels
+
+The controlled training distributions are designed through nested generator domains:
+
+$$
+\Theta_{0,c}
+\subseteq
+\Theta_{1,c}
+\subseteq
+\Theta_{2,c}
+\subseteq
+\Theta_{3,c}
+$$
+
+for every family
+
+$$
+c\in\mathcal{C}.
+$$
+
+The narrowest level corresponds to the original reported Allen--Cahn training distribution. The wider levels progressively introduce higher Fourier modes, weaker spectral decay, more interface pairs, more localized bumps, and narrower bump widths.
+
+The nesting is imposed at the generator-parameter level. It does not imply that the finite datasets themselves are nested sets, since each dataset may be generated using independent random draws. It also does not imply that the exact support of each induced probability measure has a simple closed-form description in the numerical state space.
+
+The practical interpretation is that every controlled regime available at a narrower level remains available at all wider levels.
+
+## Empirical training and evaluation sets
+
+A finite training dataset sampled from support level $s$ is denoted by
+
+$$
+\mathcal{D}^{\mathrm{train}}_s
+=
+\left\{
+u^{(1)}_{0,s},
+\ldots,
+u^{(n_s)}_{0,s}
+\right\}
+\subset
+\mathcal{X}_N.
+$$
+
+An evaluation set is denoted by
+
+$$
+\mathcal{D}^{\mathrm{eval}}_r
+=
+\left\{
+\widetilde{u}^{(1)}_{0,r},
+\ldots,
+\widetilde{u}^{(m_r)}_{0,r}
+\right\}
+\subset
+\mathcal{X}_N.
+$$
+
+Throughout the analysis, the word support is used in two related but distinct senses:
+
+1. the support associated with an initial-condition probability distribution;
+2. the finite empirical cloud represented by a generated dataset.
+
+Because only finite samples are available, the analysis does not claim to recover the exact topological support of the unknown data-generating distribution. Instead, it measures distance to the observed training cloud in a feature geometry designed to represent the spectral and geometric properties most relevant to Allen--Cahn dynamics.
+
+## Existing distributions and relative OOD terminology
+
+The original Allen--Cahn training distribution is denoted by
+
+$$
+\mathbb{P}^{\mathrm{IC}}_{\mathrm{orig}}.
+$$
+
+This is the distribution used for the original residual FNO and the original-data loss ablations.
+
+The exploratory wide training distribution is denoted by
+
+$$
+\mathbb{P}^{\mathrm{IC}}_{\mathrm{wide}}.
+$$
+
+This distribution broadens the ranges of Fourier modes, interface counts, localized-bump counts, and bump widths. It was introduced to test whether the observed OOD failure was caused by insufficient initial-condition coverage.
+
+The existing initial-condition stress distribution is denoted by
+
+$$
+\mathbb{Q}^{\mathrm{IC}}_{\mathrm{stress}}.
+$$
+
+This is the distribution previously referred to as the Allen--Cahn OOD-IC dataset. It contains high-frequency random-Fourier fields, many-interface states, and narrow localized-bump states.
+
+The label out of distribution is always relative to a reference training distribution. The stress distribution is genuinely out of distribution relative to the original training distribution. Its generator parameter ranges partially overlap those of the exploratory wide distribution. Relative to a model trained on the exploratory wide distribution, it is therefore more accurate to describe it as a held-out boundary or stress distribution than as a completely disjoint OOD distribution.
+
+This distinction will be maintained throughout the support analysis.
+
+## Learned time-steppers and rollout error
+
+Let
+
+$$
+\widehat{\mathcal{S}}^{(s)}_{\Delta t,\varepsilon}
+:
+\mathcal{X}_N
+\longrightarrow
+\mathcal{X}_N
+$$
+
+denote a learned one-step operator trained on support level $s$.
+
+Starting from an initial condition $u_0$, the autoregressive rollout is defined by
+
+$$
+\widehat{u}^{(s)}_0
+=
+u_0
+$$
+
+and
+
+$$
+\widehat{u}^{(s)}_{n+1}
+=
+\widehat{\mathcal{S}}^{(s)}_{\Delta t,\varepsilon}
+\left(
+\widehat{u}^{(s)}_n
+\right).
+$$
+
+Let the corresponding numerical reference trajectory be
+
+$$
+u_0,u_1,\ldots,u_T.
+$$
+
+The primary trajectory-level error variable is the final-time relative error
+
+$$
+\operatorname{Err}^{(s)}_T
+\left(
+u_0,\varepsilon
+\right)
+=
+\frac{
+\left|
+\widehat{u}^{(s)}_T-u_T
+\right|_2
+}{
+\left|u_T\right|_2
+}.
+$$
+
+Mean and maximum rollout errors will be retained as secondary diagnostics. The final-time error is used as the primary response variable because it directly measures the accumulated deviation over the full evaluation horizon.
+
+## Feature geometry of initial conditions
+
+Raw Euclidean distance in the grid space
+
+$$
+\mathcal{X}_N
+$$
+
+is not necessarily aligned with dynamical difficulty. Two sampled phase fields may be close in pointwise distance while differing substantially in high-frequency content, interface density, or spatial variation.
+
+We therefore introduce an initial-condition feature map
+
+$$
+\Phi_{\mathrm{IC}}
+:
+\mathcal{X}_N
+\longrightarrow
+\mathbb{R}^p.
+$$
+
+The candidate feature vector is
+
+$$
+\Phi_{\mathrm{IC}}(u)
+=
+\left(
+R_{\mathrm{HF}}(u),
+E_{\mathrm{HF}}(u),
+\left\lVert D_xu\right\rVert_2,
+\operatorname{TV}(u),
+k_{\mathrm{cent}}(u),
+k_{95}(u),
+\lVert u\rVert_{\infty},
+\operatorname{mean}(u),
+\operatorname{std}(u)
+\right).
+$$
+
+The high-frequency spectral energy is defined by
+
+$$
+E_{\mathrm{HF}}(u)
+=
+\sum_{|k|>k_{\mathrm{cut}}}
+|\widehat{u}_k|^2.
+$$
+
+The normalized high-frequency ratio is
+
+$$
+R_{\mathrm{HF}}(u)
+=
+\frac{
+\sum_{|k|>k_{\mathrm{cut}}}
+|\widehat{u}_k|^2
+}{
+\sum_k
+|\widehat{u}_k|^2
+}.
+$$
+
+The spectral centroid is
+
+$$
+k_{\mathrm{cent}}(u)
+=
+\frac{
+\sum_k
+|k|
+|\widehat{u}_k|^2
+}{
+\sum_k
+|\widehat{u}_k|^2
+}.
+$$
+
+The spectral quantile $k_{95}$ is defined as the smallest nonnegative wavenumber satisfying
+
+$$
+\frac{
+\sum_{|k|\leq k_{95}(u)}
+|\widehat{u}_k|^2
+}{
+\sum_k
+|\widehat{u}_k|^2
+}
+\geq
+0.95.
+$$
+
+The periodic total variation is
+
+$$
+\operatorname{TV}(u)
+=
+\sum_{j=0}^{N-1}
+|u_{j+1}-u_j|,
+$$
+
+with
+
+$$
+u_N=u_0.
+$$
+
+The phase-field energy depends explicitly on the parameter $\varepsilon$. It is therefore separated from the primary initial-condition-only geometry and included in an optional joint feature map:
+
+$$
+\Phi_{\mathrm{joint}}
+\left(
+u,\varepsilon
+\right)
+=
+\left(
+\Phi_{\mathrm{IC}}(u),
+\varepsilon,
+E_\varepsilon[u]
+\right).
+$$
+
+This separation allows initial-condition geometry and parameter shift to be studied independently.
+
+## Standardized feature distance
+
+For each training support level, define the empirical feature mean
+
+$$
+\mu_s = \frac{1}{n_s} \sum_{u\in \mathcal{D}_{s}^{\mathrm{train}}} \Phi_{\mathrm{IC}}(u).
+$$
+
+Let
+
+$$
+\Sigma_s
+=
+\operatorname{diag}
+\left(
+\sigma_{s,1},
+\ldots,
+\sigma_{s,p}
+\right)
+$$
+
+be the diagonal matrix of empirical feature scales computed from the training set. Features with zero empirical variation are removed before distances are evaluated.
+
+The standardized embedding associated with support level (s) is
+
+$$
+Z_s(u)
+=
+\Sigma_s^{-1}
+\left(
+\Phi_{\mathrm{IC}}(u)-\mu_s
+\right).
+$$
+
+The induced feature distance is
+
+$$
+d_s(u,v)
+=
+\left\lVert
+Z_s(u)-Z_s(v)
+\right\rVert_2.
+$$
+
+Because the feature map need not be injective, this quantity is formally a pseudometric on the numerical state space. Distinct initial conditions may share the same feature vector. After embedding into feature space, however, it is an ordinary Euclidean metric.
+
+## Distance to the empirical training cloud
+
+The primary empirical support-distance diagnostic is the nearest-neighbor distance
+
+$$
+\delta_s(u)
+=
+\min_{v\in\mathcal{D}^{\mathrm{train}}_s}
+d_s(u,v).
+$$
+
+A smoother alternative averages the distances to the $K$ nearest training states:
+
+$$
+\delta^{(K)}_s(u)
+=
+\frac{1}{K}
+\sum_{r=1}^{K}
+d_s
+\left(
+u,
+v_{(r)}
+\right),
+$$
+
+where the training states are ordered from nearest to farthest in the standardized feature geometry.
+
+To calibrate the support distance against the natural spacing of the finite training cloud, define the leave-one-out radii
+
+$$
+r_{s,i}
+=
+\min_{
+v\in
+\mathcal{D}^{\mathrm{train}}_s
+\setminus
+\left\{
+u^{(i)}_{0,s}
+\right\}
+}
+d_s
+\left(
+u^{(i)}_{0,s},
+v
+\right).
+$$
+
+For a fixed quantile level $q$, define
+
+$$
+r_{s,q}
+=
+\operatorname{Quantile}_q
+\left(
+r_{s,1},
+\ldots,
+r_{s,n_s}
+\right).
+$$
+
+The normalized empirical support score is
+
+$$
+\eta_s(u)
+=
+\frac{
+\delta_s(u)
+}{
+r_{s,q}
+}.
+$$
+
+This score is not interpreted as an estimator of exact distributional support. It is a calibrated measure of separation from the observed training cloud. Values near or below one indicate distances comparable with typical within-training spacing at the selected quantile. Larger values indicate increasing feature-space separation.
+
+## Central hypotheses
+
+The support-geometry analysis tests three related hypotheses.
+
+First, rollout failure should increase with separation from the empirical training cloud:
+
+$$
+\eta_s(u_0)
+\uparrow
+\qquad
+\Longrightarrow
+\qquad
+\operatorname{Err}^{(s)}_T
+\left(
+u_0,\varepsilon
+\right)
+\uparrow
+$$
+
+in a statistical sense.
+
+Second, widening the initial-condition distribution should reduce empirical support distance for difficult stress trajectories:
+
+$$
+\eta_{s+1}(u_0)
+<
+\eta_s(u_0).
+$$
+
+Ideally, this reduction should be accompanied by lower rollout error:
+
+$$
+\operatorname{Err}^{(s+1)}_T
+\left(
+u_0,\varepsilon
+\right)
+<
+\operatorname{Err}^{(s)}_T
+\left(
+u_0,\varepsilon
+\right).
+$$
+
+Third, changes to the training objective may reduce autoregressive error accumulation without substantially moving the initial-condition support boundary. Short-rollout, gradient, and PDE-residual training may improve prediction within or near the original support, while initial-condition support expansion is expected to produce the largest change for states far from the original empirical training cloud.
+
+The goal is therefore not merely to show that one model fails on one OOD dataset. The stronger objective is to determine whether the failure is organized by a measurable geometry of initial-condition space, and whether the region of reliable rollout expands predictably as the training distribution is widened.
