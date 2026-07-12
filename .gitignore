@@ -27,6 +27,7 @@ README_files/
 report/report_files/
 report/report.html
 report/report.pdf
+report/sections/support_geometry_and_predictable_ood_failure.qmd
 *.quarto_ipynb
 
 # OS/editor
