@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from phaseops.analysis.support_geometry import (
+    IC_FEATURE_SETS,
     PRIMARY_IC_FEATURE_COLUMNS,
     build_initial_condition_feature_table,
     extract_initial_condition_features,
@@ -484,3 +485,24 @@ def test_excluding_aligned_self_recovers_leave_one_out_distances() -> None:
     )
 
     assert np.all(leave_one_out_scores["support_distance_nn"].to_numpy() > 0.0)
+
+
+def test_metric_candidate_feature_sets_are_well_formed() -> None:
+    expected_names = {
+        "full",
+        "reduced",
+        "spectral",
+        "hf_ratio_only",
+        "spectral_k95_only",
+    }
+
+    assert set(IC_FEATURE_SETS) == expected_names
+
+    full_features = set(IC_FEATURE_SETS["full"])
+
+    for name, columns in IC_FEATURE_SETS.items():
+        assert len(columns) > 0
+        assert len(set(columns)) == len(columns)
+
+        if name != "full":
+            assert set(columns).issubset(full_features)

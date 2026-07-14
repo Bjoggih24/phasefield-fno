@@ -9,6 +9,8 @@ import pandas as pd
 
 from phaseops.analysis.support_geometry import (
     EmpiricalSupportModel,
+    StandardizedFeatureGeometry,
+    fit_empirical_support_model,
     score_feature_table_against_support,
 )
 
@@ -65,6 +67,194 @@ def _validate_unique_trajectory_keys(
             f"{table_name} contains duplicate trajectory keys:\n"
             f"{duplicate_rows.to_string(index=False)}"
         )
+
+
+def _validated_family_labels(
+    table: pd.DataFrame,
+    *,
+    family_column: str,
+    table_name: str,
+) -> pd.Series:
+    """Return validated, normalized initial-condition family labels."""
+    if family_column not in table.columns:
+        raise ValueError(f"{table_name} is missing family column {family_column!r}.")
+
+    if table.empty:
+        raise ValueError(f"{table_name} must be non-empty.")
+
+    raw_labels = table[family_column]
+
+    if raw_labels.isna().any():
+        raise ValueError(f"{table_name} contains missing values in {family_column!r}.")
+
+    labels = raw_labels.astype(str).str.strip()
+
+    if (labels == "").any():
+        raise ValueError(f"{table_name} contains empty values in {family_column!r}.")
+
+    return labels
+
+
+def _validate_shared_family_geometry(
+    family_support_models: Mapping[str, EmpiricalSupportModel],
+) -> StandardizedFeatureGeometry:
+    """Require all family-conditioned clouds to share one fitted geometry."""
+    if not family_support_models:
+        raise ValueError("At least one family-conditioned support model is required.")
+
+    models = list(family_support_models.values())
+    reference_geometry = models[0].geometry
+
+    for model in models[1:]:
+        geometry = model.geometry
+
+        if geometry.feature_columns != reference_geometry.feature_columns:
+            raise ValueError(
+                "Family-conditioned support models must use the same "
+                "feature columns."
+            )
+
+        if geometry.dropped_feature_columns != (
+            reference_geometry.dropped_feature_columns
+        ):
+            raise ValueError(
+                "Family-conditioned support models must use the same "
+                "dropped feature columns."
+            )
+
+        if not np.allclose(
+            geometry.mean,
+            reference_geometry.mean,
+            rtol=1.0e-12,
+            atol=1.0e-12,
+        ):
+            raise ValueError(
+                "Family-conditioned support models must share the same " "feature mean."
+            )
+
+        if not np.allclose(
+            geometry.scale,
+            reference_geometry.scale,
+            rtol=1.0e-12,
+            atol=1.0e-12,
+        ):
+            raise ValueError(
+                "Family-conditioned support models must share the same "
+                "feature scale."
+            )
+
+    return reference_geometry
+
+
+def fit_family_conditioned_support_models(
+    reference_table: pd.DataFrame,
+    *,
+    geometry: StandardizedFeatureGeometry,
+    name_prefix: str,
+    family_column: str = "ic_kind",
+    calibration_quantile: float = 0.95,
+    k_neighbors: int = 5,
+) -> dict[str, EmpiricalSupportModel]:
+    """Fit one empirical support cloud for each IC family.
+
+    All family clouds are represented in the same supplied geometry. The
+    geometry should normally be fitted on the pooled original and wide training
+    data so that distances remain comparable across supports and families.
+    """
+    if not name_prefix:
+        raise ValueError("name_prefix must be non-empty.")
+
+    labels = _validated_family_labels(
+        reference_table,
+        family_column=family_column,
+        table_name="family support reference table",
+    )
+
+    models: dict[str, EmpiricalSupportModel] = {}
+
+    for family in sorted(labels.unique()):
+        family_table = reference_table.loc[labels == family].copy()
+
+        if len(family_table) <= k_neighbors:
+            raise ValueError(
+                f"Family {family!r} has only {len(family_table)} reference "
+                f"rows, but k_neighbors={k_neighbors} requires at least "
+                f"{k_neighbors + 1} rows for leave-one-out calibration."
+            )
+
+        models[family] = fit_empirical_support_model(
+            family_table,
+            geometry=geometry,
+            name=f"{name_prefix}:{family}",
+            calibration_quantile=calibration_quantile,
+            k_neighbors=k_neighbors,
+        )
+
+    return models
+
+
+def score_feature_table_against_family_support(
+    query_table: pd.DataFrame,
+    *,
+    family_support_models: Mapping[str, EmpiricalSupportModel],
+    family_column: str = "ic_kind",
+) -> pd.DataFrame:
+    """Score every query against the training cloud from its own IC family."""
+    if not query_table.index.is_unique:
+        raise ValueError(
+            "Family-conditioned scoring requires a unique DataFrame index."
+        )
+
+    _validate_shared_family_geometry(family_support_models)
+
+    labels = _validated_family_labels(
+        query_table,
+        family_column=family_column,
+        table_name="family support query table",
+    )
+
+    query_families = set(labels.unique())
+    available_families = set(family_support_models)
+
+    missing_families = query_families - available_families
+
+    if missing_families:
+        raise ValueError(
+            "No family-conditioned support model is available for: "
+            + ", ".join(sorted(missing_families))
+        )
+
+    result = query_table.copy()
+
+    result["support_conditioning"] = "family"
+    result["support_reference_family"] = labels
+    result["geometry_name"] = ""
+    result["support_name"] = ""
+
+    for column in SUPPORT_RESULT_COLUMNS:
+        result[column] = np.nan
+
+    for family in sorted(query_families):
+        mask = labels == family
+
+        scored = score_feature_table_against_support(
+            query_table.loc[mask],
+            support_model=family_support_models[family],
+        )
+
+        result.loc[mask, "geometry_name"] = scored["geometry_name"].to_numpy()
+
+        result.loc[mask, "support_name"] = scored["support_name"].to_numpy()
+
+        for column in SUPPORT_RESULT_COLUMNS:
+            result.loc[mask, column] = scored[column].to_numpy()
+
+    if result[list(SUPPORT_RESULT_COLUMNS)].isna().any().any():
+        raise RuntimeError(
+            "Family-conditioned support scoring produced missing values."
+        )
+
+    return result
 
 
 def score_feature_table_across_supports(
@@ -292,18 +482,38 @@ def aggregate_rollout_geometry_by_trajectory(
     joined: pd.DataFrame,
     *,
     metric_columns: Sequence[str] = DEFAULT_ROLLOUT_METRIC_COLUMNS,
+    additional_group_columns: Sequence[str] = (),
 ) -> pd.DataFrame:
     """Aggregate model-seed results for each method and trajectory."""
     if joined.empty:
         raise ValueError("joined rollout geometry table must be non-empty.")
 
-    group_columns = [
+    base_group_columns = [
         "method",
         "equation",
         "eval_dataset",
         "training_support",
         "trajectory_index",
         "ic_kind",
+    ]
+
+    extra_group_columns = list(additional_group_columns)
+
+    if len(set(extra_group_columns)) != len(extra_group_columns):
+        raise ValueError("additional_group_columns must not contain duplicates.")
+
+    missing_extra_columns = [
+        column for column in extra_group_columns if column not in joined.columns
+    ]
+
+    if missing_extra_columns:
+        raise ValueError(
+            "Joined table is missing additional grouping columns: "
+            + ", ".join(missing_extra_columns)
+        )
+
+    group_columns = base_group_columns + [
+        column for column in extra_group_columns if column not in base_group_columns
     ]
 
     missing_group_columns = [
@@ -372,6 +582,10 @@ def aggregate_rollout_geometry_by_trajectory(
                 "dominant_mode",
                 "prediction_mode",
                 "mass_projection",
+                "geometry_name",
+                "support_name",
+                "support_conditioning",
+                "support_reference_family",
             }
         )
         and column not in group_columns

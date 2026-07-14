@@ -24,7 +24,7 @@ Array: TypeAlias = NDArray[np.float64]
 IntArray: TypeAlias = NDArray[np.int64]
 
 
-PRIMARY_IC_FEATURE_COLUMNS: tuple[str, ...] = (
+FULL_IC_FEATURE_COLUMNS: tuple[str, ...] = (
     "hf_ratio",
     "hf_power",
     "gradient_l2",
@@ -35,6 +35,40 @@ PRIMARY_IC_FEATURE_COLUMNS: tuple[str, ...] = (
     "mean",
     "std",
 )
+
+# Backward-compatible name used by the Phase 2A--2C pipeline.
+PRIMARY_IC_FEATURE_COLUMNS = FULL_IC_FEATURE_COLUMNS
+
+
+REDUCED_IC_FEATURE_COLUMNS: tuple[str, ...] = (
+    "hf_ratio",
+    "gradient_l2",
+    "spectral_k95",
+    "max_abs",
+    "mean",
+)
+
+
+SPECTRAL_IC_FEATURE_COLUMNS: tuple[str, ...] = (
+    "hf_ratio",
+    "spectral_centroid",
+    "spectral_k95",
+)
+
+
+HF_RATIO_ONLY_IC_FEATURE_COLUMNS: tuple[str, ...] = ("hf_ratio",)
+
+
+SPECTRAL_K95_ONLY_IC_FEATURE_COLUMNS: tuple[str, ...] = ("spectral_k95",)
+
+
+IC_FEATURE_SETS: dict[str, tuple[str, ...]] = {
+    "full": FULL_IC_FEATURE_COLUMNS,
+    "reduced": REDUCED_IC_FEATURE_COLUMNS,
+    "spectral": SPECTRAL_IC_FEATURE_COLUMNS,
+    "hf_ratio_only": HF_RATIO_ONLY_IC_FEATURE_COLUMNS,
+    "spectral_k95_only": SPECTRAL_K95_ONLY_IC_FEATURE_COLUMNS,
+}
 
 
 def periodic_grid_from_dataset(dataset: TrajectoryDataset) -> PeriodicGrid1D:

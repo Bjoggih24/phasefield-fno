@@ -11,8 +11,10 @@ from phaseops.analysis.support_geometry import (
 )
 from phaseops.analysis.support_pipeline import (
     aggregate_rollout_geometry_by_trajectory,
+    fit_family_conditioned_support_models,
     join_rollout_metrics_with_support_scores,
     score_feature_table_across_supports,
+    score_feature_table_against_family_support,
 )
 
 
@@ -267,3 +269,305 @@ def test_rollout_geometry_aggregation_averages_model_seeds() -> None:
         row["hf_ratio"],
         0.8,
     )
+
+
+def test_family_conditioned_distance_uses_only_same_family() -> None:
+    reference = pd.DataFrame(
+        {
+            "ic_kind": [
+                "family_a",
+                "family_a",
+                "family_b",
+                "family_b",
+            ],
+            "feature": [
+                0.0,
+                1.0,
+                9.0,
+                10.0,
+            ],
+        }
+    )
+
+    query = pd.DataFrame(
+        {
+            "eval_dataset": ["stress"],
+            "trajectory_index": [0],
+            "ic_kind": ["family_a"],
+            "feature": [9.5],
+        }
+    )
+
+    geometry = fit_standardized_feature_geometry(
+        reference,
+        name="common",
+        feature_columns=("feature",),
+    )
+
+    global_support = fit_empirical_support_model(
+        reference,
+        geometry=geometry,
+        name="global",
+        k_neighbors=1,
+    )
+
+    family_supports = fit_family_conditioned_support_models(
+        reference,
+        geometry=geometry,
+        name_prefix="family",
+        k_neighbors=1,
+    )
+
+    global_score = score_feature_table_across_supports(
+        query,
+        support_models={
+            "global": global_support,
+        },
+    )
+
+    family_score = score_feature_table_against_family_support(
+        query,
+        family_support_models=(family_supports),
+    )
+
+    assert (
+        family_score.loc[
+            0,
+            "support_distance_nn",
+        ]
+        > global_score.loc[
+            0,
+            "global__support_distance_nn",
+        ]
+    )
+
+    assert (
+        family_score.loc[
+            0,
+            "support_reference_family",
+        ]
+        == "family_a"
+    )
+
+
+def test_family_conditioned_scoring_preserves_query_order() -> None:
+    reference = pd.DataFrame(
+        {
+            "ic_kind": [
+                "family_a",
+                "family_a",
+                "family_b",
+                "family_b",
+            ],
+            "feature": [
+                0.0,
+                1.0,
+                9.0,
+                10.0,
+            ],
+        }
+    )
+
+    query = pd.DataFrame(
+        {
+            "eval_dataset": [
+                "stress",
+                "stress",
+            ],
+            "trajectory_index": [
+                10,
+                11,
+            ],
+            "ic_kind": [
+                "family_b",
+                "family_a",
+            ],
+            "feature": [
+                9.5,
+                0.5,
+            ],
+        }
+    )
+
+    geometry = fit_standardized_feature_geometry(
+        reference,
+        name="common",
+        feature_columns=("feature",),
+    )
+
+    family_supports = fit_family_conditioned_support_models(
+        reference,
+        geometry=geometry,
+        name_prefix="family",
+        k_neighbors=1,
+    )
+
+    scored = score_feature_table_against_family_support(
+        query,
+        family_support_models=(family_supports),
+    )
+
+    assert scored["trajectory_index"].tolist() == [
+        10,
+        11,
+    ]
+
+    assert scored["support_reference_family"].tolist() == [
+        "family_b",
+        "family_a",
+    ]
+
+    assert np.all(scored["support_distance_nn"].to_numpy() > 0.0)
+
+
+def test_family_conditioned_scoring_rejects_unseen_family() -> None:
+    reference = pd.DataFrame(
+        {
+            "ic_kind": [
+                "family_a",
+                "family_a",
+            ],
+            "feature": [
+                0.0,
+                1.0,
+            ],
+        }
+    )
+
+    query = pd.DataFrame(
+        {
+            "eval_dataset": ["stress"],
+            "trajectory_index": [0],
+            "ic_kind": ["family_b"],
+            "feature": [0.5],
+        }
+    )
+
+    geometry = fit_standardized_feature_geometry(
+        reference,
+        name="common",
+        feature_columns=("feature",),
+    )
+
+    family_supports = fit_family_conditioned_support_models(
+        reference,
+        geometry=geometry,
+        name_prefix="family",
+        k_neighbors=1,
+    )
+
+    try:
+        score_feature_table_against_family_support(
+            query,
+            family_support_models=(family_supports),
+        )
+    except ValueError as exc:
+        assert "family_b" in str(exc)
+    else:
+        raise AssertionError("Expected an error for an unseen IC family.")
+
+
+def test_rollout_aggregation_supports_candidate_groups() -> None:
+    joined = pd.DataFrame(
+        {
+            "method": [
+                "model",
+                "model",
+                "model",
+                "model",
+            ],
+            "equation": [
+                "allen_cahn",
+                "allen_cahn",
+                "allen_cahn",
+                "allen_cahn",
+            ],
+            "eval_dataset": [
+                "stress",
+                "stress",
+                "stress",
+                "stress",
+            ],
+            "training_support": [
+                "original",
+                "original",
+                "original",
+                "original",
+            ],
+            "trajectory_index": [
+                2,
+                2,
+                2,
+                2,
+            ],
+            "ic_kind": [
+                "random_fourier",
+                "random_fourier",
+                "random_fourier",
+                "random_fourier",
+            ],
+            "feature_set": [
+                "full",
+                "full",
+                "reduced",
+                "reduced",
+            ],
+            "support_conditioning": [
+                "family",
+                "family",
+                "family",
+                "family",
+            ],
+            "seed": [
+                5101,
+                5102,
+                5101,
+                5102,
+            ],
+            "model_relative_l2_final": [
+                1.0,
+                3.0,
+                2.0,
+                4.0,
+            ],
+            "support_distance_nn": [
+                5.0,
+                5.0,
+                4.0,
+                4.0,
+            ],
+            "support_reference_family": [
+                "random_fourier",
+                "random_fourier",
+                "random_fourier",
+                "random_fourier",
+            ],
+        }
+    )
+
+    aggregate = aggregate_rollout_geometry_by_trajectory(
+        joined,
+        additional_group_columns=(
+            "feature_set",
+            "support_conditioning",
+        ),
+    )
+
+    assert len(aggregate) == 2
+
+    full_row = aggregate[aggregate["feature_set"] == "full"].iloc[0]
+
+    reduced_row = aggregate[aggregate["feature_set"] == "reduced"].iloc[0]
+
+    assert np.isclose(
+        full_row["model_relative_l2_final_mean"],
+        2.0,
+    )
+
+    assert np.isclose(
+        reduced_row["model_relative_l2_final_mean"],
+        3.0,
+    )
+
+    assert full_row["n_model_seeds"] == 2
+    assert reduced_row["n_model_seeds"] == 2
