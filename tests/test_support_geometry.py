@@ -506,3 +506,117 @@ def test_metric_candidate_feature_sets_are_well_formed() -> None:
 
         if name != "full":
             assert set(columns).issubset(full_features)
+
+
+def test_pairwise_distance_resolves_nearby_distinct_points() -> None:
+    query = np.array(
+        [
+            [1.0, 1.0],
+        ]
+    )
+
+    reference = np.array(
+        [
+            [
+                1.0 + 1.0e-10,
+                1.0 - 1.0e-10,
+            ],
+        ]
+    )
+
+    distances = pairwise_euclidean_distances(
+        query,
+        reference,
+    )
+
+    expected = np.sqrt(2.0) * 1.0e-10
+
+    assert distances[0, 0] > 0.0
+
+    assert np.isclose(
+        distances[0, 0],
+        expected,
+        rtol=1.0e-6,
+        atol=0.0,
+    )
+
+
+def test_degenerate_support_retains_raw_distance() -> None:
+    geometry_reference = pd.DataFrame(
+        {
+            "feature": [
+                0.0,
+                1.0,
+                2.0,
+            ],
+        }
+    )
+
+    degenerate_reference = pd.DataFrame(
+        {
+            "feature": [
+                0.0,
+                0.0,
+                0.0,
+            ],
+        }
+    )
+
+    query = pd.DataFrame(
+        {
+            "feature": [
+                1.0,
+            ],
+        }
+    )
+
+    geometry = fit_standardized_feature_geometry(
+        geometry_reference,
+        name="common",
+        feature_columns=("feature",),
+    )
+
+    support_model = fit_empirical_support_model(
+        degenerate_reference,
+        geometry=geometry,
+        name="degenerate",
+        calibration_quantile=0.95,
+        k_neighbors=1,
+    )
+
+    assert np.isclose(
+        support_model.nearest_radius,
+        0.0,
+    )
+
+    assert np.isclose(
+        support_model.knn_mean_radius,
+        0.0,
+    )
+
+    scored = score_feature_table_against_support(
+        query,
+        support_model=support_model,
+    )
+
+    assert (
+        scored.loc[
+            0,
+            "support_distance_nn",
+        ]
+        > 0.0
+    )
+
+    assert np.isnan(
+        scored.loc[
+            0,
+            "support_score_nn",
+        ]
+    )
+
+    assert np.isnan(
+        scored.loc[
+            0,
+            "support_score_knn_mean",
+        ]
+    )

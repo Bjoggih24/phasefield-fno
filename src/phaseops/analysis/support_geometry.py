@@ -15,6 +15,7 @@ from typing import Any, TypeAlias
 import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
+from scipy.spatial.distance import cdist
 
 from phaseops.data.generate import TrajectoryDataset
 from phaseops.grids import PeriodicGrid1D
@@ -519,11 +520,15 @@ class EmpiricalSupportModel:
         if self.leave_one_out_knn_mean_distances.shape != expected_shape:
             raise ValueError("leave_one_out_knn_mean_distances has the wrong shape.")
 
-        if self.nearest_radius <= 0.0:
-            raise ValueError("nearest_radius must be positive.")
+        for radius_name, radius in (
+            ("nearest_radius", self.nearest_radius),
+            ("knn_mean_radius", self.knn_mean_radius),
+        ):
+            if not np.isfinite(radius):
+                raise ValueError(f"{radius_name} must be finite.")
 
-        if self.knn_mean_radius <= 0.0:
-            raise ValueError("knn_mean_radius must be positive.")
+            if radius < 0.0:
+                raise ValueError(f"{radius_name} must be nonnegative.")
 
     @property
     def n_reference(self) -> int:
@@ -687,26 +692,16 @@ def pairwise_euclidean_distances(
     if not np.all(np.isfinite(reference)):
         raise ValueError("Reference matrix contains non-finite values.")
 
-    query_squared_norm = np.sum(
-        query**2,
-        axis=1,
-        keepdims=True,
+    distances = cdist(
+        query,
+        reference,
+        metric="euclidean",
     )
 
-    reference_squared_norm = np.sum(
-        reference**2,
-        axis=1,
-        keepdims=True,
-    ).T
-
-    squared_distances = (
-        query_squared_norm + reference_squared_norm - 2.0 * query @ reference.T
+    return np.asarray(
+        distances,
+        dtype=np.float64,
     )
-
-    # Roundoff can produce tiny negative values for identical vectors.
-    squared_distances = np.maximum(squared_distances, 0.0)
-
-    return np.sqrt(squared_distances).astype(np.float64)
 
 
 def _nearest_and_knn_mean_distances(
@@ -737,6 +732,41 @@ def _nearest_and_knn_mean_distances(
         nearest.astype(np.float64),
         knn_mean.astype(np.float64),
     )
+
+
+def _normalized_support_score(
+    distances: NDArray[np.floating],
+    *,
+    calibration_radius: float,
+) -> Array:
+    """Normalize distances when within-support calibration is available.
+
+    A zero radius occurs when the chosen feature representation cannot
+    distinguish ordinary reference-cloud neighbors. In that case, raw
+    distances remain valid but the normalized score is undefined.
+    """
+    values = np.asarray(
+        distances,
+        dtype=np.float64,
+    )
+
+    if not np.all(np.isfinite(values)):
+        raise ValueError("Support distances must be finite before normalization.")
+
+    if not np.isfinite(calibration_radius):
+        raise ValueError("calibration_radius must be finite.")
+
+    if calibration_radius < 0.0:
+        raise ValueError("calibration_radius must be nonnegative.")
+
+    if calibration_radius == 0.0:
+        return np.full(
+            values.shape,
+            np.nan,
+            dtype=np.float64,
+        )
+
+    return (values / calibration_radius).astype(np.float64)
 
 
 def fit_empirical_support_model(
@@ -803,17 +833,22 @@ def fit_empirical_support_model(
         )
     )
 
-    if nearest_radius <= 0.0:
-        raise ValueError(
-            "Nearest-neighbor calibration radius is zero. "
-            "The reference cloud may contain too many duplicate feature vectors."
-        )
+    # A zero calibration radius is valid for discrete or degenerate
+    # candidate feature representations. Raw distances remain meaningful,
+    # but normalized support scores are undefined and will be recorded as
+    # NaN during scoring.
 
-    if knn_mean_radius <= 0.0:
-        raise ValueError(
-            "Mean-k-nearest calibration radius is zero. "
-            "The reference cloud may contain too many duplicate feature vectors."
-        )
+    # if nearest_radius <= 0.0:
+    #    raise ValueError(
+    #        "Nearest-neighbor calibration radius is zero. "
+    #        "The reference cloud may contain too many duplicate feature vectors."
+    #    )
+
+    # if knn_mean_radius <= 0.0:
+    #    raise ValueError(
+    #        "Mean-k-nearest calibration radius is zero. "
+    #        "The reference cloud may contain too many duplicate feature vectors."
+    #    )
 
     return EmpiricalSupportModel(
         name=name,
@@ -900,8 +935,14 @@ def score_feature_table_against_support(
     result["support_radius_nn"] = support_model.nearest_radius
     result["support_radius_knn_mean"] = support_model.knn_mean_radius
 
-    result["support_score_nn"] = nearest_distance / support_model.nearest_radius
+    result["support_score_nn"] = _normalized_support_score(
+        nearest_distance,
+        calibration_radius=(support_model.nearest_radius),
+    )
 
-    result["support_score_knn_mean"] = knn_mean_distance / support_model.knn_mean_radius
+    result["support_score_knn_mean"] = _normalized_support_score(
+        knn_mean_distance,
+        calibration_radius=(support_model.knn_mean_radius),
+    )
 
     return result

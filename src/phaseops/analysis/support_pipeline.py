@@ -249,9 +249,28 @@ def score_feature_table_against_family_support(
         for column in SUPPORT_RESULT_COLUMNS:
             result.loc[mask, column] = scored[column].to_numpy()
 
-    if result[list(SUPPORT_RESULT_COLUMNS)].isna().any().any():
+    required_finite_columns = (
+        "support_reference_size",
+        "support_feature_count",
+        "support_k_neighbors",
+        "support_calibration_quantile",
+        "support_distance_nn",
+        "support_distance_knn_mean",
+        "support_radius_nn",
+        "support_radius_knn_mean",
+    )
+
+    required_values = result.loc[
+        :,
+        list(required_finite_columns),
+    ].to_numpy(
+        dtype=np.float64,
+    )
+
+    if not np.all(np.isfinite(required_values)):
         raise RuntimeError(
-            "Family-conditioned support scoring produced missing values."
+            "Family-conditioned support scoring produced "
+            "non-finite distances or calibration metadata."
         )
 
     return result

@@ -571,3 +571,81 @@ def test_rollout_aggregation_supports_candidate_groups() -> None:
 
     assert full_row["n_model_seeds"] == 2
     assert reduced_row["n_model_seeds"] == 2
+
+
+def test_family_scoring_allows_degenerate_normalization() -> None:
+    geometry_reference = pd.DataFrame(
+        {
+            "ic_kind": [
+                "family_a",
+                "family_a",
+                "family_b",
+                "family_b",
+            ],
+            "feature": [
+                0.0,
+                0.0,
+                1.0,
+                2.0,
+            ],
+        }
+    )
+
+    query = pd.DataFrame(
+        {
+            "eval_dataset": [
+                "stress",
+            ],
+            "trajectory_index": [
+                0,
+            ],
+            "ic_kind": [
+                "family_a",
+            ],
+            "feature": [
+                1.0,
+            ],
+        }
+    )
+
+    geometry = fit_standardized_feature_geometry(
+        geometry_reference,
+        name="common",
+        feature_columns=("feature",),
+    )
+
+    family_supports = fit_family_conditioned_support_models(
+        geometry_reference,
+        geometry=geometry,
+        name_prefix="family",
+        calibration_quantile=0.95,
+        k_neighbors=1,
+    )
+
+    scored = score_feature_table_against_family_support(
+        query,
+        family_support_models=(family_supports),
+    )
+
+    assert (
+        scored.loc[
+            0,
+            "support_distance_nn",
+        ]
+        > 0.0
+    )
+
+    assert np.isclose(
+        scored.loc[
+            0,
+            "support_radius_nn",
+        ],
+        0.0,
+    )
+
+    assert np.isnan(
+        scored.loc[
+            0,
+            "support_score_nn",
+        ]
+    )

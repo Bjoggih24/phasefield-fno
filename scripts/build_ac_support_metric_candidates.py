@@ -123,6 +123,8 @@ def support_model_summary(
         "calibration_quantile": (model.calibration_quantile),
         "nearest_radius": model.nearest_radius,
         "knn_mean_radius": model.knn_mean_radius,
+        "nearest_score_available": (model.nearest_radius > 0.0),
+        "knn_mean_score_available": (model.knn_mean_radius > 0.0),
         "leave_one_out_nearest": {
             "min": float(np.min(model.leave_one_out_nearest_distances)),
             "median": float(np.median(model.leave_one_out_nearest_distances)),
