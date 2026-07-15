@@ -536,6 +536,36 @@ def test_rollout_aggregation_supports_candidate_groups() -> None:
                 4.0,
                 4.0,
             ],
+            "support_distance_knn_mean": [
+                6.0,
+                6.0,
+                5.0,
+                5.0,
+            ],
+            "support_radius_nn": [
+                1.0,
+                1.0,
+                0.8,
+                0.8,
+            ],
+            "support_radius_knn_mean": [
+                1.5,
+                1.5,
+                1.25,
+                1.25,
+            ],
+            "support_score_nn": [
+                5.0,
+                5.0,
+                5.0,
+                5.0,
+            ],
+            "support_score_knn_mean": [
+                4.0,
+                4.0,
+                4.0,
+                4.0,
+            ],
             "support_reference_family": [
                 "random_fourier",
                 "random_fourier",
@@ -571,6 +601,81 @@ def test_rollout_aggregation_supports_candidate_groups() -> None:
 
     assert full_row["n_model_seeds"] == 2
     assert reduced_row["n_model_seeds"] == 2
+
+    assert np.isclose(
+        full_row["support_distance_nn"],
+        5.0,
+    )
+
+    assert np.isclose(
+        reduced_row["support_distance_nn"],
+        4.0,
+    )
+
+    assert full_row["support_reference_family"] == "random_fourier"
+
+    assert reduced_row["support_reference_family"] == "random_fourier"
+
+    expected_support_columns = {
+        "support_distance_nn",
+        "support_distance_knn_mean",
+        "support_radius_nn",
+        "support_radius_knn_mean",
+        "support_score_nn",
+        "support_score_knn_mean",
+    }
+
+    assert expected_support_columns.issubset(aggregate.columns)
+
+    assert np.isclose(
+        full_row["support_distance_knn_mean"],
+        6.0,
+    )
+
+    assert np.isclose(
+        reduced_row["support_distance_knn_mean"],
+        5.0,
+    )
+
+    assert np.isclose(
+        full_row["support_radius_nn"],
+        1.0,
+    )
+
+    assert np.isclose(
+        reduced_row["support_radius_nn"],
+        0.8,
+    )
+
+    assert np.isclose(
+        full_row["support_radius_knn_mean"],
+        1.5,
+    )
+
+    assert np.isclose(
+        reduced_row["support_radius_knn_mean"],
+        1.25,
+    )
+
+    assert np.isclose(
+        full_row["support_score_nn"],
+        5.0,
+    )
+
+    assert np.isclose(
+        reduced_row["support_score_nn"],
+        5.0,
+    )
+
+    assert np.isclose(
+        full_row["support_score_knn_mean"],
+        4.0,
+    )
+
+    assert np.isclose(
+        reduced_row["support_score_knn_mean"],
+        4.0,
+    )
 
 
 def test_family_scoring_allows_degenerate_normalization() -> None:

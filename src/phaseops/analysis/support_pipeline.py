@@ -580,6 +580,7 @@ def aggregate_rollout_geometry_by_trajectory(
             "__support_" in column
             or column.startswith("matched_")
             or column.startswith("ic_param_")
+            or column in SUPPORT_RESULT_COLUMNS
             or column
             in {
                 "dataset",
