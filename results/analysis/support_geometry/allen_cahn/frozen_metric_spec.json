@@ -1,0 +1,202 @@
+{
+  "confirmatory_protocol": {
+    "allowed_reference_clouds": "the train split of each formal support-ladder dataset",
+    "family_conditioning_is_immutable": true,
+    "feature_definition_is_immutable": true,
+    "geometry_is_immutable": true,
+    "neighbor_count_is_immutable": true,
+    "selection_data_must_not_be_reused_to_retune_metric": true,
+    "training_reference_cloud_changes_with_model": true
+  },
+  "development_commit": "454b6bbebdb2970c82f2b54286e652b45cba61d2",
+  "development_reference_inventory": {
+    "original": {
+      "localized_bump": {
+        "knn_mean_radius": 1.0718610755249127,
+        "n_reference": 47,
+        "name": "original_train_family__reduced:localized_bump",
+        "nearest_radius": 0.8560357859445157
+      },
+      "multi_tanh_interfaces": {
+        "knn_mean_radius": 0.20889154505195975,
+        "n_reference": 79,
+        "name": "original_train_family__reduced:multi_tanh_interfaces",
+        "nearest_radius": 0.13919827084558917
+      },
+      "random_fourier": {
+        "knn_mean_radius": 0.9958588374199933,
+        "n_reference": 109,
+        "name": "original_train_family__reduced:random_fourier",
+        "nearest_radius": 0.7831371745862915
+      },
+      "smooth_random": {
+        "knn_mean_radius": 0.5435617120566251,
+        "n_reference": 123,
+        "name": "original_train_family__reduced:smooth_random",
+        "nearest_radius": 0.4238002377210469
+      }
+    },
+    "wide": {
+      "localized_bump": {
+        "knn_mean_radius": 0.9611223868405201,
+        "n_reference": 43,
+        "name": "wide_train_family__reduced:localized_bump",
+        "nearest_radius": 0.8115621515704565
+      },
+      "multi_tanh_interfaces": {
+        "knn_mean_radius": 0.3640636587844715,
+        "n_reference": 83,
+        "name": "wide_train_family__reduced:multi_tanh_interfaces",
+        "nearest_radius": 0.17777380964411946
+      },
+      "random_fourier": {
+        "knn_mean_radius": 1.9935535586557027,
+        "n_reference": 112,
+        "name": "wide_train_family__reduced:random_fourier",
+        "nearest_radius": 1.5210782337395468
+      },
+      "smooth_random": {
+        "knn_mean_radius": 0.5766203139823662,
+        "n_reference": 120,
+        "name": "wide_train_family__reduced:smooth_random",
+        "nearest_radius": 0.39645051574708
+      }
+    }
+  },
+  "frozen_after_phase": "2D.2",
+  "limitations": [
+    "Family conditioning uses known synthetic-generator labels and is a controlled-benchmark diagnostic, not a generic deployment novelty detector.",
+    "The frozen common geometry must not be refitted on the formal support ladder or its test shells.",
+    "The metric measures empirical coverage in a diagnostic feature space rather than topological support in the full discretized state space."
+  ],
+  "primary_metric": {
+    "candidate_key": "reduced__family__raw_knn_mean",
+    "conditioning": "same_initial_condition_family",
+    "distance": "mean_euclidean_distance_to_k_nearest_training_states",
+    "feature_columns": [
+      "hf_ratio",
+      "gradient_l2",
+      "spectral_k95",
+      "max_abs",
+      "mean"
+    ],
+    "feature_set": "reduced",
+    "geometry": {
+      "dropped_feature_columns": [],
+      "fit_reference": "pooled original and exploratory-wide Allen--Cahn training splits used during metric development",
+      "mean": [
+        0.003695192975993723,
+        4.966515261523489,
+        4.659217877094972,
+        0.537823724628649,
+        -0.0027373521775649642
+      ],
+      "n_fit_rows": 716,
+      "name": "original_wide_common__reduced",
+      "refit_for_confirmatory_support_ladder": false,
+      "scale": [
+        0.01907936784033988,
+        3.764795832813804,
+        4.690542184061725,
+        0.20144894841234393,
+        0.10253578794952238
+      ]
+    },
+    "high_frequency_cutoff": 18,
+    "k_neighbors": 5,
+    "normalization": "none",
+    "reference_cloud": "the evaluated model's own training split, restricted to the query IC family",
+    "reported_quantity": "raw_common_geometry_distance"
+  },
+  "schema_version": 1,
+  "secondary_diagnostics": [
+    {
+      "candidate_key": "spectral__family__raw_knn_mean",
+      "candidate_name": "spectral__family",
+      "diagnostic_name": "raw_knn_mean",
+      "feature_set": "spectral",
+      "max_spearman": 0.94017094017094,
+      "mean_spearman": 0.8582417582417582,
+      "median_spearman": 0.9377289377289376,
+      "metric_source": "support",
+      "min_spearman": 0.6788766788766789,
+      "n_groups": 5,
+      "rank": 1,
+      "std_spearman": 0.1181428313937974,
+      "support_conditioning": "family"
+    },
+    {
+      "candidate_key": "direct_hf_ratio__direct_feature",
+      "candidate_name": "direct_hf_ratio",
+      "diagnostic_name": "direct_feature",
+      "feature_set": "direct_hf_ratio",
+      "max_spearman": 0.9437728937728936,
+      "mean_cv_r2": 0.7253953965251553,
+      "mean_finite_fraction": 1.0,
+      "mean_mae_improvement_log10": 0.3984726411244993,
+      "mean_rmse_improvement_log10": 0.4458573847675802,
+      "mean_spearman": 0.8848260073260071,
+      "mean_spearman_ci_width": 0.1611862378129566,
+      "median_spearman": 0.931227106227106,
+      "metric_source": "direct",
+      "min_cv_r2": 0.6757048222359647,
+      "min_mae_improvement_log10": 0.1529119330470774,
+      "min_spearman": 0.7957417582417581,
+      "n_methods": 5,
+      "rank": 7,
+      "std_spearman": 0.0748781055140339,
+      "support_conditioning": "direct"
+    },
+    {
+      "candidate_key": "direct_spectral_k95__direct_feature",
+      "candidate_name": "direct_spectral_k95",
+      "diagnostic_name": "direct_feature",
+      "feature_set": "direct_spectral_k95",
+      "max_spearman": 0.9179327281284744,
+      "mean_cv_r2": 0.8514605469882023,
+      "mean_finite_fraction": 1.0,
+      "mean_mae_improvement_log10": 0.5958200981714138,
+      "mean_rmse_improvement_log10": 0.6393636360953827,
+      "mean_spearman": 0.9101273890449424,
+      "mean_spearman_ci_width": 0.0985175807258409,
+      "median_spearman": 0.91086834399332,
+      "metric_source": "direct",
+      "min_cv_r2": 0.7177895100444142,
+      "min_mae_improvement_log10": 0.172001757633652,
+      "min_spearman": 0.8997540197676538,
+      "n_methods": 5,
+      "rank": 1,
+      "std_spearman": 0.0066510495693576,
+      "support_conditioning": "direct"
+    }
+  ],
+  "selection_evidence": {
+    "candidate_key": "reduced__family__raw_knn_mean",
+    "candidate_name": "reduced__family",
+    "diagnostic_name": "raw_knn_mean",
+    "feature_set": "reduced",
+    "max_spearman": 0.9254120879120876,
+    "mean_cv_r2": 0.8230667337420832,
+    "mean_finite_fraction": 1.0,
+    "mean_mae_improvement_log10": 0.5129316670553479,
+    "mean_rmse_improvement_log10": 0.566591306997159,
+    "mean_spearman": 0.9055860805860804,
+    "mean_spearman_ci_width": 0.127272127954197,
+    "median_spearman": 0.911492673992674,
+    "metric_source": "support",
+    "min_cv_r2": 0.7449398707218844,
+    "min_mae_improvement_log10": 0.161665362558057,
+    "min_spearman": 0.8642399267399267,
+    "n_methods": 5,
+    "rank": 1,
+    "std_spearman": 0.0244512782676632,
+    "support_conditioning": "family"
+  },
+  "source_artifacts": {
+    "metric_candidate_specifications": "results/analysis/support_geometry/allen_cahn/metric_candidates/metric_candidate_specifications.json",
+    "overall_ranking": "results/analysis/support_geometry/allen_cahn/metric_comparison/rankings_primary_overall.csv",
+    "random_fourier_ranking": "results/analysis/support_geometry/allen_cahn/metric_comparison/rankings_random_fourier.csv",
+    "support_ranking": "results/analysis/support_geometry/allen_cahn/metric_comparison/rankings_primary_support_only.csv"
+  },
+  "status": "frozen"
+}
