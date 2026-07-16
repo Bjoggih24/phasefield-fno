@@ -243,7 +243,7 @@ def main() -> None:
         n_bootstrap=args.n_bootstrap,
         confidence_level=(args.confidence_level),
         n_splits=args.n_splits,
-        seed=args.seed + 1,
+        seed=args.seed,
         min_segment_size=(args.min_segment_size),
     )
 
