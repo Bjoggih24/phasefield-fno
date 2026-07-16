@@ -487,3 +487,129 @@ def test_ordered_fourier_sampling_rejects_impossible_range() -> None:
             config=config,
             seed=123,
         )
+
+
+def test_random_fourier_exclusion_domain_is_respected() -> None:
+    grid = PeriodicGrid1D(
+        n=128,
+        length=1.0,
+    )
+
+    config = {
+        "kind": "random_fourier",
+        "shell_name": "a1",
+        "min_mode": [1, 6],
+        "max_mode": [8, 22],
+        "enforce_min_le_max": True,
+        "amplitude": [0.15, 0.70],
+        "mean": [-0.20, 0.20],
+        "spectral_decay": [0.6, 2.0],
+        "exclude_domain": {
+            "min_mode": [1, 4],
+            "max_mode": [8, 18],
+            "spectral_decay": [0.8, 2.0],
+        },
+    }
+
+    for seed in range(200):
+        sample = sample_initial_condition(
+            grid=grid,
+            equation="allen_cahn",
+            epsilon=0.05,
+            config=config,
+            seed=seed,
+        )
+
+        parameters = sample.parameters
+
+        inside_excluded_domain = (
+            1 <= parameters["min_mode"] <= 4
+            and 8 <= parameters["max_mode"] <= 18
+            and 0.8 <= parameters["spectral_decay"] <= 2.0
+        )
+
+        assert not inside_excluded_domain
+        assert parameters["shell_name"] == "a1"
+        assert parameters["sampling_attempts"] >= 1
+        assert np.isfinite(sample.values).all()
+
+
+def test_random_fourier_exclusion_sampling_is_deterministic() -> None:
+    grid = PeriodicGrid1D(
+        n=128,
+        length=1.0,
+    )
+
+    config = {
+        "kind": "random_fourier",
+        "shell_name": "a2",
+        "min_mode": [1, 10],
+        "max_mode": [8, 30],
+        "enforce_min_le_max": True,
+        "amplitude": [0.15, 0.70],
+        "mean": [-0.20, 0.20],
+        "spectral_decay": [0.4, 2.0],
+        "exclude_domain": {
+            "min_mode": [1, 6],
+            "max_mode": [8, 22],
+            "spectral_decay": [0.6, 2.0],
+        },
+    }
+
+    first = sample_initial_condition(
+        grid=grid,
+        equation="allen_cahn",
+        epsilon=0.05,
+        config=config,
+        seed=123,
+    )
+
+    second = sample_initial_condition(
+        grid=grid,
+        equation="allen_cahn",
+        epsilon=0.05,
+        config=config,
+        seed=123,
+    )
+
+    np.testing.assert_array_equal(
+        first.values,
+        second.values,
+    )
+
+    assert first.parameters == second.parameters
+
+
+def test_random_fourier_impossible_exclusion_raises() -> None:
+    grid = PeriodicGrid1D(
+        n=128,
+        length=1.0,
+    )
+
+    config = {
+        "kind": "random_fourier",
+        "min_mode": [1, 4],
+        "max_mode": [8, 18],
+        "enforce_min_le_max": True,
+        "amplitude": [0.15, 0.70],
+        "mean": [-0.20, 0.20],
+        "spectral_decay": [0.8, 2.0],
+        "exclude_domain": {
+            "min_mode": [1, 4],
+            "max_mode": [8, 18],
+            "spectral_decay": [0.8, 2.0],
+        },
+        "max_sampling_attempts": 20,
+    }
+
+    with pytest.raises(
+        ValueError,
+        match="Unable to sample",
+    ):
+        sample_initial_condition(
+            grid=grid,
+            equation="allen_cahn",
+            epsilon=0.05,
+            config=config,
+            seed=123,
+        )

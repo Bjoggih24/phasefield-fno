@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, TypeAlias
@@ -576,6 +577,175 @@ def _sample_int_config_value_at_least(
     )
 
 
+def _numeric_value_in_domain(
+    value: float | int,
+    specification: Any,
+    *,
+    name: str,
+) -> bool:
+    """Return whether a numeric value belongs to a config domain."""
+    numeric_value = float(value)
+
+    if isinstance(specification, int | float):
+        return bool(
+            np.isclose(
+                numeric_value,
+                float(specification),
+            )
+        )
+
+    if isinstance(
+        specification,
+        list | tuple,
+    ):
+        if len(specification) != 2:
+            raise ValueError(f"{name} domain must contain exactly two values.")
+
+        lower = float(specification[0])
+        upper = float(specification[1])
+
+        if upper < lower:
+            raise ValueError(
+                f"{name} domain upper bound must be "
+                "greater than or equal to its lower bound."
+            )
+
+        return lower <= numeric_value <= upper
+
+    if not isinstance(
+        specification,
+        Mapping,
+    ):
+        raise ValueError(f"Invalid domain specification for {name!r}.")
+
+    if "values" in specification:
+        values = np.asarray(
+            specification["values"],
+            dtype=np.float64,
+        )
+
+        if values.size == 0:
+            raise ValueError(f"{name}.values must be non-empty.")
+
+        return bool(
+            np.any(
+                np.isclose(
+                    values,
+                    numeric_value,
+                )
+            )
+        )
+
+    lower = float(specification["min"])
+    upper = float(specification["max"])
+
+    if upper < lower:
+        raise ValueError(f"{name}.max must be greater than or " "equal to {name}.min.")
+
+    return lower <= numeric_value <= upper
+
+
+def _random_fourier_parameters_in_domain(
+    parameters: Mapping[str, Any],
+    domain: Mapping[str, Any],
+) -> bool:
+    """Return whether sampled spectral parameters lie in a domain."""
+    required = (
+        "min_mode",
+        "max_mode",
+        "spectral_decay",
+    )
+
+    missing_parameters = [name for name in required if name not in parameters]
+
+    missing_domain_entries = [name for name in required if name not in domain]
+
+    if missing_parameters:
+        raise ValueError(
+            "Random-Fourier parameters are missing: " + ", ".join(missing_parameters)
+        )
+
+    if missing_domain_entries:
+        raise ValueError(
+            "Random-Fourier domain is missing: " + ", ".join(missing_domain_entries)
+        )
+
+    inside = all(
+        _numeric_value_in_domain(
+            parameters[name],
+            domain[name],
+            name=name,
+        )
+        for name in required
+    )
+
+    return bool(inside and int(parameters["min_mode"]) <= int(parameters["max_mode"]))
+
+
+def _sample_random_fourier_parameters(
+    rng: np.random.Generator,
+    config: dict[str, Any],
+) -> dict[str, float | int]:
+    """Sample one valid random-Fourier parameter tuple."""
+    min_mode = _sample_int_config_value(
+        rng,
+        config,
+        name="min_mode",
+        default=1,
+    )
+
+    if bool(
+        config.get(
+            "enforce_min_le_max",
+            False,
+        )
+    ):
+        max_mode = _sample_int_config_value_at_least(
+            rng,
+            config,
+            name="max_mode",
+            default=16,
+            minimum=min_mode,
+        )
+
+    else:
+        max_mode = _sample_int_config_value(
+            rng,
+            config,
+            name="max_mode",
+            default=16,
+        )
+
+    amplitude = _sample_float_config_value(
+        rng,
+        config,
+        name="amplitude",
+        default=0.5,
+    )
+
+    mean = _sample_float_config_value(
+        rng,
+        config,
+        name="mean",
+        default=0.0,
+    )
+
+    spectral_decay = _sample_float_config_value(
+        rng,
+        config,
+        name="spectral_decay",
+        default=1.0,
+    )
+
+    return {
+        "min_mode": min_mode,
+        "max_mode": max_mode,
+        "amplitude": amplitude,
+        "mean": mean,
+        "spectral_decay": spectral_decay,
+    }
+
+
 def sample_initial_condition(
     *,
     grid: PeriodicGrid1D,
@@ -653,63 +823,72 @@ def sample_initial_condition(
         )
 
     if kind == "random_fourier":
-        min_mode = _sample_int_config_value(
-            rng,
-            config,
-            name="min_mode",
-            default=1,
-        )
+        excluded_domain_raw = config.get("exclude_domain")
 
-        if bool(
-            config.get(
-                "enforce_min_le_max",
-                False,
-            )
+        if excluded_domain_raw is not None and not isinstance(
+            excluded_domain_raw,
+            Mapping,
         ):
-            max_mode = _sample_int_config_value_at_least(
+            raise ValueError("random_fourier.exclude_domain " "must be a mapping.")
+
+        excluded_domain = (
+            dict(excluded_domain_raw) if excluded_domain_raw is not None else None
+        )
+
+        max_sampling_attempts = int(
+            config.get(
+                "max_sampling_attempts",
+                10_000,
+            )
+        )
+
+        if max_sampling_attempts <= 0:
+            raise ValueError("max_sampling_attempts must be positive.")
+
+        parameters: dict[str, float | int] | None = None
+        sampling_attempts = 0
+
+        for attempt in range(1, max_sampling_attempts + 1):
+            candidate = _sample_random_fourier_parameters(
                 rng,
                 config,
-                name="max_mode",
-                default=16,
-                minimum=min_mode,
             )
 
-        else:
-            max_mode = _sample_int_config_value(
-                rng,
-                config,
-                name="max_mode",
-                default=16,
+            if excluded_domain is None or not _random_fourier_parameters_in_domain(
+                candidate,
+                excluded_domain,
+            ):
+                parameters = candidate
+                sampling_attempts = attempt
+                break
+
+        if parameters is None:
+            raise ValueError(
+                "Unable to sample a random-Fourier "
+                "parameter tuple outside exclude_domain "
+                f"after {max_sampling_attempts} attempts."
             )
-        amplitude = _sample_float_config_value(
-            rng,
-            config,
-            name="amplitude",
-            default=0.5,
-        )
-        mean = _sample_float_config_value(rng, config, name="mean", default=0.0)
-        spectral_decay = _sample_float_config_value(
-            rng, config, name="spectral_decay", default=1.0
-        )
+
+        metadata_parameters: dict[str, Any] = dict(parameters)
+
+        if "shell_name" in config:
+            metadata_parameters["shell_name"] = str(config["shell_name"])
+
+        if excluded_domain is not None:
+            metadata_parameters["sampling_attempts"] = int(sampling_attempts)
 
         return InitialConditionSample(
             values=random_fourier_field(
                 grid,
-                min_mode=min_mode,
-                max_mode=max_mode,
-                amplitude=amplitude,
-                mean=mean,
-                spectral_decay=spectral_decay,
+                min_mode=int(parameters["min_mode"]),
+                max_mode=int(parameters["max_mode"]),
+                amplitude=float(parameters["amplitude"]),
+                mean=float(parameters["mean"]),
+                spectral_decay=float(parameters["spectral_decay"]),
                 seed=seed,
             ),
             kind=kind,
-            parameters={
-                "min_mode": min_mode,
-                "max_mode": max_mode,
-                "amplitude": amplitude,
-                "mean": mean,
-                "spectral_decay": spectral_decay,
-            },
+            parameters=metadata_parameters,
         )
 
     if kind == "small_random_perturbation":
