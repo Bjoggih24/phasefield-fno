@@ -1,0 +1,174 @@
+{
+  "phase": "3A.1",
+  "status": "passed",
+  "support_levels": {
+    "s0": {
+      "dataset_path": "results/data/reported/allen_cahn/mixture_large.npz",
+      "declared_fourier_domain": {
+        "max_mode": [
+          8,
+          18
+        ],
+        "min_mode": [
+          1,
+          4
+        ],
+        "spectral_decay": [
+          0.8,
+          2.0
+        ]
+      },
+      "family_counts": {
+        "localized_bump": 70,
+        "multi_tanh_interfaces": 115,
+        "random_fourier": 151,
+        "smooth_random": 176
+      },
+      "n_test": 78,
+      "n_train": 358,
+      "n_trajectories": 512,
+      "n_validation": 76,
+      "non_fourier_max_abs_difference_vs_s0": 0.0,
+      "realized_fourier_ranges": {
+        "max_mode": [
+          8.0,
+          18.0
+        ],
+        "min_mode": [
+          1.0,
+          4.0
+        ],
+        "spectral_decay": [
+          0.8122048940332587,
+          1.9910770130048465
+        ]
+      }
+    },
+    "s1": {
+      "dataset_path": "results/data/formal_ladder/allen_cahn/support_s1.npz",
+      "declared_fourier_domain": {
+        "max_mode": [
+          8,
+          22
+        ],
+        "min_mode": [
+          1,
+          6
+        ],
+        "spectral_decay": [
+          0.6,
+          2.0
+        ]
+      },
+      "family_counts": {
+        "localized_bump": 70,
+        "multi_tanh_interfaces": 115,
+        "random_fourier": 151,
+        "smooth_random": 176
+      },
+      "n_test": 78,
+      "n_train": 358,
+      "n_trajectories": 512,
+      "n_validation": 76,
+      "non_fourier_max_abs_difference_vs_s0": 0.0,
+      "realized_fourier_ranges": {
+        "max_mode": [
+          8.0,
+          22.0
+        ],
+        "min_mode": [
+          1.0,
+          6.0
+        ],
+        "spectral_decay": [
+          0.6142390430388017,
+          1.9895898485056542
+        ]
+      }
+    },
+    "s2": {
+      "dataset_path": "results/data/formal_ladder/allen_cahn/support_s2.npz",
+      "declared_fourier_domain": {
+        "max_mode": [
+          8,
+          30
+        ],
+        "min_mode": [
+          1,
+          10
+        ],
+        "spectral_decay": [
+          0.4,
+          2.0
+        ]
+      },
+      "family_counts": {
+        "localized_bump": 70,
+        "multi_tanh_interfaces": 115,
+        "random_fourier": 151,
+        "smooth_random": 176
+      },
+      "n_test": 78,
+      "n_train": 358,
+      "n_trajectories": 512,
+      "n_validation": 76,
+      "non_fourier_max_abs_difference_vs_s0": 0.0,
+      "realized_fourier_ranges": {
+        "max_mode": [
+          8.0,
+          30.0
+        ],
+        "min_mode": [
+          1.0,
+          10.0
+        ],
+        "spectral_decay": [
+          0.4162731920443449,
+          1.9881026840064622
+        ]
+      }
+    },
+    "s3": {
+      "dataset_path": "results/data/formal_ladder/allen_cahn/support_s3.npz",
+      "declared_fourier_domain": {
+        "max_mode": [
+          8,
+          36
+        ],
+        "min_mode": [
+          1,
+          16
+        ],
+        "spectral_decay": [
+          0.2,
+          2.0
+        ]
+      },
+      "family_counts": {
+        "localized_bump": 70,
+        "multi_tanh_interfaces": 115,
+        "random_fourier": 151,
+        "smooth_random": 176
+      },
+      "n_test": 78,
+      "n_train": 358,
+      "n_trajectories": 512,
+      "n_validation": 76,
+      "non_fourier_max_abs_difference_vs_s0": 0.0,
+      "realized_fourier_ranges": {
+        "max_mode": [
+          8.0,
+          36.0
+        ],
+        "min_mode": [
+          1.0,
+          16.0
+        ],
+        "spectral_decay": [
+          0.21830734104988797,
+          1.98661551950727
+        ]
+      }
+    }
+  }
+}

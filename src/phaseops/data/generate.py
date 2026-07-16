@@ -429,6 +429,153 @@ def _sample_int_config_value(
     return int(rng.integers(low, high + 1))
 
 
+def _sample_int_config_value_at_least(
+    rng: np.random.Generator,
+    config: dict[str, Any],
+    *,
+    name: str,
+    default: int,
+    minimum: int,
+) -> int:
+    """Sample an integer config value constrained to be at least minimum.
+
+    This supports the same scalar, range, mapping, discrete-value, and
+    legacy min/max formats as _sample_int_config_value.
+    """
+    if minimum <= 0:
+        raise ValueError("minimum must be positive.")
+
+    if name not in config:
+        low = int(
+            config.get(
+                f"{name}_min",
+                default,
+            )
+        )
+
+        high = int(
+            config.get(
+                f"{name}_max",
+                low,
+            )
+        )
+
+        low = max(
+            low,
+            minimum,
+        )
+
+        if high < low:
+            raise ValueError(
+                f"{name} cannot satisfy the required minimum "
+                f"{minimum}; configured maximum is {high}."
+            )
+
+        return int(
+            rng.integers(
+                low,
+                high + 1,
+            )
+        )
+
+    spec = config[name]
+
+    if isinstance(spec, int):
+        value = int(spec)
+
+        if value < minimum:
+            raise ValueError(
+                f"{name}={value} is below the required " f"minimum {minimum}."
+            )
+
+        return value
+
+    if isinstance(spec, float):
+        value = int(spec)
+
+        if not np.isclose(
+            value,
+            spec,
+        ):
+            raise ValueError(f"{name} must be integer-valued.")
+
+        if value < minimum:
+            raise ValueError(
+                f"{name}={value} is below the required " f"minimum {minimum}."
+            )
+
+        return value
+
+    if isinstance(
+        spec,
+        list | tuple,
+    ):
+        if len(spec) != 2:
+            raise ValueError(f"{name} range must contain exactly two values.")
+
+        low = max(
+            int(spec[0]),
+            minimum,
+        )
+
+        high = int(spec[1])
+
+        if high < low:
+            raise ValueError(
+                f"{name} cannot satisfy the required minimum "
+                f"{minimum}; configured range is {spec!r}."
+            )
+
+        return int(
+            rng.integers(
+                low,
+                high + 1,
+            )
+        )
+
+    if not isinstance(
+        spec,
+        dict,
+    ):
+        raise ValueError(f"Invalid integer specification for {name!r}.")
+
+    if "values" in spec:
+        values = np.asarray(
+            spec["values"],
+            dtype=np.int64,
+        )
+
+        values = values[values >= minimum]
+
+        if values.size == 0:
+            raise ValueError(
+                f"{name}.values contains no value greater "
+                f"than or equal to {minimum}."
+            )
+
+        return int(rng.choice(values))
+
+    low = max(
+        int(spec["min"]),
+        minimum,
+    )
+
+    high = int(spec["max"])
+
+    if high < low:
+        raise ValueError(
+            f"{name} cannot satisfy the required minimum "
+            f"{minimum}; configured maximum is {high}."
+        )
+
+    return int(
+        rng.integers(
+            low,
+            high + 1,
+        )
+    )
+
+
 def sample_initial_condition(
     *,
     grid: PeriodicGrid1D,
@@ -506,8 +653,34 @@ def sample_initial_condition(
         )
 
     if kind == "random_fourier":
-        min_mode = _sample_int_config_value(rng, config, name="min_mode", default=1)
-        max_mode = _sample_int_config_value(rng, config, name="max_mode", default=16)
+        min_mode = _sample_int_config_value(
+            rng,
+            config,
+            name="min_mode",
+            default=1,
+        )
+
+        if bool(
+            config.get(
+                "enforce_min_le_max",
+                False,
+            )
+        ):
+            max_mode = _sample_int_config_value_at_least(
+                rng,
+                config,
+                name="max_mode",
+                default=16,
+                minimum=min_mode,
+            )
+
+        else:
+            max_mode = _sample_int_config_value(
+                rng,
+                config,
+                name="max_mode",
+                default=16,
+            )
         amplitude = _sample_float_config_value(
             rng,
             config,

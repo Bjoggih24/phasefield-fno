@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
+import pytest
 
 from phaseops.data.generate import (
     DataGenerationConfig,
@@ -12,6 +13,7 @@ from phaseops.data.generate import (
     summarize_dataset,
 )
 from phaseops.data.storage import load_trajectory_dataset, save_trajectory_dataset
+from phaseops.grids import PeriodicGrid1D
 
 
 def test_generate_small_allen_cahn_dataset() -> None:
@@ -377,3 +379,111 @@ def test_make_initial_condition_wrapper_returns_array() -> None:
     assert u0.shape == (grid.n,)
     np.testing.assert_allclose(u0, sample.values)
     assert sample.kind == "random_fourier"
+
+
+def test_ordered_fourier_modes_handle_overlapping_ranges() -> None:
+    grid = PeriodicGrid1D(
+        n=128,
+        length=1.0,
+    )
+
+    config = {
+        "kind": "random_fourier",
+        "min_mode": [1, 16],
+        "max_mode": [8, 36],
+        "enforce_min_le_max": True,
+        "amplitude": [0.15, 0.70],
+        "mean": [-0.20, 0.20],
+        "spectral_decay": [0.2, 2.0],
+    }
+
+    for seed in range(200):
+        sample = sample_initial_condition(
+            grid=grid,
+            equation="allen_cahn",
+            epsilon=0.05,
+            config=config,
+            seed=seed,
+        )
+
+        parameters = sample.parameters
+
+        assert parameters["min_mode"] <= parameters["max_mode"]
+
+        assert 1 <= parameters["min_mode"] <= 16
+        assert 8 <= parameters["max_mode"] <= 36
+        assert np.isfinite(sample.values).all()
+
+
+def test_ordered_fourier_sampling_preserves_safe_config_behavior() -> None:
+    grid = PeriodicGrid1D(
+        n=128,
+        length=1.0,
+    )
+
+    original_config = {
+        "kind": "random_fourier",
+        "min_mode": [1, 4],
+        "max_mode": [8, 18],
+        "amplitude": [0.15, 0.70],
+        "mean": [-0.20, 0.20],
+        "spectral_decay": [0.8, 2.0],
+    }
+
+    ordered_config = {
+        **original_config,
+        "enforce_min_le_max": True,
+    }
+
+    for seed in range(50):
+        original = sample_initial_condition(
+            grid=grid,
+            equation="allen_cahn",
+            epsilon=0.05,
+            config=original_config,
+            seed=seed,
+        )
+
+        ordered = sample_initial_condition(
+            grid=grid,
+            equation="allen_cahn",
+            epsilon=0.05,
+            config=ordered_config,
+            seed=seed,
+        )
+
+        np.testing.assert_array_equal(
+            original.values,
+            ordered.values,
+        )
+
+        assert original.parameters == ordered.parameters
+
+
+def test_ordered_fourier_sampling_rejects_impossible_range() -> None:
+    grid = PeriodicGrid1D(
+        n=128,
+        length=1.0,
+    )
+
+    config = {
+        "kind": "random_fourier",
+        "min_mode": 20,
+        "max_mode": [8, 18],
+        "enforce_min_le_max": True,
+        "amplitude": 0.5,
+        "mean": 0.0,
+        "spectral_decay": 1.0,
+    }
+
+    with pytest.raises(
+        ValueError,
+        match="cannot satisfy",
+    ):
+        sample_initial_condition(
+            grid=grid,
+            equation="allen_cahn",
+            epsilon=0.05,
+            config=config,
+            seed=123,
+        )
