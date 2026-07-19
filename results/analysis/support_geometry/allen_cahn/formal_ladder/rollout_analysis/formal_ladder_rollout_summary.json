@@ -1,0 +1,133 @@
+{
+  "best_support_by_shell_final_error": [
+    {
+      "distance_median": 0.740888968007738,
+      "final_error_mean": 0.00165659033675,
+      "final_error_median": 0.001543426435007,
+      "final_error_q95": 0.002844299375084,
+      "shell": "a0",
+      "support_level": "s1"
+    },
+    {
+      "distance_median": 0.785625487754144,
+      "final_error_mean": 0.002276989110858,
+      "final_error_median": 0.002068431412569,
+      "final_error_q95": 0.004358374684791,
+      "shell": "a1",
+      "support_level": "s1"
+    },
+    {
+      "distance_median": 1.18960950946015,
+      "final_error_mean": 0.005148268947127,
+      "final_error_median": 0.004520039338431,
+      "final_error_q95": 0.00985147987428,
+      "shell": "a2",
+      "support_level": "s2"
+    },
+    {
+      "distance_median": 2.267916729456945,
+      "final_error_mean": 0.007500839366243,
+      "final_error_median": 0.004677195815401,
+      "final_error_q95": 0.02323102215734,
+      "shell": "a3",
+      "support_level": "s2"
+    },
+    {
+      "distance_median": 13.317140774967488,
+      "final_error_mean": 0.011626960059538,
+      "final_error_median": 0.005899144291504,
+      "final_error_q95": 0.034991940191588,
+      "shell": "a4",
+      "support_level": "s2"
+    }
+  ],
+  "best_support_by_shell_time_mean_error": [
+    {
+      "distance_median": 0.740888968007738,
+      "shell": "a0",
+      "support_level": "s1",
+      "time_mean_error_mean": 0.000920022301451,
+      "time_mean_error_q95": 0.001556115534086
+    },
+    {
+      "distance_median": 0.785625487754144,
+      "shell": "a1",
+      "support_level": "s1",
+      "time_mean_error_mean": 0.001514735885211,
+      "time_mean_error_q95": 0.002897876868457
+    },
+    {
+      "distance_median": 1.18960950946015,
+      "shell": "a2",
+      "support_level": "s2",
+      "time_mean_error_mean": 0.004045321361439,
+      "time_mean_error_q95": 0.008874551574297
+    },
+    {
+      "distance_median": 2.267916729456945,
+      "shell": "a3",
+      "support_level": "s2",
+      "time_mean_error_mean": 0.011615218832749,
+      "time_mean_error_q95": 0.035687097323873
+    },
+    {
+      "distance_median": 4.935013167897088,
+      "shell": "a4",
+      "support_level": "s3",
+      "time_mean_error_mean": 0.038605985747105,
+      "time_mean_error_q95": 0.113437123769865
+    }
+  ],
+  "distance_error_correlations_by_support": [
+    {
+      "n": 640,
+      "spearman_final_error": 0.900653321907524,
+      "spearman_max_over_time_error": 0.908113652010869,
+      "spearman_time_mean_error": 0.912706726578922,
+      "support_level": "s0"
+    },
+    {
+      "n": 640,
+      "spearman_final_error": 0.819189087986055,
+      "spearman_max_over_time_error": 0.832531741410502,
+      "spearman_time_mean_error": 0.848410915309852,
+      "support_level": "s1"
+    },
+    {
+      "n": 640,
+      "spearman_final_error": 0.43958434041587,
+      "spearman_max_over_time_error": 0.766549295774648,
+      "spearman_time_mean_error": 0.795099948364132,
+      "support_level": "s2"
+    },
+    {
+      "n": 640,
+      "spearman_final_error": 0.377559088279024,
+      "spearman_max_over_time_error": 0.706390213355013,
+      "spearman_time_mean_error": 0.729552928596017,
+      "support_level": "s3"
+    }
+  ],
+  "n_adjacent_comparisons": 15,
+  "n_rollout_seed_rows": 7680,
+  "n_seed_averaged_trajectory_rows": 2560,
+  "n_support_seed_shell_groups": 60,
+  "n_support_shell_groups": 20,
+  "phase": "3C.1",
+  "primary_distance": "support_distance_knn_mean",
+  "selection_status": "Formal error and frozen-distance tables created; inferential reliability analysis not yet fitted.",
+  "shells": [
+    "a0",
+    "a1",
+    "a2",
+    "a3",
+    "a4"
+  ],
+  "status": "complete",
+  "support_levels": [
+    "s0",
+    "s1",
+    "s2",
+    "s3"
+  ]
+}
