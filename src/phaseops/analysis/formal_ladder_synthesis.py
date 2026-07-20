@@ -155,6 +155,39 @@ def synthesize_breakpoint_evidence(
         ),
     )
 
+    duplicate_target_column = "target_column_bootstrap"
+
+    if duplicate_target_column in result.columns:
+        has_bootstrap_target = result[duplicate_target_column].notna()
+
+        mismatch = has_bootstrap_target & ~result["target_column"].astype(str).eq(
+            result[duplicate_target_column].astype(str)
+        )
+
+        if mismatch.any():
+            mismatched_rows = result.loc[
+                mismatch,
+                [
+                    "support_level",
+                    "target",
+                    "target_column",
+                    duplicate_target_column,
+                ],
+            ]
+
+            raise ValueError(
+                "Comparison and bootstrap target columns disagree:\n"
+                + mismatched_rows.to_string(index=False)
+            )
+
+        result = result.drop(
+            columns=[
+                duplicate_target_column,
+            ]
+        )
+
+    result = result.copy()
+
     evidence_classes: list[str] = []
     interpretations: list[str] = []
     reportable: list[bool] = []

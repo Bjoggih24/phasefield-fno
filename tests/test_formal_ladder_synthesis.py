@@ -72,6 +72,7 @@ def _bootstrap_fixture() -> pd.DataFrame:
                 "steepening_fraction": 0.0,
                 "segment_boundary_contact_fraction": 0.0,
                 "interior_fifteen_percent_fraction": 1.0,
+                "target_column": "error",
             },
             {
                 "support_level": "s1",
@@ -87,6 +88,7 @@ def _bootstrap_fixture() -> pd.DataFrame:
                 "steepening_fraction": 0.05,
                 "segment_boundary_contact_fraction": 0.0,
                 "interior_fifteen_percent_fraction": 0.95,
+                "target_column": "error",
             },
             {
                 "support_level": "s2",
@@ -102,6 +104,7 @@ def _bootstrap_fixture() -> pd.DataFrame:
                 "steepening_fraction": 0.98,
                 "segment_boundary_contact_fraction": 0.60,
                 "interior_fifteen_percent_fraction": 0.05,
+                "target_column": "error",
             },
         ]
     )
@@ -144,6 +147,8 @@ def test_synthesis_assigns_expected_evidence_classes() -> None:
         ]
         == "linear_preferred"
     )
+
+    assert "target_column_bootstrap" not in result.columns
 
 
 def test_selected_segment_requires_bootstrap_results() -> None:
