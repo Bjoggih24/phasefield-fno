@@ -16,12 +16,17 @@ from phaseops.data.generate import (
 from phaseops.data.storage import (
     load_trajectory_dataset,
 )
+from phaseops.paths import DEFAULT_PATHS
 
 SUPPORT_PATHS: dict[str, Path] = {
-    "s0": Path("results/data/reported/allen_cahn/" "mixture_large.npz"),
-    "s1": Path("results/data/formal_ladder/allen_cahn/" "support_s1.npz"),
-    "s2": Path("results/data/formal_ladder/allen_cahn/" "support_s2.npz"),
-    "s3": Path("results/data/formal_ladder/allen_cahn/" "support_s3.npz"),
+    "s0": DEFAULT_PATHS.artifacts_root
+    / "datasets/allen_cahn/reported/mixture_large.npz",
+    "s1": DEFAULT_PATHS.artifacts_root
+    / "datasets/allen_cahn/support_ladder/support_s1.npz",
+    "s2": DEFAULT_PATHS.artifacts_root
+    / "datasets/allen_cahn/support_ladder/support_s2.npz",
+    "s3": DEFAULT_PATHS.artifacts_root
+    / "datasets/allen_cahn/support_ladder/support_s3.npz",
 }
 
 
@@ -52,9 +57,9 @@ FOURIER_DOMAINS: dict[
 }
 
 
-OUTPUT_PATH = Path(
-    "results/analysis/support_geometry/allen_cahn/"
-    "formal_ladder/support_level_audit.json"
+OUTPUT_PATH = (
+    DEFAULT_PATHS.results_root
+    / "support_geometry/allen_cahn/support_ladder/geometry/support_level_audit.json"
 )
 
 

@@ -1,5 +1,5 @@
 equation: cahn_hilliard
-output_path: results/data/ood/cahn_hilliard/epsilon_low.npz
+output_path: artifacts/datasets/cahn_hilliard/ood/epsilon_low.npz
 seed: 2102
 n_trajectories: 64
 

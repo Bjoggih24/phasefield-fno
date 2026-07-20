@@ -10,6 +10,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from phaseops.paths import DEFAULT_PATHS
+
 DEVELOPMENT_COMMIT = "454b6bbebdb2970c82f2b54286e652b45cba61d2"
 
 PRIMARY_CANDIDATE_KEY = "reduced__family__raw_knn_mean"
@@ -35,7 +37,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--analysis-root",
         type=Path,
-        default=Path("results/analysis/support_geometry/allen_cahn"),
+        default=(
+            DEFAULT_PATHS.results_root / "support_geometry/allen_cahn/metric_selection"
+        ),
     )
 
     parser.add_argument(
@@ -100,8 +104,8 @@ def main() -> None:
     args = parse_args()
 
     root = args.analysis_root
-    candidate_dir = root / "metric_candidates"
-    comparison_dir = root / "metric_comparison"
+    candidate_dir = root / "candidates"
+    comparison_dir = root / "comparison"
 
     output_path = (
         args.output_path

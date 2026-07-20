@@ -12,8 +12,10 @@ from typing import Any
 
 import yaml
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_REGISTRY = REPO_ROOT / "configs" / "studies" / "registry.yaml"
+from phaseops.paths import DEFAULT_PATHS
+
+REPO_ROOT = DEFAULT_PATHS.repo_root
+DEFAULT_REGISTRY = DEFAULT_PATHS.configs_root / "studies" / "registry.yaml"
 PLAN_SECTIONS = ("generation", "training", "evaluation", "comparison", "analysis")
 
 

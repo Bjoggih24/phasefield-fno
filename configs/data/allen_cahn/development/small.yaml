@@ -1,5 +1,5 @@
 equation: allen_cahn
-output_path: results/data/development/allen_cahn/small.npz
+output_path: artifacts/datasets/allen_cahn/development/small.npz
 seed: 123
 n_trajectories: 16
 

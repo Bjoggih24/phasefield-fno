@@ -1,5 +1,5 @@
-dataset_path: results/data/reported/cahn_hilliard/mixture_large.npz
-output_dir: results/models/reported/cahn_hilliard/residual_fno
+dataset_path: artifacts/datasets/cahn_hilliard/reported/mixture_large.npz
+output_dir: artifacts/checkpoints/reported/cahn_hilliard/residual_fno
 seed: 6102
 device: auto
 

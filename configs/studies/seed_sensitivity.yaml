@@ -12,17 +12,17 @@ seeds:
 reported_seed_reuse:
   allen_cahn:
     seed: 5101
-    checkpoint_root: results/models/reported/allen_cahn/residual_fno
+    checkpoint_root: artifacts/checkpoints/reported/allen_cahn/residual_fno
   cahn_hilliard:
     seed: 6102
-    checkpoint_root: results/models/reported/cahn_hilliard/residual_fno
+    checkpoint_root: artifacts/checkpoints/reported/cahn_hilliard/residual_fno
 data:
   training:
-    - results/data/reported/allen_cahn/mixture_large.npz
-    - results/data/reported/cahn_hilliard/mixture_large.npz
+    - artifacts/datasets/allen_cahn/reported/mixture_large.npz
+    - artifacts/datasets/cahn_hilliard/reported/mixture_large.npz
   evaluation:
-    - results/data/ood/allen_cahn/initial_conditions.npz
-    - results/data/ood/cahn_hilliard/initial_conditions.npz
+    - artifacts/datasets/allen_cahn/ood/initial_conditions.npz
+    - artifacts/datasets/cahn_hilliard/ood/initial_conditions.npz
 config_sets:
   training:
     - configs/training/allen_cahn/seed_sensitivity/*.yaml
@@ -35,14 +35,14 @@ runners:
   evaluation: scripts/evaluate_fno_rollout.py
 methods:
   allen_cahn_residual:
-    rollout_root: results/evaluations/rollouts/seed_sensitivity/allen_cahn
+    rollout_root: artifacts/rollouts/seed_sensitivity/allen_cahn
   cahn_hilliard_residual:
-    rollout_root: results/evaluations/rollouts/seed_sensitivity/cahn_hilliard
+    rollout_root: artifacts/rollouts/seed_sensitivity/cahn_hilliard
 resume_policy:
   training: skip_if_best_model_exists
   evaluation: skip_if_rollout_summary_exists
 canonical_outputs:
-  - results/evaluations/rollouts/seed_sensitivity/summary_by_seed.csv
-  - results/evaluations/rollouts/seed_sensitivity/summary_mean_std.csv
+  - results/seed_sensitivity/rollouts/summary_by_seed.csv
+  - results/seed_sensitivity/rollouts/summary_mean_std.csv
 notes:
   - The reported baseline checkpoint supplies the first effective seed for each equation and is not copied.

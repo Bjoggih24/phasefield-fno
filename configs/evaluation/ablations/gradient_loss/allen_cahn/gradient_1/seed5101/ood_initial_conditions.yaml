@@ -1,6 +1,6 @@
-dataset_path: results/data/ood/allen_cahn/initial_conditions.npz
-checkpoint_path: results/models/ablations/gradient_loss/allen_cahn/gradient_1/seed5101/best_model.pt
-output_dir: results/evaluations/rollouts/ablations/gradient_loss/allen_cahn/gradient_1/seed5101/ood_initial_conditions
+dataset_path: artifacts/datasets/allen_cahn/ood/initial_conditions.npz
+checkpoint_path: artifacts/checkpoints/ablations/gradient_loss/allen_cahn/gradient_1/seed5101/best_model.pt
+output_dir: artifacts/rollouts/ablations/gradient_loss/allen_cahn/gradient_1/seed5101/ood_initial_conditions
 device: auto
 split: all
 n_examples: 100000

@@ -1,5 +1,5 @@
 equation: allen_cahn
-output_path: results/data/ood/allen_cahn/epsilon_high.npz
+output_path: artifacts/datasets/allen_cahn/ood/epsilon_high.npz
 seed: 1201
 n_trajectories: 64
 

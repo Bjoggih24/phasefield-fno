@@ -1,0 +1,13 @@
+dataset_path: artifacts/datasets/allen_cahn/support_ladder/shells/shell_a2.npz
+checkpoint_path: artifacts/checkpoints/support_ladder/allen_cahn/support_s1/seed5102/best_model.pt
+output_dir: artifacts/rollouts/support_ladder/allen_cahn/support_s1/seed5102/shell_a2
+device: auto
+split: all
+n_examples: 100000
+max_plots: 0
+prediction_mode: auto
+mass_projection: false
+one_step:
+  include_x: true
+  include_epsilon: true
+  include_mobility: false

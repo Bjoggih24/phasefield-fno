@@ -8,14 +8,14 @@ high-frequency initial spectral power.
 Example, one rollout:
     python scripts/analyze_rollout_failure_modes.py \
         --rollout-dir \
-            results/evaluations/rollouts/reported/allen_cahn/ood_initial_conditions \
-        --dataset-path results/data/ood/allen_cahn/initial_conditions.npz
+            artifacts/rollouts/reported/allen_cahn/ood_initial_conditions \
+        --dataset-path artifacts/datasets/allen_cahn/ood/initial_conditions.npz
 
 Example, all residual rollout folders:
     python scripts/analyze_rollout_failure_modes.py \
         --analyze-all \
-        --rollouts-root results/evaluations/rollouts/reported \
-        --data-root results/data
+        --rollouts-root artifacts/rollouts/reported \
+        --data-root artifacts/datasets
 """
 
 from __future__ import annotations
@@ -29,6 +29,7 @@ import numpy as np
 import pandas as pd
 
 from phaseops.data.storage import load_trajectory_dataset
+from phaseops.paths import DEFAULT_PATHS
 
 
 def parse_args() -> argparse.Namespace:
@@ -59,7 +60,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--rollouts-root",
         type=Path,
-        default=Path("results/evaluations/rollouts/reported"),
+        default=DEFAULT_PATHS.artifacts_root / "rollouts/reported",
         help="Root directory containing rollout result folders.",
     )
     parser.add_argument(
@@ -67,7 +68,7 @@ def parse_args() -> argparse.Namespace:
         "--raw-root",
         dest="data_root",
         type=Path,
-        default=Path("results/data"),
+        default=DEFAULT_PATHS.artifacts_root / "datasets",
         help="Root directory containing reported, OOD, and development datasets.",
     )
     parser.add_argument(
@@ -75,7 +76,7 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=None,
         help=(
-            "Output directory. Defaults to results/analysis/failure_modes "
+            "Output directory. Defaults to results/failure_analysis "
             "for --analyze-all, or its single-run area for one rollout."
         ),
     )
@@ -111,11 +112,11 @@ def infer_dataset_path(rollout_dir: Path, data_root: Path) -> Path:
 
     Examples
     --------
-    results/evaluations/rollouts/reported/allen_cahn/id
-        -> results/data/reported/allen_cahn/mixture_large.npz
+    artifacts/rollouts/reported/allen_cahn/id
+        -> artifacts/datasets/allen_cahn/reported/mixture_large.npz
 
-    results/evaluations/rollouts/reported/cahn_hilliard/ood_initial_conditions
-        -> results/data/ood/cahn_hilliard/initial_conditions.npz
+    artifacts/rollouts/reported/cahn_hilliard/ood_initial_conditions
+        -> artifacts/datasets/cahn_hilliard/ood/initial_conditions.npz
     """
     equation = rollout_dir.parent.name
     name = rollout_dir.name
@@ -479,7 +480,7 @@ def find_rollout_dirs(rollouts_root: Path) -> list[Path]:
 
 def analyze_all(args: argparse.Namespace) -> None:
     """Analyze all rollout folders under args.rollouts_root."""
-    output_root = args.output_dir or Path("results/analysis/failure_modes")
+    output_root = args.output_dir or DEFAULT_PATHS.results_root / "failure_analysis"
     combined_output_dir = output_root / "combined"
     runs_output_dir = output_root / "runs"
     output_root.mkdir(parents=True, exist_ok=True)
@@ -604,7 +605,8 @@ def main() -> None:
     output_dir = args.output_dir
     if output_dir is None:
         output_dir = (
-            Path("results/analysis/failure_modes/single")
+            DEFAULT_PATHS.results_root
+            / "failure_analysis/single"
             / args.rollout_dir.parent.name
             / args.rollout_dir.name
         )

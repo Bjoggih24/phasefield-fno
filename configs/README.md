@@ -29,9 +29,9 @@ python scripts/generate_data.py \
 ```
 
 `reported/` holds canonical baseline data definitions, `ood/` the fixed stress
-sets, `formal_ladder/` the S1--S3 supports and A0--A4 shells, and
-`development/` small checks. Existing `training_data_audit/` path literals are
-legacy locations for the training-support study.
+sets, `support_ladder/` the S1--S3 supports and A0--A4 shells,
+`training_support/` the same-support and widened-support datasets, and
+`development/` small checks.
 
 ## Training configs
 
@@ -112,10 +112,10 @@ replacement commands are preserved in the
 | Support metric selection | [support_metric_selection.yaml](studies/support_metric_selection.yaml) |
 | Formal support ladder | [support_ladder.yaml](studies/support_ladder.yaml) |
 
-## Legacy path aliases
+## Stable paths
 
-Current paths retain `training_data_audit`, `tier_a`, and `tier_b`. Their stable
-human-facing names are `training_support`, `primary_combination_candidates`,
-and `interaction_combination_candidates`, respectively. See
-[the naming guide](../docs/naming.md); do not rewrite path values until the
-atomic path migration.
+Config directories use the same stable study components as artifact and result
+paths: `training_support`, `primary_combination_candidates`,
+`interaction_combination_candidates`, and `support_ladder`. Historical
+locations and byte-level provenance are recorded in the
+[path-migration ledger](../docs/path_migration.md).

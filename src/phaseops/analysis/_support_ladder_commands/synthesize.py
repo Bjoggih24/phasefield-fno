@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 from typing import Any
 
 import pandas as pd
@@ -14,14 +13,17 @@ from phaseops.analysis.formal_ladder_synthesis import (
     STRONG_THRESHOLDS,
     synthesize_breakpoint_evidence,
 )
+from phaseops.paths import DEFAULT_PATHS
 
-ROOT = Path(
-    "results/analysis/support_geometry/" "allen_cahn/formal_ladder/" "rollout_analysis"
-)
+RESULT_ROOT = DEFAULT_PATHS.results_root / "support_geometry/allen_cahn/support_ladder"
 
-BREAKPOINT_ROOT = ROOT / "inference" / "breakpoints"
+ROLLOUT_ROOT = RESULT_ROOT / "rollouts"
 
-OUTPUT_DIR = ROOT / "synthesis"
+ADJUSTED_ROOT = RESULT_ROOT / "breakpoints/shell_adjusted"
+
+BOOTSTRAP_ROOT = RESULT_ROOT / "breakpoints/bootstrap"
+
+OUTPUT_DIR = RESULT_ROOT / "synthesis"
 
 
 def records(
@@ -42,27 +44,27 @@ def main() -> None:
     )
 
     comparison = pd.read_csv(
-        BREAKPOINT_ROOT / "shell_adjusted_breakpoint_model_comparison.csv",
+        ADJUSTED_ROOT / "shell_adjusted_breakpoint_model_comparison.csv",
         low_memory=False,
     )
 
     bootstrap = pd.read_csv(
-        BREAKPOINT_ROOT / "shell_adjusted_breakpoint_bootstrap_summary.csv",
+        BOOTSTRAP_ROOT / "shell_adjusted_breakpoint_bootstrap_summary.csv",
         low_memory=False,
     )
 
     final_error_matrix = pd.read_csv(
-        ROOT / "final_error_mean_matrix.csv",
+        ROLLOUT_ROOT / "final_error_mean_matrix.csv",
         index_col=0,
     )
 
     maximum_error_matrix = pd.read_csv(
-        ROOT / "max_over_time_error_matrix.csv",
+        ROLLOUT_ROOT / "max_over_time_error_matrix.csv",
         index_col=0,
     )
 
     correlations = pd.read_csv(
-        ROOT / "distance_error_correlations_by_support.csv",
+        ROLLOUT_ROOT / "distance_error_correlations_by_support.csv",
         low_memory=False,
     )
 
@@ -175,7 +177,7 @@ def main() -> None:
         ),
     }
 
-    summary_path = OUTPUT_DIR / "formal_ladder_support_geometry_summary.json"
+    summary_path = OUTPUT_DIR / "support_ladder_synthesis_summary.json"
 
     summary_path.write_text(
         json.dumps(

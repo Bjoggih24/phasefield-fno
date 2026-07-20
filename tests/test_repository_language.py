@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SMALL_TEXT_SUFFIXES = {".json", ".md", ".py", ".sh", ".toml", ".yaml", ".yml"}
+SMALL_TEXT_SUFFIXES = {".md", ".py", ".sh", ".toml", ".yaml", ".yml"}
 MAX_TEXT_SIZE = 1_000_000
 FORBIDDEN = re.compile(
     r"Phase "
@@ -20,6 +20,14 @@ FORBIDDEN = re.compile(
     r"[1-7]|Tier "
     r"[AB]",
     flags=re.MULTILINE,
+)
+FORBIDDEN_PATHS = re.compile(
+    r"results/(?:data|models|evaluations/rollouts|analysis)"
+    r"|training_data_audit"
+    r"|/data_support/"
+    r"|/tier_a/"
+    r"|/tier_b/"
+    r"|/formal_ladder/"
 )
 
 
@@ -35,29 +43,37 @@ def _active_files() -> list[Path]:
             and path.stat().st_size <= MAX_TEXT_SIZE
         )
 
-    paths.extend(
-        [
-            REPO_ROOT / "README.md",
-            REPO_ROOT / "results" / "README.md",
-            REPO_ROOT / "docs" / "naming.md",
-            REPO_ROOT / "docs" / "studies.md",
-            REPO_ROOT / "docs" / "reproduction.md",
-        ]
-    )
+    paths.append(REPO_ROOT / "README.md")
+    paths.extend((REPO_ROOT / "docs").rglob("*.md"))
+    paths.extend((REPO_ROOT / "results").rglob("README.md"))
     return sorted(set(paths))
 
 
 def test_active_text_uses_stable_research_language() -> None:
     failures: list[str] = []
-    audit_script = REPO_ROOT / "scripts" / "audit_repository.py"
+    excluded_files = {
+        REPO_ROOT / "scripts" / "audit_repository.py",
+        REPO_ROOT / "docs" / "script_retirement.md",
+    }
+    historical_naming = REPO_ROOT / "docs" / "naming.md"
 
     for path in _active_files():
-        if path == audit_script or "docs/repository_audit" in path.as_posix():
+        relative = path.relative_to(REPO_ROOT).as_posix()
+        if (
+            path in excluded_files
+            or relative.startswith("docs/repository_audit/")
+            or relative.startswith("docs/path_migration.")
+            or path.name.startswith("resume_")
+        ):
             continue
         text = path.read_text(encoding="utf-8")
-        for match in FORBIDDEN.finditer(text):
-            line = text.count("\n", 0, match.start()) + 1
-            failures.append(f"{path.relative_to(REPO_ROOT)}:{line}: {match.group(0)}")
+        patterns = (
+            (FORBIDDEN,) if path == historical_naming else (FORBIDDEN, FORBIDDEN_PATHS)
+        )
+        for pattern in patterns:
+            for match in pattern.finditer(text):
+                line = text.count("\n", 0, match.start()) + 1
+                failures.append(f"{relative}:{line}: {match.group(0)}")
 
     assert not failures, "Obsolete active language:\n" + "\n".join(failures)
 

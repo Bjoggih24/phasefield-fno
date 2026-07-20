@@ -36,6 +36,7 @@ from phaseops.analysis.support_pipeline import (
     fit_family_conditioned_support_models,
     score_feature_table_against_family_support,
 )
+from phaseops.paths import DEFAULT_PATHS
 
 EVALUATION_FEATURE_FILES: tuple[str, ...] = (
     "id",
@@ -52,7 +53,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--analysis-root",
         type=Path,
-        default=Path("results/analysis/support_geometry/allen_cahn"),
+        default=(
+            DEFAULT_PATHS.results_root / "support_geometry/allen_cahn/metric_selection"
+        ),
         help="Existing support-geometry analysis directory.",
     )
 
@@ -60,7 +63,7 @@ def parse_args() -> argparse.Namespace:
         "--output-dir",
         type=Path,
         default=None,
-        help=("Output directory. Defaults to " "<analysis-root>/metric_candidates."),
+        help=("Output directory. Defaults to " "<analysis-root>/candidates."),
     )
 
     parser.add_argument(
@@ -339,13 +342,11 @@ def main() -> None:
 
     analysis_root = args.analysis_root
     output_dir = (
-        args.output_dir
-        if args.output_dir is not None
-        else analysis_root / "metric_candidates"
+        args.output_dir if args.output_dir is not None else analysis_root / "candidates"
     )
 
     features_dir = analysis_root / "features"
-    rollouts_dir = analysis_root / "rollouts"
+    rollouts_dir = analysis_root / "rollout_geometry"
 
     geometry_summary_path = analysis_root / "support_geometry_summary.json"
 

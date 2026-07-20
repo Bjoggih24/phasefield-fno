@@ -1,5 +1,5 @@
 equation: cahn_hilliard
-output_path: results/data/reported/cahn_hilliard/mixture_large.npz
+output_path: artifacts/datasets/cahn_hilliard/reported/mixture_large.npz
 seed: 4002
 n_trajectories: 512
 

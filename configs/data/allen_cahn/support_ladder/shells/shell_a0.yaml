@@ -1,0 +1,35 @@
+equation: allen_cahn
+output_path: artifacts/datasets/allen_cahn/support_ladder/shells/shell_a0.npz
+seed: 4101
+n_trajectories: 128
+
+grid:
+  n: 128
+  length: 1.0
+
+solver:
+  dt: 1.0e-4
+  n_steps: 1000
+  save_every: 10
+
+params:
+  epsilon:
+    min: 0.035
+    max: 0.070
+    sampling: uniform
+  mobility: 1.0
+
+initial_condition:
+  kind: random_fourier
+  shell_name: a0
+  min_mode: [1, 4]
+  max_mode: [8, 18]
+  enforce_min_le_max: true
+  amplitude: [0.15, 0.70]
+  mean: [-0.20, 0.20]
+  spectral_decay: [0.8, 2.0]
+
+splits:
+  train: 0.70
+  val: 0.15
+  test: 0.15

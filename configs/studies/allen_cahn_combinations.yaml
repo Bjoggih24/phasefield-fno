@@ -9,65 +9,63 @@ question: >
 seeds: [5101, 5102, 5103]
 data:
   training:
-    - results/data/reported/allen_cahn/mixture_large.npz
-    - results/data/training_data_audit/allen_cahn/mixture_wide_ic_512.npz
+    - artifacts/datasets/allen_cahn/reported/mixture_large.npz
+    - artifacts/datasets/allen_cahn/training_support/mixture_wide_ic_512.npz
   evaluation:
-    - results/data/reported/allen_cahn/mixture_large.npz
-    - results/data/ood/allen_cahn/epsilon_low.npz
-    - results/data/ood/allen_cahn/epsilon_high.npz
-    - results/data/ood/allen_cahn/initial_conditions.npz
+    - artifacts/datasets/allen_cahn/reported/mixture_large.npz
+    - artifacts/datasets/allen_cahn/ood/epsilon_low.npz
+    - artifacts/datasets/allen_cahn/ood/epsilon_high.npz
+    - artifacts/datasets/allen_cahn/ood/initial_conditions.npz
 config_sets:
   training:
-    - configs/training/ablations/combined/allen_cahn/tier_a/**/*.yaml
-    - configs/training/ablations/combined/allen_cahn/tier_b/**/*.yaml
+    - configs/training/ablations/combined/allen_cahn/primary_combination_candidates/**/*.yaml
+    - configs/training/ablations/combined/allen_cahn/interaction_combination_candidates/**/*.yaml
   evaluation:
-    - configs/evaluation/ablations/combined/allen_cahn/tier_a/**/*.yaml
-    - configs/evaluation/ablations/combined/allen_cahn/tier_b/**/*.yaml
+    - configs/evaluation/ablations/combined/allen_cahn/primary_combination_candidates/**/*.yaml
+    - configs/evaluation/ablations/combined/allen_cahn/interaction_combination_candidates/**/*.yaml
 runners:
   training: scripts/train_short_rollout_fno.py
   evaluation: scripts/evaluate_fno_rollout.py
 groups:
   primary_combination_candidates:
-    legacy_path_group: tier_a
     candidates:
       - original_k3_gradient_10
       - original_k3_pde_1e-6
       - wide_ic_k3
   interaction_combination_candidates:
-    legacy_path_group: tier_b
     candidates:
       - wide_ic_k3_pde_1e-6
       - wide_ic_k3_gradient_10
       - original_k3_gradient_10_pde_1e-6
 methods:
   baseline_original_512:
-    rollout_root: results/evaluations/rollouts/seed_sensitivity/allen_cahn
+    rollout_root: artifacts/rollouts/seed_sensitivity/allen_cahn
   gradient_10:
-    rollout_root: results/evaluations/rollouts/ablations/gradient_loss/allen_cahn/gradient_10
+    rollout_root: artifacts/rollouts/ablations/gradient_loss/allen_cahn/gradient_10
   pde_1e-6:
-    rollout_root: results/evaluations/rollouts/ablations/pde_residual/allen_cahn/pde_1e-6
+    rollout_root: artifacts/rollouts/ablations/pde_residual/allen_cahn/pde_1e-6
   short_rollout_k3:
-    rollout_root: results/evaluations/rollouts/ablations/short_rollout/allen_cahn/short_rollout_k3
+    rollout_root: artifacts/rollouts/ablations/short_rollout/allen_cahn/short_rollout_k3
   wide_ic_512:
-    rollout_root: results/evaluations/rollouts/ablations/data_support/allen_cahn/wide_ic_512
+    rollout_root: artifacts/rollouts/ablations/training_support/allen_cahn/wide_ic_512
   original_k3_gradient_10:
-    rollout_root: results/evaluations/rollouts/ablations/combined/allen_cahn/tier_a/original_k3_gradient_10
+    rollout_root: artifacts/rollouts/ablations/combined/allen_cahn/primary_combination_candidates/original_k3_gradient_10
   original_k3_pde_1e-6:
-    rollout_root: results/evaluations/rollouts/ablations/combined/allen_cahn/tier_a/original_k3_pde_1e-6
+    rollout_root: artifacts/rollouts/ablations/combined/allen_cahn/primary_combination_candidates/original_k3_pde_1e-6
   wide_ic_k3:
-    rollout_root: results/evaluations/rollouts/ablations/combined/allen_cahn/tier_a/wide_ic_k3
+    rollout_root: artifacts/rollouts/ablations/combined/allen_cahn/primary_combination_candidates/wide_ic_k3
   wide_ic_k3_pde_1e-6:
-    rollout_root: results/evaluations/rollouts/ablations/combined/allen_cahn/tier_b/wide_ic_k3_pde_1e-6
+    rollout_root: artifacts/rollouts/ablations/combined/allen_cahn/interaction_combination_candidates/wide_ic_k3_pde_1e-6
   wide_ic_k3_gradient_10:
-    rollout_root: results/evaluations/rollouts/ablations/combined/allen_cahn/tier_b/wide_ic_k3_gradient_10
+    rollout_root: artifacts/rollouts/ablations/combined/allen_cahn/interaction_combination_candidates/wide_ic_k3_gradient_10
   original_k3_gradient_10_pde_1e-6:
-    rollout_root: results/evaluations/rollouts/ablations/combined/allen_cahn/tier_b/original_k3_gradient_10_pde_1e-6
+    rollout_root: artifacts/rollouts/ablations/combined/allen_cahn/interaction_combination_candidates/original_k3_gradient_10_pde_1e-6
 comparisons:
   - name: primary_combination_candidates
     command: scripts/compare_rollout_methods.py
     equation: allen_cahn
     reference_method: baseline_original_512
-    output_dir: results/evaluations/comparisons/ablations/combined/allen_cahn/tier_a/tier_a_combinations
+    output_dir: results/ablations/allen_cahn/combined_methods/primary_combination_candidates
     methods:
       - baseline_original_512
       - gradient_10
@@ -81,7 +79,7 @@ comparisons:
     command: scripts/compare_rollout_methods.py
     equation: allen_cahn
     reference_method: baseline_original_512
-    output_dir: results/evaluations/comparisons/ablations/combined/allen_cahn/tier_b/tier_b_combinations
+    output_dir: results/ablations/allen_cahn/combined_methods/interaction_combination_candidates
     methods:
       - baseline_original_512
       - gradient_10
@@ -98,7 +96,7 @@ resume_policy:
   training: skip_if_best_model_exists
   evaluation: skip_if_rollout_summary_exists
 canonical_outputs:
-  - results/evaluations/comparisons/ablations/combined/allen_cahn/tier_a/tier_a_combinations/comparison_report_table.md
-  - results/evaluations/comparisons/ablations/combined/allen_cahn/tier_b/tier_b_combinations/comparison_report_table.md
+  - results/ablations/allen_cahn/combined_methods/primary_combination_candidates/comparison_report_table.md
+  - results/ablations/allen_cahn/combined_methods/interaction_combination_candidates/comparison_report_table.md
 notes:
   - Legacy path groups are retained only to locate current artifacts.

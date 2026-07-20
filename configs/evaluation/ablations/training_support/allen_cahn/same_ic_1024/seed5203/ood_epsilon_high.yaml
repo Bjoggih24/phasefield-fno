@@ -1,0 +1,14 @@
+dataset_path: artifacts/datasets/allen_cahn/ood/epsilon_high.npz
+checkpoint_path: artifacts/checkpoints/ablations/training_support/allen_cahn/same_ic_1024/seed5203/best_model.pt
+output_dir: artifacts/rollouts/ablations/training_support/allen_cahn/same_ic_1024/seed5203/ood_epsilon_high
+device: auto
+split: all
+n_examples: 100000
+max_plots: 0
+prediction_mode: auto
+mass_projection: false
+
+one_step:
+  include_x: true
+  include_epsilon: true
+  include_mobility: false

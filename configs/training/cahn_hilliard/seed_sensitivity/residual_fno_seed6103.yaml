@@ -1,5 +1,5 @@
-dataset_path: results/data/reported/cahn_hilliard/mixture_large.npz
-output_dir: results/models/seed_sensitivity/cahn_hilliard/residual_fno_seed6103
+dataset_path: artifacts/datasets/cahn_hilliard/reported/mixture_large.npz
+output_dir: artifacts/checkpoints/seed_sensitivity/cahn_hilliard/residual_fno_seed6103
 seed: 6103
 device: auto
 training:

@@ -45,12 +45,9 @@ report/sections/support_geometry_and_predictable_ood_failure.qmd
 *.h5
 *.hdf5
 
-# Curated experiment artifacts are versioned under results/
-!results/**/*.pt
-!results/**/*.pth
-!results/**/*.npz
-!results/**/*.h5
-!results/**/*.hdf5
+# Scientific artifacts are explicitly versioned in their stable locations.
+!artifacts/datasets/**/*.npz
+!artifacts/checkpoints/**/*.pt
 
 # Private / large notes
 extra.py

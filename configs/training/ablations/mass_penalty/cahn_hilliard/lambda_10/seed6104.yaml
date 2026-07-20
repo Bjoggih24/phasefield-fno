@@ -1,5 +1,5 @@
-dataset_path: results/data/reported/cahn_hilliard/mixture_large.npz
-output_dir: results/models/ablations/mass_penalty/cahn_hilliard/lambda_10/seed6104
+dataset_path: artifacts/datasets/cahn_hilliard/reported/mixture_large.npz
+output_dir: artifacts/checkpoints/ablations/mass_penalty/cahn_hilliard/lambda_10/seed6104
 seed: 6104
 device: auto
 

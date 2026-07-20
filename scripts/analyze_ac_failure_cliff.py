@@ -15,6 +15,7 @@ from phaseops.analysis.failure_cliff import (
 from phaseops.analysis.metric_comparison import (
     build_metric_long_table,
 )
+from phaseops.paths import DEFAULT_PATHS
 
 PRIMARY_CANDIDATE_KEY = "reduced__family__raw_knn_mean"
 
@@ -42,7 +43,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--analysis-root",
         type=Path,
-        default=Path("results/analysis/support_geometry/" "allen_cahn"),
+        default=(
+            DEFAULT_PATHS.results_root / "support_geometry/allen_cahn/metric_selection"
+        ),
     )
 
     parser.add_argument(
@@ -169,10 +172,12 @@ def main() -> None:
     args = parse_args()
 
     root = args.analysis_root
-    candidate_dir = root / "metric_candidates"
+    candidate_dir = root / "candidates"
 
     output_dir = (
-        args.output_dir if args.output_dir is not None else root / "failure_cliff"
+        args.output_dir
+        if args.output_dir is not None
+        else DEFAULT_PATHS.results_root / "support_geometry/allen_cahn/failure_boundary"
     )
 
     output_dir.mkdir(
@@ -331,7 +336,7 @@ def main() -> None:
         },
     }
 
-    summary_path = output_dir / "failure_cliff_summary.json"
+    summary_path = output_dir / "failure_boundary_summary.json"
 
     summary_path.write_text(
         json.dumps(

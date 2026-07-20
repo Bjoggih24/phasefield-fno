@@ -1,5 +1,5 @@
-dataset_path: results/data/reported/allen_cahn/mixture_large.npz
-output_dir: results/models/development/allen_cahn/direct_fno_smoke
+dataset_path: artifacts/datasets/allen_cahn/reported/mixture_large.npz
+output_dir: artifacts/checkpoints/development/allen_cahn/direct_fno_smoke
 seed: 5001
 device: auto
 

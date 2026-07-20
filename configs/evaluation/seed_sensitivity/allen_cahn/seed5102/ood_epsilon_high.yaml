@@ -1,6 +1,6 @@
-dataset_path: results/data/ood/allen_cahn/epsilon_high.npz
-checkpoint_path: results/models/seed_sensitivity/allen_cahn/residual_fno_seed5102/best_model.pt
-output_dir: results/evaluations/rollouts/seed_sensitivity/allen_cahn/seed5102/ood_epsilon_high
+dataset_path: artifacts/datasets/allen_cahn/ood/epsilon_high.npz
+checkpoint_path: artifacts/checkpoints/seed_sensitivity/allen_cahn/residual_fno_seed5102/best_model.pt
+output_dir: artifacts/rollouts/seed_sensitivity/allen_cahn/seed5102/ood_epsilon_high
 device: auto
 split: all
 n_examples: 100000

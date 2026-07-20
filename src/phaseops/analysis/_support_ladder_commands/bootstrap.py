@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 from typing import Any
 
 import pandas as pd
@@ -13,21 +12,18 @@ from phaseops.analysis._support_ladder_commands import emit as _emit
 from phaseops.analysis.formal_ladder_adjusted_breakpoint_bootstrap import (
     bootstrap_selected_adjusted_breakpoints,
 )
+from phaseops.paths import DEFAULT_PATHS
 
-ROOT = Path(
-    "results/analysis/support_geometry/"
-    "allen_cahn/formal_ladder/"
-    "rollout_analysis/inference/breakpoints"
+RESULT_ROOT = DEFAULT_PATHS.results_root / "support_geometry/allen_cahn/support_ladder"
+
+ROOT = RESULT_ROOT / "breakpoints/bootstrap"
+
+TRAJECTORY_PATH = RESULT_ROOT / "rollouts/support_ladder_rollouts_by_trajectory.csv"
+
+COMPARISON_PATH = (
+    RESULT_ROOT
+    / "breakpoints/shell_adjusted/shell_adjusted_breakpoint_model_comparison.csv"
 )
-
-TRAJECTORY_PATH = Path(
-    "results/analysis/support_geometry/"
-    "allen_cahn/formal_ladder/"
-    "rollout_analysis/"
-    "formal_ladder_rollouts_by_trajectory.csv"
-)
-
-COMPARISON_PATH = ROOT / "shell_adjusted_breakpoint_model_comparison.csv"
 
 
 def parse_args() -> argparse.Namespace:
@@ -79,6 +75,8 @@ def records(
 
 def main() -> None:
     args = parse_args()
+
+    ROOT.mkdir(parents=True, exist_ok=True)
 
     trajectories = pd.read_csv(
         TRAJECTORY_PATH,

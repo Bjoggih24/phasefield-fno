@@ -1,5 +1,5 @@
-dataset_path: results/data/reported/allen_cahn/mixture_large.npz
-output_dir: results/models/ablations/gradient_loss/allen_cahn/gradient_10/seed5103
+dataset_path: artifacts/datasets/allen_cahn/reported/mixture_large.npz
+output_dir: artifacts/checkpoints/ablations/gradient_loss/allen_cahn/gradient_10/seed5103
 seed: 5103
 device: auto
 

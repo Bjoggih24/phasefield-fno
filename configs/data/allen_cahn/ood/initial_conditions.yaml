@@ -1,5 +1,5 @@
 equation: allen_cahn
-output_path: results/data/ood/allen_cahn/initial_conditions.npz
+output_path: artifacts/datasets/allen_cahn/ood/initial_conditions.npz
 seed: 1301
 n_trajectories: 64
 

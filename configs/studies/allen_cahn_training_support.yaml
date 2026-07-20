@@ -12,55 +12,47 @@ seeds:
   widened_support_512: [5301, 5302, 5303]
 data:
   training:
-    - results/data/reported/allen_cahn/mixture_large.npz
-    - results/data/training_data_audit/allen_cahn/mixture_large_1024_same_ic.npz
-    - results/data/training_data_audit/allen_cahn/mixture_wide_ic_512.npz
+    - artifacts/datasets/allen_cahn/reported/mixture_large.npz
+    - artifacts/datasets/allen_cahn/training_support/mixture_large_1024_same_ic.npz
+    - artifacts/datasets/allen_cahn/training_support/mixture_wide_ic_512.npz
   evaluation:
-    - results/data/reported/allen_cahn/mixture_large.npz
-    - results/data/ood/allen_cahn/epsilon_low.npz
-    - results/data/ood/allen_cahn/epsilon_high.npz
-    - results/data/ood/allen_cahn/initial_conditions.npz
+    - artifacts/datasets/allen_cahn/reported/mixture_large.npz
+    - artifacts/datasets/allen_cahn/ood/epsilon_low.npz
+    - artifacts/datasets/allen_cahn/ood/epsilon_high.npz
+    - artifacts/datasets/allen_cahn/ood/initial_conditions.npz
 config_sets:
   generation:
-    - configs/data/allen_cahn/training_data_audit/*.yaml
+    - configs/data/allen_cahn/training_support/*.yaml
   training:
-    - configs/training/ablations/data_support/allen_cahn/**/*.yaml
+    - configs/training/ablations/training_support/allen_cahn/**/*.yaml
   evaluation:
-    - configs/evaluation/ablations/data_support/allen_cahn/**/*.yaml
+    - configs/evaluation/ablations/training_support/allen_cahn/**/*.yaml
 runners:
   generation: scripts/generate_data.py
   training: scripts/train_fno.py
   evaluation: scripts/evaluate_fno_rollout.py
 methods:
   baseline_original_512:
-    rollout_root: results/evaluations/rollouts/seed_sensitivity/allen_cahn
+    rollout_root: artifacts/rollouts/seed_sensitivity/allen_cahn
   gradient_10:
-    rollout_root: results/evaluations/rollouts/ablations/gradient_loss/allen_cahn/gradient_10
+    rollout_root: artifacts/rollouts/ablations/gradient_loss/allen_cahn/gradient_10
   same_ic_1024:
-    rollout_root: results/evaluations/rollouts/ablations/data_support/allen_cahn/same_ic_1024
+    rollout_root: artifacts/rollouts/ablations/training_support/allen_cahn/same_ic_1024
   wide_ic_512:
-    rollout_root: results/evaluations/rollouts/ablations/data_support/allen_cahn/wide_ic_512
+    rollout_root: artifacts/rollouts/ablations/training_support/allen_cahn/wide_ic_512
 comparison:
   command: scripts/compare_rollout_methods.py
   equation: allen_cahn
   reference_method: baseline_original_512
-  output_dir: results/evaluations/comparisons/ablations/data_support/allen_cahn/support_sweep_original512_same1024_wide512
+  output_dir: results/ablations/allen_cahn/training_support/support_sweep_original512_same1024_wide512
   methods: [baseline_original_512, gradient_10, same_ic_1024, wide_ic_512]
-legacy_aliases:
-  - stable_name: training_support
-    paths:
-      - configs/data/allen_cahn/training_data_audit
-      - configs/training/allen_cahn/training_data_audit
-      - configs/evaluation/training_data_audit/allen_cahn
-      - results/data/training_data_audit/allen_cahn
-      - results/models/training_data_audit/allen_cahn
-      - results/evaluations/rollouts/training_data_audit/allen_cahn
 resume_policy:
   training: skip_if_best_model_exists
   evaluation: skip_if_rollout_summary_exists
 canonical_outputs:
-  - results/evaluations/comparisons/ablations/data_support/allen_cahn/support_sweep_original512_same1024_wide512/comparison_report_table.md
-  - results/evaluations/comparisons/ablations/data_support/allen_cahn/support_sweep_original512_same1024_wide512/comparison_delta_vs_baseline_original_512.csv
-  - results/evaluations/diagnostics/ablations/data_support/allen_cahn/ood_initial_conditions_by_ic_kind
+  - results/ablations/allen_cahn/training_support/support_sweep_original512_same1024_wide512/comparison_report_table.md
+  - results/ablations/allen_cahn/training_support/support_sweep_original512_same1024_wide512/comparison_delta_vs_baseline_original_512.csv
+  - results/ablations/allen_cahn/training_support/diagnostics/ood_initial_conditions_by_ic_kind
 notes:
   - Legacy runs are provenance-bearing evidence and are not classified as duplicates.
+  - Historical locations are recorded in docs/path_migration.csv.

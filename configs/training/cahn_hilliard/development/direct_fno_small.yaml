@@ -1,5 +1,5 @@
-dataset_path: results/data/development/cahn_hilliard/small.npz
-output_dir: results/models/development/cahn_hilliard/direct_fno_small
+dataset_path: artifacts/datasets/cahn_hilliard/development/small.npz
+output_dir: artifacts/checkpoints/development/cahn_hilliard/direct_fno_small
 
 seed: 456
 device: auto

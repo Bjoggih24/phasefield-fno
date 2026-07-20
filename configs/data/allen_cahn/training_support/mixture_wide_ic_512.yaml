@@ -1,0 +1,55 @@
+equation: allen_cahn
+output_path: artifacts/datasets/allen_cahn/training_support/mixture_wide_ic_512.npz
+seed: 3201
+n_trajectories: 512
+
+grid:
+  n: 128
+  length: 1.0
+
+solver:
+  dt: 1.0e-4
+  n_steps: 1000
+  save_every: 10
+
+params:
+  epsilon:
+    min: 0.035
+    max: 0.070
+    sampling: uniform
+  mobility: 1.0
+
+initial_condition:
+  kind: mixture
+  choices:
+    - kind: smooth_random
+      weight: 0.30
+      modes: [3, 12]
+      amplitude: [0.15, 0.70]
+      mean: [-0.20, 0.20]
+
+    - kind: random_fourier
+      weight: 0.30
+      min_mode: [1, 8]
+      max_mode: [12, 28]
+      amplitude: [0.15, 0.70]
+      mean: [-0.20, 0.20]
+      spectral_decay: [0.6, 1.8]
+
+    - kind: multi_tanh_interfaces
+      weight: 0.25
+      n_pairs: [1, 5]
+
+    - kind: localized_bump
+      weight: 0.15
+      n_bumps: [1, 7]
+      amplitude: [0.15, 0.70]
+      mean: [-0.20, 0.20]
+      width_min: 0.015
+      width_max: 0.12
+      signed: true
+
+splits:
+  train: 0.70
+  val: 0.15
+  test: 0.15

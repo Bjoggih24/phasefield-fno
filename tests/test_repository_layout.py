@@ -1,0 +1,162 @@
+"""Repository-level invariants for the artifact/results migration."""
+
+from __future__ import annotations
+
+import csv
+import glob
+import json
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from phaseops.artifacts import load_manifest, sha256_file
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+BASE_COMMIT = "aa7cd501d20c2172d8f227b1a0bea2ecc5cc220d"
+OLD_RESULTS_ROOTS = ("data", "models", "evaluations", "analysis")
+STALE_CONFIG_PARTS = (
+    "results/data",
+    "results/models",
+    "results/evaluations/rollouts",
+    "training_data_audit",
+    "/data_support/",
+    "/tier_a/",
+    "/tier_b/",
+    "/formal_ladder/",
+)
+
+
+def _tracked(suffix: str) -> list[Path]:
+    output = subprocess.check_output(
+        ["git", "ls-files", f"*{suffix}"], cwd=REPO_ROOT, text=True
+    )
+    return [REPO_ROOT / value for value in output.splitlines()]
+
+
+def _load_yaml(path: Path) -> dict[str, Any]:
+    value = yaml.safe_load(path.read_text(encoding="utf-8"))
+    assert isinstance(value, dict)
+    return value
+
+
+def test_old_result_roots_are_absent_and_results_have_no_binaries() -> None:
+    for name in OLD_RESULTS_ROOTS:
+        assert not (REPO_ROOT / "results" / name).exists()
+    assert not list((REPO_ROOT / "results").rglob("*.npz"))
+    assert not list((REPO_ROOT / "results").rglob("*.pt"))
+
+
+def test_all_tracked_binaries_are_in_the_artifact_tree() -> None:
+    datasets = _tracked(".npz")
+    checkpoints = _tracked(".pt")
+    assert len(datasets) == 24
+    assert len(checkpoints) == 176
+    assert all(
+        path.is_relative_to(REPO_ROOT / "artifacts" / "datasets") for path in datasets
+    )
+    assert all(
+        path.is_relative_to(REPO_ROOT / "artifacts" / "checkpoints")
+        for path in checkpoints
+    )
+    assert sum(path.name == "best_model.pt" for path in checkpoints) == 88
+    assert sum(path.name == "last_model.pt" for path in checkpoints) == 88
+
+
+def test_run_config_inputs_and_outputs_resolve() -> None:
+    checked = 0
+    for path in sorted((REPO_ROOT / "configs").rglob("*.yaml")):
+        if "configs/studies" in path.as_posix():
+            continue
+        config = _load_yaml(path)
+        for key in ("dataset_path", "checkpoint_path", "output_path", "output_dir"):
+            value = config.get(key)
+            if not isinstance(value, str):
+                continue
+            checked += 1
+            assert (REPO_ROOT / value).exists(), f"{path}: missing {key}={value}"
+    assert checked
+
+
+def test_study_config_globs_and_canonical_outputs_resolve() -> None:
+    for path in sorted((REPO_ROOT / "configs" / "studies").glob("*.yaml")):
+        if path.name == "registry.yaml":
+            continue
+        manifest = _load_yaml(path)
+        for patterns in manifest.get("config_sets", {}).values():
+            for pattern in patterns:
+                matches = glob.glob(str(REPO_ROOT / pattern), recursive=True)
+                assert matches, f"{path}: unmatched config path or glob: {pattern}"
+        for output in manifest.get("canonical_outputs", []):
+            assert (REPO_ROOT / output).exists(), f"{path}: missing {output}"
+
+
+def test_active_configs_contain_no_obsolete_paths() -> None:
+    failures = []
+    for path in sorted((REPO_ROOT / "configs").rglob("*.yaml")):
+        text = path.read_text(encoding="utf-8")
+        for stale in STALE_CONFIG_PARTS:
+            if stale in text:
+                failures.append(f"{path.relative_to(REPO_ROOT)}: {stale}")
+    assert not failures, "Obsolete config paths:\n" + "\n".join(failures)
+
+
+def test_migration_manifest_is_collision_free_and_byte_exact() -> None:
+    path = REPO_ROOT / "docs" / "path_migration.csv"
+    with path.open(newline="", encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    assert len(rows) == 2089
+    assert len({row["old_path"] for row in rows}) == len(rows)
+    assert len({row["new_path"] for row in rows}) == len(rows)
+    for row in rows:
+        assert (REPO_ROOT / row["new_path"]).is_file()
+        subprocess.run(
+            ["git", "cat-file", "-e", f"{BASE_COMMIT}:{row['old_path']}"],
+            cwd=REPO_ROOT,
+            check=True,
+            capture_output=True,
+        )
+        if (
+            Path(row["new_path"]).suffix.lower()
+            in {
+                ".pt",
+                ".npz",
+                ".csv",
+                ".json",
+                ".png",
+            }
+            and row["category"] != "active_config"
+        ):
+            assert row["byte_identical"] == "true"
+            assert row["sha256_before"] == row["sha256_after"]
+
+
+def test_every_binary_matches_its_manifest_checksum() -> None:
+    rows = {
+        row["path"]: row
+        for row in load_manifest()
+        if row["artifact_type"] in {"dataset", "checkpoint"}
+    }
+    assert len(rows) == 200
+    for relative, row in rows.items():
+        assert sha256_file(REPO_ROOT / relative) == row["sha256"]
+
+
+def test_completed_study_plans_and_report_source_are_unchanged() -> None:
+    for study in ("reported_baselines", "support_ladder"):
+        result = subprocess.run(
+            [sys.executable, "scripts/study.py", "plan", study, "--format", "json"],
+            cwd=REPO_ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        plan = json.loads(result.stdout)
+        assert plan and all(item["complete"] for item in plan)
+
+    base_report = subprocess.check_output(
+        ["git", "show", f"{BASE_COMMIT}:report/report.qmd"], cwd=REPO_ROOT
+    )
+    assert (REPO_ROOT / "report" / "report.qmd").read_bytes() == base_report

@@ -137,10 +137,8 @@ def test_analysis_commands_exist() -> None:
             assert (REPO_ROOT / command[1]).is_file(), f"{path}: missing {command[1]}"
 
 
-def test_legacy_path_groups_are_narrowly_scoped() -> None:
+def test_active_manifests_have_no_legacy_path_groups() -> None:
     for path in _manifest_paths():
         manifest = _load_yaml(path)
         groups = [value for key, value in _walk(manifest) if key == "legacy_path_group"]
-        if groups:
-            assert path.name == "allen_cahn_combinations.yaml"
-            assert set(groups) <= {"tier_a", "tier_b"}
+        assert not groups, f"{path} retains legacy_path_group"

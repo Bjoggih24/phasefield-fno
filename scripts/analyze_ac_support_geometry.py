@@ -41,18 +41,28 @@ from phaseops.analysis.support_pipeline import (
 )
 from phaseops.data.generate import TrajectoryDataset
 from phaseops.data.storage import load_trajectory_dataset
+from phaseops.paths import DEFAULT_PATHS
 
-ORIGINAL_DATASET_PATH = Path("results/data/reported/allen_cahn/mixture_large.npz")
-
-WIDE_DATASET_PATH = Path(
-    "results/data/training_data_audit/allen_cahn/mixture_wide_ic_512.npz"
+ORIGINAL_DATASET_PATH = (
+    DEFAULT_PATHS.artifacts_root / "datasets/allen_cahn/reported/mixture_large.npz"
 )
 
-OOD_EPSILON_HIGH_PATH = Path("results/data/ood/allen_cahn/epsilon_high.npz")
+WIDE_DATASET_PATH = (
+    DEFAULT_PATHS.artifacts_root
+    / "datasets/allen_cahn/training_support/mixture_wide_ic_512.npz"
+)
 
-OOD_EPSILON_LOW_PATH = Path("results/data/ood/allen_cahn/epsilon_low.npz")
+OOD_EPSILON_HIGH_PATH = (
+    DEFAULT_PATHS.artifacts_root / "datasets/allen_cahn/ood/epsilon_high.npz"
+)
 
-OOD_INITIAL_CONDITIONS_PATH = Path("results/data/ood/allen_cahn/initial_conditions.npz")
+OOD_EPSILON_LOW_PATH = (
+    DEFAULT_PATHS.artifacts_root / "datasets/allen_cahn/ood/epsilon_low.npz"
+)
+
+OOD_INITIAL_CONDITIONS_PATH = (
+    DEFAULT_PATHS.artifacts_root / "datasets/allen_cahn/ood/initial_conditions.npz"
+)
 
 
 MODEL_EVALUATION_DATASETS: tuple[str, ...] = (
@@ -69,7 +79,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=Path("results/analysis/support_geometry/allen_cahn"),
+        default=(
+            DEFAULT_PATHS.results_root / "support_geometry/allen_cahn/metric_selection"
+        ),
         help="Root directory for support-geometry analysis outputs.",
     )
 
@@ -254,7 +266,7 @@ def main() -> None:
     output_dir = args.output_dir
     features_dir = output_dir / "features"
     scores_dir = output_dir / "scores"
-    rollouts_dir = output_dir / "rollouts"
+    rollouts_dir = output_dir / "rollout_geometry"
     summaries_dir = output_dir / "summaries"
     correlations_dir = output_dir / "feature_correlations"
 
@@ -465,39 +477,36 @@ def main() -> None:
     method_specs = [
         (
             "baseline_original_512",
-            Path("results/evaluations/rollouts/" "seed_sensitivity/allen_cahn"),
+            DEFAULT_PATHS.artifacts_root / "rollouts/seed_sensitivity/allen_cahn",
             "original",
         ),
         (
             "short_rollout_k3",
-            Path(
-                "results/evaluations/rollouts/ablations/"
-                "short_rollout/allen_cahn/short_rollout_k3"
-            ),
+            DEFAULT_PATHS.artifacts_root
+            / "rollouts/ablations/short_rollout/allen_cahn/short_rollout_k3",
             "original",
         ),
         (
             "original_k3_gradient_10",
-            Path(
-                "results/evaluations/rollouts/ablations/"
-                "combined/allen_cahn/tier_a/"
-                "original_k3_gradient_10"
+            DEFAULT_PATHS.artifacts_root
+            / (
+                "rollouts/ablations/combined/allen_cahn/"
+                "primary_combination_candidates/original_k3_gradient_10"
             ),
             "original",
         ),
         (
             "wide_ic_512",
-            Path(
-                "results/evaluations/rollouts/ablations/"
-                "data_support/allen_cahn/wide_ic_512"
-            ),
+            DEFAULT_PATHS.artifacts_root
+            / "rollouts/ablations/training_support/allen_cahn/wide_ic_512",
             "wide",
         ),
         (
             "wide_ic_k3",
-            Path(
-                "results/evaluations/rollouts/ablations/"
-                "combined/allen_cahn/tier_a/wide_ic_k3"
+            DEFAULT_PATHS.artifacts_root
+            / (
+                "rollouts/ablations/combined/allen_cahn/"
+                "primary_combination_candidates/wide_ic_k3"
             ),
             "wide",
         ),

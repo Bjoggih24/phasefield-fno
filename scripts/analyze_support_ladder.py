@@ -21,37 +21,37 @@ NO_OPTION_COMMANDS = {"audit-supports", "audit-shells", "aggregate", "synthesize
 
 PRIMARY_OUTPUTS = {
     "audit-supports": (
-        "results/analysis/support_geometry/allen_cahn/formal_ladder/"
+        "results/support_geometry/allen_cahn/support_ladder/geometry/"
         "support_level_audit.json"
     ),
     "audit-shells": (
-        "results/analysis/support_geometry/allen_cahn/formal_ladder/" "shell_audit.json"
+        "results/support_geometry/allen_cahn/support_ladder/geometry/"
+        "shell_audit.json"
     ),
     "aggregate": (
-        "results/analysis/support_geometry/allen_cahn/formal_ladder/"
-        "rollout_analysis/formal_ladder_rollout_summary.json"
+        "results/support_geometry/allen_cahn/support_ladder/rollouts/"
+        "support_ladder_rollout_summary.json"
     ),
     "reliability": (
-        "results/analysis/support_geometry/allen_cahn/formal_ladder/"
-        "rollout_analysis/inference/formal_ladder_inference_summary.json"
+        "results/support_geometry/allen_cahn/support_ladder/reliability/"
+        "support_ladder_reliability_summary.json"
     ),
     "breakpoints": (
-        "results/analysis/support_geometry/allen_cahn/formal_ladder/"
-        "rollout_analysis/inference/breakpoints/breakpoint_model_summary.json"
+        "results/support_geometry/allen_cahn/support_ladder/breakpoints/pooled/"
+        "breakpoint_model_summary.json"
     ),
     "adjusted-breakpoints": (
-        "results/analysis/support_geometry/allen_cahn/formal_ladder/"
-        "rollout_analysis/inference/breakpoints/"
+        "results/support_geometry/allen_cahn/support_ladder/breakpoints/"
+        "shell_adjusted/"
         "shell_adjusted_breakpoint_model_summary.json"
     ),
     "bootstrap": (
-        "results/analysis/support_geometry/allen_cahn/formal_ladder/"
-        "rollout_analysis/inference/breakpoints/"
+        "results/support_geometry/allen_cahn/support_ladder/breakpoints/bootstrap/"
         "shell_adjusted_breakpoint_bootstrap_summary.json"
     ),
     "synthesize": (
-        "results/analysis/support_geometry/allen_cahn/formal_ladder/"
-        "rollout_analysis/synthesis/formal_ladder_support_geometry_summary.json"
+        "results/support_geometry/allen_cahn/support_ladder/synthesis/"
+        "support_ladder_synthesis_summary.json"
     ),
 }
 

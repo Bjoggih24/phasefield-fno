@@ -9,12 +9,12 @@ question: >
 seeds: [5101, 5102, 5103]
 data:
   training:
-    - results/data/reported/allen_cahn/mixture_large.npz
+    - artifacts/datasets/allen_cahn/reported/mixture_large.npz
   evaluation:
-    - results/data/reported/allen_cahn/mixture_large.npz
-    - results/data/ood/allen_cahn/epsilon_low.npz
-    - results/data/ood/allen_cahn/epsilon_high.npz
-    - results/data/ood/allen_cahn/initial_conditions.npz
+    - artifacts/datasets/allen_cahn/reported/mixture_large.npz
+    - artifacts/datasets/allen_cahn/ood/epsilon_low.npz
+    - artifacts/datasets/allen_cahn/ood/epsilon_high.npz
+    - artifacts/datasets/allen_cahn/ood/initial_conditions.npz
 config_sets:
   training:
     - configs/training/ablations/gradient_loss/allen_cahn/**/*.yaml
@@ -34,39 +34,39 @@ components:
     methods: [baseline_original_512, gradient_10, pde_1e-8, pde_1e-7, pde_1e-6]
 methods:
   baseline:
-    rollout_root: results/evaluations/rollouts/seed_sensitivity/allen_cahn
+    rollout_root: artifacts/rollouts/seed_sensitivity/allen_cahn
   baseline_original_512:
-    rollout_root: results/evaluations/rollouts/seed_sensitivity/allen_cahn
+    rollout_root: artifacts/rollouts/seed_sensitivity/allen_cahn
   gradient_0p1:
-    rollout_root: results/evaluations/rollouts/ablations/gradient_loss/allen_cahn/gradient_0p1
+    rollout_root: artifacts/rollouts/ablations/gradient_loss/allen_cahn/gradient_0p1
   gradient_1:
-    rollout_root: results/evaluations/rollouts/ablations/gradient_loss/allen_cahn/gradient_1
+    rollout_root: artifacts/rollouts/ablations/gradient_loss/allen_cahn/gradient_1
   gradient_10:
-    rollout_root: results/evaluations/rollouts/ablations/gradient_loss/allen_cahn/gradient_10
+    rollout_root: artifacts/rollouts/ablations/gradient_loss/allen_cahn/gradient_10
   pde_1e-8:
-    rollout_root: results/evaluations/rollouts/ablations/pde_residual/allen_cahn/pde_1e-8
+    rollout_root: artifacts/rollouts/ablations/pde_residual/allen_cahn/pde_1e-8
   pde_1e-7:
-    rollout_root: results/evaluations/rollouts/ablations/pde_residual/allen_cahn/pde_1e-7
+    rollout_root: artifacts/rollouts/ablations/pde_residual/allen_cahn/pde_1e-7
   pde_1e-6:
-    rollout_root: results/evaluations/rollouts/ablations/pde_residual/allen_cahn/pde_1e-6
+    rollout_root: artifacts/rollouts/ablations/pde_residual/allen_cahn/pde_1e-6
 comparisons:
   - name: gradient_loss
     command: scripts/compare_rollout_methods.py
     equation: allen_cahn
     reference_method: baseline
-    output_dir: results/evaluations/comparisons/ablations/gradient_loss/allen_cahn/gradient_sweep_0p1_1_10
+    output_dir: results/ablations/allen_cahn/gradient_loss/gradient_sweep_0p1_1_10
     methods: [baseline, gradient_0p1, gradient_1, gradient_10]
   - name: pde_residual
     command: scripts/compare_rollout_methods.py
     equation: allen_cahn
     reference_method: baseline_original_512
-    output_dir: results/evaluations/comparisons/ablations/pde_residual/allen_cahn/pde_weight_sweep_1e-8_1e-7_1e-6
+    output_dir: results/ablations/allen_cahn/pde_residual/pde_weight_sweep_1e-8_1e-7_1e-6
     methods: [baseline_original_512, gradient_10, pde_1e-8, pde_1e-7, pde_1e-6]
 resume_policy:
   training: skip_if_best_model_exists
   evaluation: skip_if_rollout_summary_exists
 canonical_outputs:
-  - results/evaluations/comparisons/ablations/gradient_loss/allen_cahn/gradient_sweep_0p1_1_10/comparison_report_table.md
-  - results/evaluations/comparisons/ablations/pde_residual/allen_cahn/pde_weight_sweep_1e-8_1e-7_1e-6/comparison_report_table.md
+  - results/ablations/allen_cahn/gradient_loss/gradient_sweep_0p1_1_10/comparison_report_table.md
+  - results/ablations/allen_cahn/pde_residual/pde_weight_sweep_1e-8_1e-7_1e-6/comparison_report_table.md
 notes:
   - Smoke configs are development checks and are excluded from canonical comparisons.

@@ -32,6 +32,7 @@ from phaseops.analysis.metric_comparison import (
     summarize_predictive_cv,
     summarize_seed_stability,
 )
+from phaseops.paths import DEFAULT_PATHS
 
 CANDIDATE_COLUMNS: tuple[str, ...] = (
     "feature_set",
@@ -49,7 +50,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--analysis-root",
         type=Path,
-        default=Path("results/analysis/support_geometry/" "allen_cahn"),
+        default=(
+            DEFAULT_PATHS.results_root / "support_geometry/allen_cahn/metric_selection"
+        ),
         help=("Root directory containing the " "support-metric candidates."),
     )
 
@@ -57,7 +60,7 @@ def parse_args() -> argparse.Namespace:
         "--output-dir",
         type=Path,
         default=None,
-        help=("Output directory. Defaults to " "<analysis-root>/metric_comparison."),
+        help=("Output directory. Defaults to " "<analysis-root>/comparison."),
     )
 
     parser.add_argument(
@@ -168,12 +171,12 @@ def json_records(
 def main() -> None:
     args = parse_args()
 
-    metric_candidates_dir = args.analysis_root / "metric_candidates"
+    metric_candidates_dir = args.analysis_root / "candidates"
 
     output_dir = (
         args.output_dir
         if args.output_dir is not None
-        else (args.analysis_root / "metric_comparison")
+        else (args.analysis_root / "comparison")
     )
 
     output_dir.mkdir(

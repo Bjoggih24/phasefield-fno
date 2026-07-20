@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 from typing import Any
 
 import pandas as pd
@@ -22,14 +21,15 @@ from phaseops.analysis.formal_ladder_results import (
     summarize_by_support_shell,
     summarize_distance_error_correlations,
 )
+from phaseops.paths import DEFAULT_PATHS
 
-ROLLOUT_ROOT = Path("results/evaluations/rollouts/" "formal_ladder/allen_cahn")
+ROLLOUT_ROOT = DEFAULT_PATHS.artifacts_root / "rollouts/support_ladder/allen_cahn"
 
-ANALYSIS_ROOT = Path("results/analysis/support_geometry/" "allen_cahn/formal_ladder")
+RESULT_ROOT = DEFAULT_PATHS.results_root / "support_geometry/allen_cahn/support_ladder"
 
-DISTANCE_PATH = ANALYSIS_ROOT / "shell_support_distances.csv"
+DISTANCE_PATH = RESULT_ROOT / "geometry/shell_support_distances.csv"
 
-OUTPUT_DIR = ANALYSIS_ROOT / "rollout_analysis"
+OUTPUT_DIR = RESULT_ROOT / "rollouts"
 
 
 def save_csv(
@@ -83,7 +83,7 @@ def main() -> None:
 
     save_csv(
         joined,
-        "formal_ladder_rollouts_by_seed.csv",
+        "support_ladder_rollouts_by_seed.csv",
     )
 
     _emit("Averaging trajectory metrics across model seeds...")
@@ -92,7 +92,7 @@ def main() -> None:
 
     save_csv(
         trajectories,
-        "formal_ladder_rollouts_by_trajectory.csv",
+        "support_ladder_rollouts_by_trajectory.csv",
     )
 
     seed_summary = summarize_by_support_seed_shell(joined)
@@ -228,7 +228,7 @@ def main() -> None:
         ),
     }
 
-    summary_path = OUTPUT_DIR / "formal_ladder_rollout_summary.json"
+    summary_path = OUTPUT_DIR / "support_ladder_rollout_summary.json"
 
     summary_path.write_text(
         json.dumps(

@@ -9,12 +9,12 @@ question: >
 seeds: [6102, 6103, 6104]
 data:
   training:
-    - results/data/reported/cahn_hilliard/mixture_large.npz
+    - artifacts/datasets/cahn_hilliard/reported/mixture_large.npz
   evaluation:
-    - results/data/reported/cahn_hilliard/mixture_large.npz
-    - results/data/ood/cahn_hilliard/epsilon_low.npz
-    - results/data/ood/cahn_hilliard/epsilon_high.npz
-    - results/data/ood/cahn_hilliard/initial_conditions.npz
+    - artifacts/datasets/cahn_hilliard/reported/mixture_large.npz
+    - artifacts/datasets/cahn_hilliard/ood/epsilon_low.npz
+    - artifacts/datasets/cahn_hilliard/ood/epsilon_high.npz
+    - artifacts/datasets/cahn_hilliard/ood/initial_conditions.npz
 config_sets:
   training:
     - configs/training/cahn_hilliard/reported/residual_fno.yaml
@@ -30,49 +30,49 @@ runners:
   evaluation: scripts/evaluate_fno_rollout.py
 methods:
   baseline:
-    rollout_root: results/evaluations/rollouts/seed_sensitivity/cahn_hilliard
+    rollout_root: artifacts/rollouts/seed_sensitivity/cahn_hilliard
     requires_retraining: false
   mass_projection:
-    rollout_root: results/evaluations/rollouts/ablations/mass_projection/cahn_hilliard
+    rollout_root: artifacts/rollouts/ablations/mass_projection/cahn_hilliard
     requires_retraining: false
     correction: evaluation_time
   mass_penalty_l1:
-    rollout_root: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_1
+    rollout_root: artifacts/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_1
     requires_retraining: true
   mass_penalty_l10:
-    rollout_root: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_10
+    rollout_root: artifacts/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_10
     requires_retraining: true
   mass_penalty_l100:
-    rollout_root: results/evaluations/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_100
+    rollout_root: artifacts/rollouts/ablations/mass_penalty/cahn_hilliard/lambda_100
     requires_retraining: true
   mean_free_residual:
-    rollout_root: results/evaluations/rollouts/ablations/mean_free_residual/cahn_hilliard
+    rollout_root: artifacts/rollouts/ablations/mean_free_residual/cahn_hilliard
     requires_retraining: true
 comparisons:
   - name: mass_projection
     command: scripts/compare_rollout_methods.py
     equation: cahn_hilliard
     reference_method: baseline
-    output_dir: results/evaluations/comparisons/ablations/mass_projection/cahn_hilliard
+    output_dir: results/ablations/cahn_hilliard/structure_preservation/mass_projection
     methods: [baseline, mass_projection]
   - name: mass_penalty
     command: scripts/compare_rollout_methods.py
     equation: cahn_hilliard
     reference_method: baseline
-    output_dir: results/evaluations/comparisons/ablations/mass_penalty/cahn_hilliard/lambda_sweep_1_10_100
+    output_dir: results/ablations/cahn_hilliard/structure_preservation/mass_penalty/lambda_sweep_1_10_100
     methods: [baseline, mass_projection, mass_penalty_l1, mass_penalty_l10, mass_penalty_l100]
   - name: mean_free_residual
     command: scripts/compare_rollout_methods.py
     equation: cahn_hilliard
     reference_method: baseline
-    output_dir: results/evaluations/comparisons/ablations/mean_free_residual/cahn_hilliard/mean_free_vs_projection_and_penalty
+    output_dir: results/ablations/cahn_hilliard/structure_preservation/mean_free_residual/mean_free_vs_projection_and_penalty
     methods: [baseline, mass_projection, mass_penalty_l1, mean_free_residual]
 resume_policy:
   training: skip_if_best_model_exists
   evaluation: skip_if_rollout_summary_exists
 canonical_outputs:
-  - results/evaluations/comparisons/ablations/mass_projection/cahn_hilliard/comparison_report_table.md
-  - results/evaluations/comparisons/ablations/mass_penalty/cahn_hilliard/lambda_sweep_1_10_100/comparison_report_table.md
-  - results/evaluations/comparisons/ablations/mean_free_residual/cahn_hilliard/mean_free_vs_projection_and_penalty/comparison_report_table.md
+  - results/ablations/cahn_hilliard/structure_preservation/mass_projection/comparison_report_table.md
+  - results/ablations/cahn_hilliard/structure_preservation/mass_penalty/lambda_sweep_1_10_100/comparison_report_table.md
+  - results/ablations/cahn_hilliard/structure_preservation/mean_free_residual/mean_free_vs_projection_and_penalty/comparison_report_table.md
 notes:
   - Projection changes evaluation only; penalties and mean-free residual prediction require retraining.

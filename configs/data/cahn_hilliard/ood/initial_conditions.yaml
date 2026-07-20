@@ -1,5 +1,5 @@
 equation: cahn_hilliard
-output_path: results/data/ood/cahn_hilliard/initial_conditions.npz
+output_path: artifacts/datasets/cahn_hilliard/ood/initial_conditions.npz
 seed: 2302
 n_trajectories: 64
 

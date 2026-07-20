@@ -1,5 +1,5 @@
 equation: allen_cahn
-output_path: results/data/development/allen_cahn/mixture_medium.npz
+output_path: artifacts/datasets/allen_cahn/development/mixture_medium.npz
 seed: 1001
 n_trajectories: 128
 

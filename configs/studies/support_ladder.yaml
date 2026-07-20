@@ -10,16 +10,16 @@ question: >
 seeds: [5101, 5102, 5103]
 data:
   training:
-    - results/data/reported/allen_cahn/mixture_large.npz
-    - results/data/formal_ladder/allen_cahn/support_s1.npz
-    - results/data/formal_ladder/allen_cahn/support_s2.npz
-    - results/data/formal_ladder/allen_cahn/support_s3.npz
+    - artifacts/datasets/allen_cahn/reported/mixture_large.npz
+    - artifacts/datasets/allen_cahn/support_ladder/support_s1.npz
+    - artifacts/datasets/allen_cahn/support_ladder/support_s2.npz
+    - artifacts/datasets/allen_cahn/support_ladder/support_s3.npz
   evaluation:
-    - results/data/formal_ladder/allen_cahn/shells/shell_a0.npz
-    - results/data/formal_ladder/allen_cahn/shells/shell_a1.npz
-    - results/data/formal_ladder/allen_cahn/shells/shell_a2.npz
-    - results/data/formal_ladder/allen_cahn/shells/shell_a3.npz
-    - results/data/formal_ladder/allen_cahn/shells/shell_a4.npz
+    - artifacts/datasets/allen_cahn/support_ladder/shells/shell_a0.npz
+    - artifacts/datasets/allen_cahn/support_ladder/shells/shell_a1.npz
+    - artifacts/datasets/allen_cahn/support_ladder/shells/shell_a2.npz
+    - artifacts/datasets/allen_cahn/support_ladder/shells/shell_a3.npz
+    - artifacts/datasets/allen_cahn/support_ladder/shells/shell_a4.npz
 support_definitions:
   S0: Original reported-support mixture with 512 trajectories.
   S1: >
@@ -39,12 +39,12 @@ shell_definitions:
   A4: Outer increment beyond A3 through mode 44 and spectral decay 0.0.
 config_sets:
   generation:
-    - configs/data/allen_cahn/formal_ladder/support_s*.yaml
-    - configs/data/allen_cahn/formal_ladder/shells/shell_a*.yaml
+    - configs/data/allen_cahn/support_ladder/support_s*.yaml
+    - configs/data/allen_cahn/support_ladder/shells/shell_a*.yaml
   training:
-    - configs/training/formal_ladder/allen_cahn/**/*.yaml
+    - configs/training/support_ladder/allen_cahn/**/*.yaml
   evaluation:
-    - configs/evaluation/formal_ladder/allen_cahn/**/*.yaml
+    - configs/evaluation/support_ladder/allen_cahn/**/*.yaml
 runners:
   generation: scripts/generate_data.py
   training: scripts/train_short_rollout_fno.py
@@ -52,56 +52,56 @@ runners:
 checkpoint_reuse:
   support: S0
   source_method: original_support_k3
-  checkpoint_root: results/models/ablations/short_rollout/allen_cahn/short_rollout_k3
+  checkpoint_root: artifacts/checkpoints/ablations/short_rollout/allen_cahn/short_rollout_k3
 methods:
   support_s0:
-    rollout_root: results/evaluations/rollouts/formal_ladder/allen_cahn/support_s0
+    rollout_root: artifacts/rollouts/support_ladder/allen_cahn/support_s0
   support_s1:
-    checkpoint_root: results/models/formal_ladder/allen_cahn/support_s1
-    rollout_root: results/evaluations/rollouts/formal_ladder/allen_cahn/support_s1
+    checkpoint_root: artifacts/checkpoints/support_ladder/allen_cahn/support_s1
+    rollout_root: artifacts/rollouts/support_ladder/allen_cahn/support_s1
   support_s2:
-    checkpoint_root: results/models/formal_ladder/allen_cahn/support_s2
-    rollout_root: results/evaluations/rollouts/formal_ladder/allen_cahn/support_s2
+    checkpoint_root: artifacts/checkpoints/support_ladder/allen_cahn/support_s2
+    rollout_root: artifacts/rollouts/support_ladder/allen_cahn/support_s2
   support_s3:
-    checkpoint_root: results/models/formal_ladder/allen_cahn/support_s3
-    rollout_root: results/evaluations/rollouts/formal_ladder/allen_cahn/support_s3
+    checkpoint_root: artifacts/checkpoints/support_ladder/allen_cahn/support_s3
+    rollout_root: artifacts/rollouts/support_ladder/allen_cahn/support_s3
 analysis_workflow:
   - name: support_level_audit
     command: [python, scripts/analyze_support_ladder.py, audit-supports]
-    output: results/analysis/support_geometry/allen_cahn/formal_ladder/support_level_audit.json
+    output: results/support_geometry/allen_cahn/support_ladder/geometry/support_level_audit.json
   - name: support_shell_audit
     command: [python, scripts/analyze_support_ladder.py, audit-shells]
-    output: results/analysis/support_geometry/allen_cahn/formal_ladder/shell_audit.json
+    output: results/support_geometry/allen_cahn/support_ladder/geometry/shell_audit.json
   - name: rollout_aggregation
     command: [python, scripts/analyze_support_ladder.py, aggregate]
-    output: results/analysis/support_geometry/allen_cahn/formal_ladder/rollout_analysis/formal_ladder_rollout_summary.json
+    output: results/support_geometry/allen_cahn/support_ladder/rollouts/support_ladder_rollout_summary.json
   - name: reliability_analysis
     command: [python, scripts/analyze_support_ladder.py, reliability]
-    output: results/analysis/support_geometry/allen_cahn/formal_ladder/rollout_analysis/inference/formal_ladder_inference_summary.json
+    output: results/support_geometry/allen_cahn/support_ladder/reliability/support_ladder_reliability_summary.json
   - name: pooled_breakpoint_analysis
     command: [python, scripts/analyze_support_ladder.py, breakpoints]
-    output: results/analysis/support_geometry/allen_cahn/formal_ladder/rollout_analysis/inference/breakpoints/breakpoint_model_summary.json
+    output: results/support_geometry/allen_cahn/support_ladder/breakpoints/pooled/breakpoint_model_summary.json
   - name: shell_adjusted_breakpoint_analysis
     command: [python, scripts/analyze_support_ladder.py, adjusted-breakpoints]
-    output: results/analysis/support_geometry/allen_cahn/formal_ladder/rollout_analysis/inference/breakpoints/shell_adjusted_breakpoint_model_summary.json
+    output: results/support_geometry/allen_cahn/support_ladder/breakpoints/shell_adjusted/shell_adjusted_breakpoint_model_summary.json
   - name: breakpoint_bootstrap
     command: [python, scripts/analyze_support_ladder.py, bootstrap]
-    output: results/analysis/support_geometry/allen_cahn/formal_ladder/rollout_analysis/inference/breakpoints/shell_adjusted_breakpoint_bootstrap_summary.json
+    output: results/support_geometry/allen_cahn/support_ladder/breakpoints/bootstrap/shell_adjusted_breakpoint_bootstrap_summary.json
   - name: support_geometry_synthesis
     command: [python, scripts/analyze_support_ladder.py, synthesize]
-    output: results/analysis/support_geometry/allen_cahn/formal_ladder/rollout_analysis/synthesis/formal_ladder_support_geometry_summary.json
+    output: results/support_geometry/allen_cahn/support_ladder/synthesis/support_ladder_synthesis_summary.json
 resume_policy:
   training: skip_if_best_model_exists
   evaluation: skip_if_rollout_summary_exists
 canonical_outputs:
-  - results/analysis/support_geometry/allen_cahn/formal_ladder/support_level_audit.json
-  - results/analysis/support_geometry/allen_cahn/formal_ladder/shell_audit.json
-  - results/analysis/support_geometry/allen_cahn/formal_ladder/rollout_analysis/formal_ladder_rollout_summary.json
-  - results/analysis/support_geometry/allen_cahn/formal_ladder/rollout_analysis/inference/formal_ladder_inference_summary.json
-  - results/analysis/support_geometry/allen_cahn/formal_ladder/rollout_analysis/inference/breakpoints/breakpoint_model_summary.json
-  - results/analysis/support_geometry/allen_cahn/formal_ladder/rollout_analysis/inference/breakpoints/shell_adjusted_breakpoint_model_summary.json
-  - results/analysis/support_geometry/allen_cahn/formal_ladder/rollout_analysis/inference/breakpoints/shell_adjusted_breakpoint_bootstrap_summary.json
-  - results/analysis/support_geometry/allen_cahn/formal_ladder/rollout_analysis/synthesis/formal_ladder_support_geometry_summary.json
+  - results/support_geometry/allen_cahn/support_ladder/geometry/support_level_audit.json
+  - results/support_geometry/allen_cahn/support_ladder/geometry/shell_audit.json
+  - results/support_geometry/allen_cahn/support_ladder/rollouts/support_ladder_rollout_summary.json
+  - results/support_geometry/allen_cahn/support_ladder/reliability/support_ladder_reliability_summary.json
+  - results/support_geometry/allen_cahn/support_ladder/breakpoints/pooled/breakpoint_model_summary.json
+  - results/support_geometry/allen_cahn/support_ladder/breakpoints/shell_adjusted/shell_adjusted_breakpoint_model_summary.json
+  - results/support_geometry/allen_cahn/support_ladder/breakpoints/bootstrap/shell_adjusted_breakpoint_bootstrap_summary.json
+  - results/support_geometry/allen_cahn/support_ladder/synthesis/support_ladder_synthesis_summary.json
 notes:
   - S0 reuses the original-support K3 checkpoints; S1--S3 are trained separately.
   - All supports are evaluated on the same A0--A4 datasets.

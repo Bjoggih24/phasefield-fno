@@ -1,5 +1,5 @@
-dataset_path: results/data/reported/allen_cahn/mixture_large.npz
-output_dir: results/models/ablations/pde_residual/allen_cahn/pde_1e-7/seed5103
+dataset_path: artifacts/datasets/allen_cahn/reported/mixture_large.npz
+output_dir: artifacts/checkpoints/ablations/pde_residual/allen_cahn/pde_1e-7/seed5103
 seed: 5103
 device: auto
 

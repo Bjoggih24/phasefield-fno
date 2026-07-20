@@ -1,6 +1,6 @@
-dataset_path: results/data/development/cahn_hilliard/small.npz
-checkpoint_path: results/models/development/cahn_hilliard/direct_fno_small/best_model.pt
-output_dir: results/evaluations/rollouts/development/cahn_hilliard/direct_fno_small
+dataset_path: artifacts/datasets/cahn_hilliard/development/small.npz
+checkpoint_path: artifacts/checkpoints/development/cahn_hilliard/direct_fno_small/best_model.pt
+output_dir: artifacts/rollouts/development/cahn_hilliard/direct_fno_small
 
 device: auto
 split: test

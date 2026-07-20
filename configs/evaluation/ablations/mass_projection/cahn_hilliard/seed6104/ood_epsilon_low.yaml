@@ -1,6 +1,6 @@
-dataset_path: results/data/ood/cahn_hilliard/epsilon_low.npz
-checkpoint_path: results/models/seed_sensitivity/cahn_hilliard/residual_fno_seed6104/best_model.pt
-output_dir: results/evaluations/rollouts/ablations/mass_projection/cahn_hilliard/seed6104/ood_epsilon_low
+dataset_path: artifacts/datasets/cahn_hilliard/ood/epsilon_low.npz
+checkpoint_path: artifacts/checkpoints/seed_sensitivity/cahn_hilliard/residual_fno_seed6104/best_model.pt
+output_dir: artifacts/rollouts/ablations/mass_projection/cahn_hilliard/seed6104/ood_epsilon_low
 device: auto
 split: all
 n_examples: 100000

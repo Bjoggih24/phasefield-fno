@@ -1,6 +1,6 @@
-dataset_path: results/data/ood/cahn_hilliard/epsilon_high.npz
-checkpoint_path: results/models/ablations/mean_free_residual/cahn_hilliard/seed6103/best_model.pt
-output_dir: results/evaluations/rollouts/ablations/mean_free_residual/cahn_hilliard/seed6103/ood_epsilon_high
+dataset_path: artifacts/datasets/cahn_hilliard/ood/epsilon_high.npz
+checkpoint_path: artifacts/checkpoints/ablations/mean_free_residual/cahn_hilliard/seed6103/best_model.pt
+output_dir: artifacts/rollouts/ablations/mean_free_residual/cahn_hilliard/seed6103/ood_epsilon_high
 device: auto
 split: all
 n_examples: 100000

@@ -9,10 +9,10 @@ question: >
 seeds: [5101, 5102, 5103]
 data:
   training:
-    - results/data/reported/allen_cahn/mixture_large.npz
+    - artifacts/datasets/allen_cahn/reported/mixture_large.npz
   evaluation:
-    - results/data/reported/allen_cahn/mixture_large.npz
-    - results/data/ood/allen_cahn/initial_conditions.npz
+    - artifacts/datasets/allen_cahn/reported/mixture_large.npz
+    - artifacts/datasets/allen_cahn/ood/initial_conditions.npz
 config_sets:
   training:
     - configs/training/ablations/short_rollout/allen_cahn/short_rollout_k*/**/*.yaml
@@ -27,26 +27,26 @@ runners:
   evaluation: scripts/evaluate_fno_rollout.py
 methods:
   baseline_original_512:
-    rollout_root: results/evaluations/rollouts/seed_sensitivity/allen_cahn
+    rollout_root: artifacts/rollouts/seed_sensitivity/allen_cahn
   gradient_10:
-    rollout_root: results/evaluations/rollouts/ablations/gradient_loss/allen_cahn/gradient_10
+    rollout_root: artifacts/rollouts/ablations/gradient_loss/allen_cahn/gradient_10
   pde_1e-6:
-    rollout_root: results/evaluations/rollouts/ablations/pde_residual/allen_cahn/pde_1e-6
+    rollout_root: artifacts/rollouts/ablations/pde_residual/allen_cahn/pde_1e-6
   short_rollout_k3:
-    rollout_root: results/evaluations/rollouts/ablations/short_rollout/allen_cahn/short_rollout_k3
+    rollout_root: artifacts/rollouts/ablations/short_rollout/allen_cahn/short_rollout_k3
   short_rollout_k5:
-    rollout_root: results/evaluations/rollouts/ablations/short_rollout/allen_cahn/short_rollout_k5
+    rollout_root: artifacts/rollouts/ablations/short_rollout/allen_cahn/short_rollout_k5
 comparison:
   command: scripts/compare_rollout_methods.py
   equation: allen_cahn
   reference_method: baseline_original_512
-  output_dir: results/evaluations/comparisons/ablations/short_rollout/allen_cahn/short_rollout_k3_k5
+  output_dir: results/ablations/allen_cahn/short_rollout/short_rollout_k3_k5
   methods: [baseline_original_512, gradient_10, pde_1e-6, short_rollout_k3, short_rollout_k5]
 resume_policy:
   training: skip_if_best_model_exists
   evaluation: skip_if_rollout_summary_exists
 canonical_outputs:
-  - results/evaluations/comparisons/ablations/short_rollout/allen_cahn/short_rollout_k3_k5/comparison_report_table.md
-  - results/evaluations/comparisons/ablations/short_rollout/allen_cahn/short_rollout_k3_k5/comparison_delta_vs_baseline_original_512.csv
+  - results/ablations/allen_cahn/short_rollout/short_rollout_k3_k5/comparison_report_table.md
+  - results/ablations/allen_cahn/short_rollout/short_rollout_k3_k5/comparison_delta_vs_baseline_original_512.csv
 notes:
   - Smoke outputs are explicitly noncanonical.

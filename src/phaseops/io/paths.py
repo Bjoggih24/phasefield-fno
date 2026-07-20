@@ -1,6 +1,6 @@
-from pathlib import Path
+from phaseops.paths import DEFAULT_PATHS
 
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
-CONFIG_DIR = PROJECT_ROOT / "configs"
-RESULTS_DIR = PROJECT_ROOT / "results"
-REPORT_DIR = PROJECT_ROOT / "report"
+PROJECT_ROOT = DEFAULT_PATHS.repo_root
+CONFIG_DIR = DEFAULT_PATHS.configs_root
+RESULTS_DIR = DEFAULT_PATHS.results_root
+REPORT_DIR = DEFAULT_PATHS.report_root

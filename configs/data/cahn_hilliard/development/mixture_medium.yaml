@@ -1,5 +1,5 @@
 equation: cahn_hilliard
-output_path: results/data/development/cahn_hilliard/mixture_medium.npz
+output_path: artifacts/datasets/cahn_hilliard/development/mixture_medium.npz
 seed: 2002
 n_trajectories: 128
 

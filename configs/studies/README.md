@@ -33,6 +33,7 @@ There is deliberately no execution option.
 | [support_metric_selection.yaml](support_metric_selection.yaml) | `support_metric_selection` | Feature extraction through frozen metric |
 | [support_ladder.yaml](support_ladder.yaml) | `support_ladder` | S0--S3, A0--A4, reliability, breakpoints, and synthesis |
 
-`registry.yaml` is the authoritative file list. Literal legacy paths remain
-unchanged; only the combination manifest may use `legacy_path_group` to explain
-the two current directory components.
+`registry.yaml` is the authoritative file list. Every active manifest uses the
+stable config, artifact, and curated-result hierarchy. Historical locations
+are resolved through the [path-migration ledger](../../docs/path_migration.md),
+not through aliases in active manifests.
