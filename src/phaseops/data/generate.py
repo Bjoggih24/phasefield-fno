@@ -8,9 +8,9 @@ from pathlib import Path
 from typing import Any, TypeAlias
 
 import numpy as np
-import yaml
 from numpy.typing import NDArray
 
+from phaseops.config import load_yaml_mapping
 from phaseops.data.splits import SplitIndices, make_random_splits
 from phaseops.equations.energy import mass, max_energy_increase, phase_field_energy
 from phaseops.equations.parameters import PhaseFieldParams
@@ -180,13 +180,7 @@ class InitialConditionSample:
 
 def load_generation_config(path: str | Path) -> DataGenerationConfig:
     """Load a data generation config from YAML."""
-    with Path(path).open("r", encoding="utf-8") as f:
-        raw = yaml.safe_load(f)
-
-    if not isinstance(raw, dict):
-        raise ValueError("Config file must contain a YAML mapping.")
-
-    return DataGenerationConfig.from_dict(raw)
+    return DataGenerationConfig.from_dict(load_yaml_mapping(path))
 
 
 def _sample_scalar_parameter(

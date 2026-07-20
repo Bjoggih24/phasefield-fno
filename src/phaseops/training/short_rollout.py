@@ -4,16 +4,17 @@ from __future__ import annotations
 
 import csv
 import json
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, TypeAlias
 
 import torch
-import yaml
 from torch import nn
 from torch.optim import AdamW
 from torch.utils.data import DataLoader
 
+from phaseops.config import load_yaml_mapping
 from phaseops.data.rollout_datasets import (
     ShortRolloutDatasetConfig,
     make_short_rollout_dataloaders,
@@ -107,13 +108,7 @@ def load_short_rollout_training_config(
     path: str | Path,
 ) -> ShortRolloutTrainingConfig:
     """Load short-rollout training config from YAML."""
-    with Path(path).open("r", encoding="utf-8") as f:
-        raw = yaml.safe_load(f)
-
-    if not isinstance(raw, dict):
-        raise ValueError("Training config must contain a YAML mapping.")
-
-    return ShortRolloutTrainingConfig.from_dict(raw)
+    return ShortRolloutTrainingConfig.from_dict(load_yaml_mapping(path))
 
 
 def build_short_rollout_dataset_config(
@@ -396,6 +391,7 @@ def train_short_rollout_fno(
     config: ShortRolloutTrainingConfig,
     *,
     verbose: bool = True,
+    reporter: Callable[[str], None] | None = None,
 ) -> tuple[FNO1D, list[HistoryRow]]:
     """Train an FNO using short autoregressive rollout loss."""
     set_global_seed(config.seed)
@@ -466,17 +462,17 @@ def train_short_rollout_fno(
     history: list[HistoryRow] = []
     best_val_loss = float("inf")
 
-    if verbose:
-        print(f"Device: {device}")
-        print(f"Dataset: {config.dataset_path}")
-        print(f"Output directory: {output_dir}")
-        print(f"Input channels: {in_channels}")
-        print(f"Prediction mode: {config.prediction_mode}")
-        print(f"Rollout steps: {config.rollout_steps}")
-        print(f"Loss weights: {loss_weights}")
-        print(f"Train batches: {len(train_loader)}")
-        print(f"Val batches: {len(val_loader)}")
-        print(f"Test batches: {len(test_loader)}")
+    if verbose and reporter is not None:
+        reporter(f"Device: {device}")
+        reporter(f"Dataset: {config.dataset_path}")
+        reporter(f"Output directory: {output_dir}")
+        reporter(f"Input channels: {in_channels}")
+        reporter(f"Prediction mode: {config.prediction_mode}")
+        reporter(f"Rollout steps: {config.rollout_steps}")
+        reporter(f"Loss weights: {loss_weights}")
+        reporter(f"Train batches: {len(train_loader)}")
+        reporter(f"Val batches: {len(val_loader)}")
+        reporter(f"Test batches: {len(test_loader)}")
 
     for epoch in range(1, config.n_epochs + 1):
         train_metrics = train_short_rollout_one_epoch(
@@ -518,8 +514,8 @@ def train_short_rollout_fno(
         }
         history.append(row)
 
-        if verbose:
-            print(
+        if verbose and reporter is not None:
+            reporter(
                 f"Epoch {epoch:04d} | "
                 f"train loss {train_metrics['loss']:.6e} | "
                 f"train relL2 {train_metrics['relative_l2']:.6e} | "
@@ -584,8 +580,8 @@ def train_short_rollout_fno(
 
     best_epoch = int(best_checkpoint.get("epoch", -1))
 
-    if verbose:
-        print(
+    if verbose and reporter is not None:
+        reporter(
             "Best checkpoint short-rollout test metrics | "
             f"epoch {best_epoch:04d} | "
             f"loss {best_test_metrics['loss']:.6e} | "

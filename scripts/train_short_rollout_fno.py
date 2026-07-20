@@ -19,7 +19,7 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
     config = load_short_rollout_training_config(args.config)
-    train_short_rollout_fno(config)
+    train_short_rollout_fno(config, reporter=print)
 
 
 if __name__ == "__main__":

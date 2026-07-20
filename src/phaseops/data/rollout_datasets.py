@@ -11,6 +11,7 @@ from numpy.typing import NDArray
 from torch.utils.data import DataLoader, Dataset
 
 from phaseops.data.generate import TrajectoryDataset
+from phaseops.data.model_inputs import ModelInputSpec, build_numpy_model_inputs
 
 Array: TypeAlias = NDArray[np.float64]
 SplitName: TypeAlias = Literal["train", "val", "test", "all"]
@@ -99,16 +100,15 @@ class ShortRolloutDataset(Dataset[tuple[torch.Tensor, torch.Tensor]]):
 
     @property
     def n_channels(self) -> int:
-        count = 1
+        return len(self._input_spec.channel_names)
 
-        if self.config.include_x:
-            count += 1
-        if self.config.include_epsilon:
-            count += 1
-        if self.config.include_mobility:
-            count += 1
-
-        return count
+    @property
+    def _input_spec(self) -> ModelInputSpec:
+        return ModelInputSpec(
+            include_x=self.config.include_x,
+            include_epsilon=self.config.include_epsilon,
+            include_mobility=self.config.include_mobility,
+        )
 
     def __len__(self) -> int:
         return int(self.window_trajectory_indices.size)
@@ -127,25 +127,13 @@ class ShortRolloutDataset(Dataset[tuple[torch.Tensor, torch.Tensor]]):
 
     def _build_input_array(self, trajectory_index: int, time_index: int) -> Array:
         u_k = self.dataset.trajectories[trajectory_index, time_index]
-
-        channels: list[Array] = [u_k[:, None]]
-
-        if self.config.include_x:
-            channels.append(self.dataset.x[:, None])
-
-        if self.config.include_epsilon:
-            epsilon = self.dataset.epsilons[trajectory_index]
-            channels.append(
-                np.full((self.dataset.n_grid, 1), epsilon, dtype=np.float64)
-            )
-
-        if self.config.include_mobility:
-            mobility = self.dataset.mobilities[trajectory_index]
-            channels.append(
-                np.full((self.dataset.n_grid, 1), mobility, dtype=np.float64)
-            )
-
-        return np.concatenate(channels, axis=-1)
+        return build_numpy_model_inputs(
+            u=u_k,
+            x=self.dataset.x,
+            epsilon=self.dataset.epsilons[trajectory_index],
+            mobility=self.dataset.mobilities[trajectory_index],
+            spec=self._input_spec,
+        )
 
     def __getitem__(self, index: int) -> tuple[torch.Tensor, torch.Tensor]:
         trajectory_index, start_index = self.window_metadata(index)

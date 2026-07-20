@@ -5,17 +5,18 @@ from __future__ import annotations
 import csv
 import json
 import random
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Literal, TypeAlias
 
 import numpy as np
 import torch
-import yaml
 from torch import nn
 from torch.optim import AdamW
 from torch.utils.data import DataLoader
 
+from phaseops.config import load_yaml_mapping
 from phaseops.data.datasets import (
     OneStepDatasetConfig,
     make_dataloaders,
@@ -91,13 +92,7 @@ class SupervisedFNOTrainingConfig:
 
 def load_training_config(path: str | Path) -> SupervisedFNOTrainingConfig:
     """Load supervised training config from YAML."""
-    with Path(path).open("r", encoding="utf-8") as f:
-        raw = yaml.safe_load(f)
-
-    if not isinstance(raw, dict):
-        raise ValueError("Training config must contain a YAML mapping.")
-
-    return SupervisedFNOTrainingConfig.from_dict(raw)
+    return SupervisedFNOTrainingConfig.from_dict(load_yaml_mapping(path))
 
 
 def set_global_seed(seed: int) -> None:
@@ -476,6 +471,7 @@ def train_supervised_fno(
     config: SupervisedFNOTrainingConfig,
     *,
     verbose: bool = True,
+    reporter: Callable[[str], None] | None = None,
 ) -> tuple[FNO1D, list[HistoryRow]]:
     """Train a supervised FNO model from a training config."""
     set_global_seed(config.seed)
@@ -553,19 +549,19 @@ def train_supervised_fno(
     history: list[HistoryRow] = []
     best_val_loss = float("inf")
 
-    if verbose:
-        print(f"Device: {device}")
-        print(f"Dataset: {config.dataset_path}")
-        print(f"Output directory: {output_dir}")
-        print(f"Input channels: {in_channels}")
-        print(f"Prediction mode: {config.prediction_mode}")
-        print(f"Loss weights: {loss_weights}")
-        print(f"Train batches: {len(train_loader)}")
-        print(f"Val batches: {len(val_loader)}")
-        print(f"Test batches: {len(test_loader)}")
+    if verbose and reporter is not None:
+        reporter(f"Device: {device}")
+        reporter(f"Dataset: {config.dataset_path}")
+        reporter(f"Output directory: {output_dir}")
+        reporter(f"Input channels: {in_channels}")
+        reporter(f"Prediction mode: {config.prediction_mode}")
+        reporter(f"Loss weights: {loss_weights}")
+        reporter(f"Train batches: {len(train_loader)}")
+        reporter(f"Val batches: {len(val_loader)}")
+        reporter(f"Test batches: {len(test_loader)}")
         if loss_weights["pde_weight"] > 0.0:
-            print(f"PDE residual dt: {pde_dt}")
-            print(f"PDE residual grid length: {grid_length}")
+            reporter(f"PDE residual dt: {pde_dt}")
+            reporter(f"PDE residual grid length: {grid_length}")
 
     for epoch in range(1, config.n_epochs + 1):
         train_metrics = train_one_epoch(
@@ -607,8 +603,8 @@ def train_supervised_fno(
         }
         history.append(row)
 
-        if verbose:
-            print(
+        if verbose and reporter is not None:
+            reporter(
                 f"Epoch {epoch:04d} | "
                 f"train loss {train_metrics['loss']:.6e} | "
                 f"train data {train_metrics['data_loss']:.6e} | "
@@ -681,14 +677,14 @@ def train_supervised_fno(
 
     best_epoch = int(best_checkpoint.get("epoch", -1))
 
-    if verbose:
-        print(
+    if verbose and reporter is not None:
+        reporter(
             "Best checkpoint test metrics | "
             f"epoch {best_epoch:04d} | "
             f"loss {best_test_metrics['loss']:.6e} | "
             f"relL2 {best_test_metrics['relative_l2']:.6e}"
         )
-        print(
+        reporter(
             "Last checkpoint test metrics | "
             f"epoch {config.n_epochs:04d} | "
             f"loss {last_test_metrics['loss']:.6e} | "

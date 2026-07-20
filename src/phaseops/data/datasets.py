@@ -11,6 +11,7 @@ from numpy.typing import NDArray
 from torch.utils.data import DataLoader, Dataset
 
 from phaseops.data.generate import TrajectoryDataset
+from phaseops.data.model_inputs import ModelInputSpec, build_numpy_model_inputs
 from phaseops.data.storage import load_trajectory_dataset
 
 Array: TypeAlias = NDArray[np.float64]
@@ -101,16 +102,15 @@ class OneStepPairDataset(Dataset[tuple[torch.Tensor, torch.Tensor]]):
     @property
     def n_channels(self) -> int:
         """Number of input channels returned by ``__getitem__``."""
-        count = 1  # u_k
+        return len(self._input_spec.channel_names)
 
-        if self.config.include_x:
-            count += 1
-        if self.config.include_epsilon:
-            count += 1
-        if self.config.include_mobility:
-            count += 1
-
-        return count
+    @property
+    def _input_spec(self) -> ModelInputSpec:
+        return ModelInputSpec(
+            include_x=self.config.include_x,
+            include_epsilon=self.config.include_epsilon,
+            include_mobility=self.config.include_mobility,
+        )
 
     def __len__(self) -> int:
         """Number of one-step pairs."""
@@ -136,24 +136,13 @@ class OneStepPairDataset(Dataset[tuple[torch.Tensor, torch.Tensor]]):
         u_k = self.dataset.trajectories[trajectory_index, time_index]
         u_next = self.dataset.trajectories[trajectory_index, time_index + 1]
 
-        channels: list[Array] = [u_k[:, None]]
-
-        if self.config.include_x:
-            channels.append(self.dataset.x[:, None])
-
-        if self.config.include_epsilon:
-            epsilon = self.dataset.epsilons[trajectory_index]
-            channels.append(
-                np.full((self.dataset.n_grid, 1), epsilon, dtype=np.float64)
-            )
-
-        if self.config.include_mobility:
-            mobility = self.dataset.mobilities[trajectory_index]
-            channels.append(
-                np.full((self.dataset.n_grid, 1), mobility, dtype=np.float64)
-            )
-
-        input_array = np.concatenate(channels, axis=-1)
+        input_array = build_numpy_model_inputs(
+            u=u_k,
+            x=self.dataset.x,
+            epsilon=self.dataset.epsilons[trajectory_index],
+            mobility=self.dataset.mobilities[trajectory_index],
+            spec=self._input_spec,
+        )
         target_array = u_next[:, None]
 
         inputs = torch.as_tensor(input_array, dtype=self.config.dtype)

@@ -10,7 +10,7 @@ from typing import Any
 
 import yaml
 
-from scripts.analyze_support_ladder import COMMAND_MODULES
+from scripts.analyze_support_ladder import SUBCOMMANDS
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_ROOT = REPO_ROOT / "scripts"
@@ -187,9 +187,9 @@ def test_support_ladder_subcommands_are_complete_and_unique() -> None:
         "bootstrap",
         "synthesize",
     }
-    assert set(COMMAND_MODULES) == expected
-    assert len(COMMAND_MODULES) == len(set(COMMAND_MODULES))
-    assert "all" not in COMMAND_MODULES
+    assert set(SUBCOMMANDS) == expected
+    assert len(SUBCOMMANDS) == len(set(SUBCOMMANDS))
+    assert "all" not in SUBCOMMANDS
 
     for command in sorted(expected):
         result = subprocess.run(

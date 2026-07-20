@@ -66,7 +66,7 @@ declared output path before running any writing or expensive command.
 | `build_ac_support_metric_candidates.py` | Build fixed support-distance candidates from the geometry tables. | Writes candidate CSV/JSON; moderate. | `python scripts/build_ac_support_metric_candidates.py` |
 | `analyze_ac_metric_candidates.py` | Compare candidate reliability metrics with cross-validation and bootstrap settings. | Writes metric tables/summary; expensive. | `python scripts/analyze_ac_metric_candidates.py` |
 | `freeze_ac_support_metric.py` | Freeze the selected empirical metric from completed candidate evidence. | Writes the frozen metric specification; low. | `python scripts/freeze_ac_support_metric.py` |
-| `analyze_ac_failure_cliff.py` | Fit and bootstrap boundary models using the frozen metric. | Writes failure-boundary evidence; expensive. | `python scripts/analyze_ac_failure_cliff.py` |
+| `analyze_ac_failure_boundary.py` | Fit and bootstrap boundary models using the frozen metric. | Writes failure-boundary evidence; expensive. | `python scripts/analyze_ac_failure_boundary.py` |
 | `analyze_support_ladder.py` | Run one of `audit-supports`, `audit-shells`, `aggregate`, `reliability`, `breakpoints`, `adjusted-breakpoints`, `bootstrap`, or `synthesize`. | Writes the selected analysis stage; bootstrap is expensive and there is no `all` command. | `python scripts/analyze_support_ladder.py reliability` |
 
 ## Diagnostics

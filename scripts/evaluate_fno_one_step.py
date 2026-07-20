@@ -12,77 +12,22 @@ import numpy as np
 import torch
 from numpy.typing import NDArray
 
+from phaseops.data.model_inputs import ModelInputSpec, build_numpy_model_inputs
 from phaseops.data.storage import load_trajectory_dataset
-from phaseops.training.checkpoints import load_fno_checkpoint
+from phaseops.metrics.one_step import global_relative_l2, mse, relative_l2_per_sample
+from phaseops.training.checkpoints import (
+    checkpoint_metadata,
+    load_fno_checkpoint,
+    resolve_checkpoint_prediction_mode,
+)
 from phaseops.training.supervised import (
     PredictionMode,
     build_one_step_config,
     resolve_device,
-    validate_prediction_mode,
 )
 
 Array: TypeAlias = NDArray[np.float64]
 SplitChoice = Literal["train", "val", "test", "all", "all_splits"]
-
-
-def relative_l2_per_sample(
-    prediction: NDArray[np.floating],
-    target: NDArray[np.floating],
-    *,
-    eps: float = 1e-12,
-) -> Array:
-    """Compute relative L2 error for each one-step sample."""
-    pred = np.asarray(prediction, dtype=np.float64)
-    tgt = np.asarray(target, dtype=np.float64)
-
-    if pred.shape != tgt.shape:
-        raise ValueError(
-            f"prediction and target shapes differ: {pred.shape} vs {tgt.shape}."
-        )
-    if pred.ndim != 2:
-        raise ValueError("prediction and target must have shape (n_samples, n_grid).")
-
-    diff_norm = np.linalg.norm(pred - tgt, axis=1)
-    target_norm = np.linalg.norm(tgt, axis=1)
-
-    return diff_norm / np.maximum(target_norm, eps)
-
-
-def global_relative_l2(
-    prediction: NDArray[np.floating],
-    target: NDArray[np.floating],
-    *,
-    eps: float = 1e-12,
-) -> float:
-    """Compute one global relative L2 error over all one-step samples."""
-    pred = np.asarray(prediction, dtype=np.float64)
-    tgt = np.asarray(target, dtype=np.float64)
-
-    if pred.shape != tgt.shape:
-        raise ValueError(
-            f"prediction and target shapes differ: {pred.shape} vs {tgt.shape}."
-        )
-
-    numerator = float(np.linalg.norm(pred - tgt))
-    denominator = max(float(np.linalg.norm(tgt)), eps)
-
-    return numerator / denominator
-
-
-def mse(
-    prediction: NDArray[np.floating],
-    target: NDArray[np.floating],
-) -> float:
-    """Compute mean squared error."""
-    pred = np.asarray(prediction, dtype=np.float64)
-    tgt = np.asarray(target, dtype=np.float64)
-
-    if pred.shape != tgt.shape:
-        raise ValueError(
-            f"prediction and target shapes differ: {pred.shape} vs {tgt.shape}."
-        )
-
-    return float(np.mean((pred - tgt) ** 2))
 
 
 def split_indices(dataset: Any, split: str) -> NDArray[np.int64]:
@@ -138,85 +83,6 @@ def make_one_step_arrays(
         epsilons.astype(np.float64),
         mobilities.astype(np.float64),
     )
-
-
-def build_model_inputs(
-    *,
-    u_current: NDArray[np.floating],
-    x: NDArray[np.floating],
-    epsilons: NDArray[np.floating],
-    mobilities: NDArray[np.floating],
-    one_step_config: Any,
-) -> Array:
-    """Build model input array with shape (n_samples, n_grid, n_channels)."""
-    current = np.asarray(u_current, dtype=np.float64)
-    x_arr = np.asarray(x, dtype=np.float64)
-    eps_arr = np.asarray(epsilons, dtype=np.float64)
-    mob_arr = np.asarray(mobilities, dtype=np.float64)
-
-    if current.ndim != 2:
-        raise ValueError("u_current must have shape (n_samples, n_grid).")
-    if x_arr.shape != (current.shape[1],):
-        raise ValueError("x must have shape (n_grid,).")
-    if eps_arr.shape != (current.shape[0],):
-        raise ValueError("epsilons must have shape (n_samples,).")
-    if mob_arr.shape != (current.shape[0],):
-        raise ValueError("mobilities must have shape (n_samples,).")
-
-    n_samples, n_grid = current.shape
-
-    channels: list[Array] = [current[:, :, None]]
-
-    if one_step_config.include_x:
-        x_channel = np.broadcast_to(x_arr[None, :, None], (n_samples, n_grid, 1))
-        channels.append(x_channel.astype(np.float64))
-
-    if one_step_config.include_epsilon:
-        epsilon_channel = np.broadcast_to(
-            eps_arr[:, None, None],
-            (n_samples, n_grid, 1),
-        )
-        channels.append(epsilon_channel.astype(np.float64))
-
-    if one_step_config.include_mobility:
-        mobility_channel = np.broadcast_to(
-            mob_arr[:, None, None],
-            (n_samples, n_grid, 1),
-        )
-        channels.append(mobility_channel.astype(np.float64))
-
-    return np.concatenate(channels, axis=-1).astype(np.float64)
-
-
-def infer_one_step_config_raw(checkpoint: dict[str, Any]) -> dict[str, Any]:
-    """Infer one-step input settings from a checkpoint if available."""
-    training_config = checkpoint.get("training_config", {})
-
-    if isinstance(training_config, dict):
-        one_step = training_config.get("one_step", {})
-        if isinstance(one_step, dict):
-            return dict(one_step)
-
-    return {
-        "include_x": True,
-        "include_epsilon": True,
-        "include_mobility": False,
-    }
-
-
-def infer_prediction_mode(checkpoint: dict[str, Any]) -> PredictionMode:
-    """Infer prediction mode from checkpoint training config."""
-    training_config = checkpoint.get("training_config", {})
-
-    if isinstance(training_config, dict):
-        if "prediction_mode" in training_config:
-            return validate_prediction_mode(str(training_config["prediction_mode"]))
-
-        nested_training = training_config.get("training", {})
-        if isinstance(nested_training, dict) and "prediction_mode" in nested_training:
-            return validate_prediction_mode(str(nested_training["prediction_mode"]))
-
-    return "direct"
 
 
 @torch.no_grad()
@@ -302,9 +168,10 @@ def evaluate_checkpoint_on_split(
     indices = split_indices(dataset, split)
     u_current, u_next, x, epsilons, mobilities = make_one_step_arrays(dataset, indices)
 
-    one_step_config_raw = infer_one_step_config_raw(checkpoint)
+    metadata = checkpoint_metadata(checkpoint)
+    one_step_config_raw = dict(metadata.one_step)
     one_step_config = build_one_step_config(one_step_config_raw)
-    prediction_mode = infer_prediction_mode(checkpoint)
+    prediction_mode = resolve_checkpoint_prediction_mode(checkpoint)
 
     if prediction_mode == "mean_free_residual" and dataset.equation != "cahn_hilliard":
         raise ValueError(
@@ -312,12 +179,16 @@ def evaluate_checkpoint_on_split(
             "Cahn--Hilliard one-step evaluation datasets."
         )
 
-    inputs = build_model_inputs(
-        u_current=u_current,
+    inputs = build_numpy_model_inputs(
+        u=u_current,
         x=x,
-        epsilons=epsilons,
-        mobilities=mobilities,
-        one_step_config=one_step_config,
+        epsilon=epsilons,
+        mobility=mobilities,
+        spec=ModelInputSpec(
+            include_x=one_step_config.include_x,
+            include_epsilon=one_step_config.include_epsilon,
+            include_mobility=one_step_config.include_mobility,
+        ),
     )
 
     expected_channels = getattr(model, "in_channels", None)

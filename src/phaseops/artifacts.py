@@ -12,8 +12,7 @@ import re
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 
-import yaml
-
+from phaseops.config import load_yaml_mapping
 from phaseops.paths import DEFAULT_PATHS, ProjectPaths
 
 MANIFEST_FIELDS = (
@@ -157,10 +156,8 @@ def _config_output_index(paths: ProjectPaths) -> dict[str, str]:
     indexed: dict[str, list[str]] = {}
     for config_path in sorted(paths.configs_root.rglob("*.yaml")):
         try:
-            payload = yaml.safe_load(config_path.read_text(encoding="utf-8"))
-        except yaml.YAMLError:
-            continue
-        if not isinstance(payload, dict):
+            payload = load_yaml_mapping(config_path)
+        except ValueError:
             continue
         for key in ("output_path", "output_dir"):
             value = payload.get(key)

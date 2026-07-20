@@ -12,6 +12,7 @@ from torch import nn
 
 from phaseops.data.datasets import OneStepDatasetConfig, SplitName
 from phaseops.data.generate import TrajectoryDataset
+from phaseops.data.model_inputs import ModelInputSpec, build_torch_model_inputs
 from phaseops.training.supervised import PredictionMode, validate_prediction_mode
 
 Array: TypeAlias = NDArray[np.float64]
@@ -107,20 +108,17 @@ def make_single_step_input(
     if x_arr.shape != u_arr.shape:
         raise ValueError("x and u must have matching shapes.")
 
-    channels: list[Array] = [u_arr[:, None]]
-
-    if config.include_x:
-        channels.append(x_arr[:, None])
-
-    if config.include_epsilon:
-        channels.append(np.full((u_arr.size, 1), epsilon, dtype=np.float64))
-
-    if config.include_mobility:
-        channels.append(np.full((u_arr.size, 1), mobility, dtype=np.float64))
-
-    input_array = np.concatenate(channels, axis=-1)
-    input_tensor = torch.as_tensor(input_array, dtype=config.dtype, device=device)
-
+    input_tensor = build_torch_model_inputs(
+        u=torch.as_tensor(u_arr, dtype=config.dtype, device=device),
+        x=torch.as_tensor(x_arr, dtype=config.dtype, device=device),
+        epsilon=epsilon,
+        mobility=mobility,
+        spec=ModelInputSpec(
+            include_x=config.include_x,
+            include_epsilon=config.include_epsilon,
+            include_mobility=config.include_mobility,
+        ),
+    )
     return input_tensor.unsqueeze(0)
 
 

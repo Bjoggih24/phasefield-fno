@@ -13,74 +13,9 @@ from numpy.typing import NDArray
 
 from phaseops.data.generate import TrajectoryDataset, summarize_dataset
 from phaseops.data.storage import load_trajectory_dataset
+from phaseops.metrics.one_step import global_relative_l2, mse, relative_l2_per_sample
 
 Array: TypeAlias = NDArray[np.float64]
-
-
-def relative_l2_per_sample(
-    prediction: NDArray[np.floating],
-    target: NDArray[np.floating],
-    *,
-    eps: float = 1e-12,
-) -> Array:
-    """Compute relative L2 error for each sample."""
-    pred = np.asarray(prediction, dtype=np.float64)
-    tgt = np.asarray(target, dtype=np.float64)
-
-    if pred.shape != tgt.shape:
-        raise ValueError(
-            f"prediction and target shapes differ: {pred.shape} vs {tgt.shape}."
-        )
-    if pred.ndim != 2:
-        raise ValueError("prediction and target must have shape (n_samples, n_grid).")
-
-    diff_norm = np.linalg.norm(pred - tgt, axis=1)
-    target_norm = np.linalg.norm(tgt, axis=1)
-
-    return diff_norm / np.maximum(target_norm, eps)
-
-
-def global_relative_l2(
-    prediction: NDArray[np.floating],
-    target: NDArray[np.floating],
-    *,
-    eps: float = 1e-12,
-) -> float:
-    """
-    Compute one global relative L2 error over all samples.
-
-    This differs from ``mean(relative_l2_per_sample)``. The global version
-    weights samples by their target norm, while the per-sample version gives
-    every sample equal weight.
-    """
-    pred = np.asarray(prediction, dtype=np.float64)
-    tgt = np.asarray(target, dtype=np.float64)
-
-    if pred.shape != tgt.shape:
-        raise ValueError(
-            f"prediction and target shapes differ: {pred.shape} vs {tgt.shape}."
-        )
-
-    numerator = float(np.linalg.norm(pred - tgt))
-    denominator = max(float(np.linalg.norm(tgt)), eps)
-
-    return numerator / denominator
-
-
-def mse(
-    prediction: NDArray[np.floating],
-    target: NDArray[np.floating],
-) -> float:
-    """Compute mean squared error."""
-    pred = np.asarray(prediction, dtype=np.float64)
-    tgt = np.asarray(target, dtype=np.float64)
-
-    if pred.shape != tgt.shape:
-        raise ValueError(
-            f"prediction and target shapes differ: {pred.shape} vs {tgt.shape}."
-        )
-
-    return float(np.mean((pred - tgt) ** 2))
 
 
 def make_one_step_arrays(

@@ -3,92 +3,110 @@
 from __future__ import annotations
 
 import argparse
-import importlib
-import sys
 from collections.abc import Callable
+from pathlib import Path
+from typing import Any
 
-COMMAND_MODULES = {
-    "audit-supports": "supports",
-    "audit-shells": "shells",
-    "aggregate": "aggregate",
-    "reliability": "reliability",
-    "breakpoints": "breakpoints",
-    "adjusted-breakpoints": "adjusted_breakpoints",
-    "bootstrap": "bootstrap",
-    "synthesize": "synthesize",
-}
-NO_OPTION_COMMANDS = {"audit-supports", "audit-shells", "aggregate", "synthesize"}
+from phaseops.analysis.support_ladder import workflow
 
-PRIMARY_OUTPUTS = {
-    "audit-supports": (
-        "results/support_geometry/allen_cahn/support_ladder/geometry/"
-        "support_level_audit.json"
-    ),
-    "audit-shells": (
-        "results/support_geometry/allen_cahn/support_ladder/geometry/"
-        "shell_audit.json"
-    ),
-    "aggregate": (
-        "results/support_geometry/allen_cahn/support_ladder/rollouts/"
-        "support_ladder_rollout_summary.json"
-    ),
-    "reliability": (
-        "results/support_geometry/allen_cahn/support_ladder/reliability/"
-        "support_ladder_reliability_summary.json"
-    ),
-    "breakpoints": (
-        "results/support_geometry/allen_cahn/support_ladder/breakpoints/pooled/"
-        "breakpoint_model_summary.json"
-    ),
-    "adjusted-breakpoints": (
-        "results/support_geometry/allen_cahn/support_ladder/breakpoints/"
-        "shell_adjusted/"
-        "shell_adjusted_breakpoint_model_summary.json"
-    ),
-    "bootstrap": (
-        "results/support_geometry/allen_cahn/support_ladder/breakpoints/bootstrap/"
-        "shell_adjusted_breakpoint_bootstrap_summary.json"
-    ),
-    "synthesize": (
-        "results/support_geometry/allen_cahn/support_ladder/synthesis/"
-        "support_ladder_synthesis_summary.json"
-    ),
-}
+Handler = Callable[..., Path]
+SUBCOMMANDS = (
+    "audit-supports",
+    "audit-shells",
+    "aggregate",
+    "reliability",
+    "breakpoints",
+    "adjusted-breakpoints",
+    "bootstrap",
+    "synthesize",
+)
+
+
+def _add_breakpoint_options(
+    parser: argparse.ArgumentParser,
+    *,
+    seed: int,
+) -> None:
+    parser.add_argument("--n-splits", type=int, default=5)
+    parser.add_argument("--min-segment-size", type=int, default=64)
+    parser.add_argument("--seed", type=int, default=seed)
 
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=tuple(COMMAND_MODULES))
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    audit_supports = subparsers.add_parser(
+        "audit-supports",
+        help="Audit matched support-level datasets.",
+    )
+    audit_supports.set_defaults(handler=workflow.audit_supports)
+
+    audit_shells = subparsers.add_parser(
+        "audit-shells",
+        help="Audit shells and frozen support distances.",
+    )
+    audit_shells.set_defaults(handler=workflow.audit_shells)
+
+    aggregate = subparsers.add_parser(
+        "aggregate",
+        help="Aggregate support-ladder rollout results.",
+    )
+    aggregate.set_defaults(handler=workflow.aggregate_rollouts)
+
+    reliability = subparsers.add_parser(
+        "reliability",
+        help="Run reliability-model analysis.",
+    )
+    reliability.add_argument("--n-paired-bootstrap", type=int, default=5000)
+    reliability.add_argument("--n-correlation-bootstrap", type=int, default=2000)
+    reliability.add_argument("--n-splits", type=int, default=5)
+    reliability.add_argument("--seed", type=int, default=20260719)
+    reliability.set_defaults(handler=workflow.run_reliability_analysis)
+
+    breakpoints = subparsers.add_parser(
+        "breakpoints",
+        help="Run pooled breakpoint analysis.",
+    )
+    _add_breakpoint_options(breakpoints, seed=20260720)
+    breakpoints.set_defaults(handler=workflow.run_pooled_breakpoint_analysis)
+
+    adjusted = subparsers.add_parser(
+        "adjusted-breakpoints",
+        help="Run shell-adjusted breakpoint analysis.",
+    )
+    _add_breakpoint_options(adjusted, seed=20260721)
+    adjusted.set_defaults(handler=workflow.run_adjusted_breakpoint_analysis)
+
+    bootstrap = subparsers.add_parser(
+        "bootstrap",
+        help="Bootstrap selected adjusted breakpoints.",
+    )
+    bootstrap.add_argument("--n-bootstrap", type=int, default=1000)
+    bootstrap.add_argument("--confidence-level", type=float, default=0.95)
+    bootstrap.add_argument("--min-segment-size", type=int, default=64)
+    bootstrap.add_argument("--max-breakpoint-candidates", type=int, default=128)
+    bootstrap.add_argument("--seed", type=int, default=20260722)
+    bootstrap.set_defaults(handler=workflow.run_breakpoint_bootstrap)
+
+    synthesize = subparsers.add_parser(
+        "synthesize",
+        help="Synthesize final support-geometry evidence.",
+    )
+    synthesize.set_defaults(handler=workflow.synthesize_support_geometry)
     return parser
 
 
-def _runner(command: str) -> Callable[[], None]:
-    module = importlib.import_module(
-        f"phaseops.analysis._support_ladder_commands.{COMMAND_MODULES[command]}"
-    )
-    return module.main
-
-
-def main() -> None:
-    raw_args = sys.argv[1:]
-    args = _parser().parse_args(raw_args[:1])
-    forwarded = raw_args[1:]
-    if args.command in NO_OPTION_COMMANDS and forwarded:
-        if forwarded in (["-h"], ["--help"]):
-            print(f"usage: {sys.argv[0]} {args.command}")
-            print("\nThis command has no command-specific options.")
-            return
-        _parser().error(
-            f"unrecognized arguments for {args.command}: {' '.join(forwarded)}"
-        )
-    original_argv = sys.argv
-    try:
-        sys.argv = [f"{original_argv[0]} {args.command}", *forwarded]
-        _runner(args.command)()
-    finally:
-        sys.argv = original_argv
-    print(f"Completed support-ladder command: {args.command}")
-    print(f"Output: {PRIMARY_OUTPUTS[args.command]}")
+def main(argv: list[str] | None = None) -> Path:
+    """Parse one subcommand, call its explicit workflow, and report its output."""
+    args = _parser().parse_args(argv)
+    values: dict[str, Any] = vars(args).copy()
+    command = str(values.pop("command"))
+    handler: Handler = values.pop("handler")
+    output_path = handler(**values)
+    print(f"Completed support-ladder command: {command}")
+    print(f"Output: {output_path}")
+    return output_path
 
 
 if __name__ == "__main__":

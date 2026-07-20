@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
 
 from phaseops.data.generate import (
+    DataGenerationConfig,
     TrajectoryDataset,
     generate_trajectory_dataset,
     load_generation_config,
@@ -19,9 +19,8 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def generate_from_config(path: str | Path) -> TrajectoryDataset:
+def generate_from_config(config: DataGenerationConfig) -> TrajectoryDataset:
     """Generate and save a dataset using the existing typed configuration path."""
-    config = load_generation_config(path)
     dataset = generate_trajectory_dataset(config)
     save_trajectory_dataset(config.output_path, dataset)
     return dataset
@@ -30,7 +29,7 @@ def generate_from_config(path: str | Path) -> TrajectoryDataset:
 def main() -> None:
     args = parse_args()
     config = load_generation_config(args.config)
-    dataset = generate_from_config(args.config)
+    dataset = generate_from_config(config)
     print(f"Equation: {config.equation}")
     print(f"Output: {config.output_path}")
     print(

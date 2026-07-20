@@ -2,16 +2,12 @@
 
 from __future__ import annotations
 
-import argparse
 import glob
-import json
-import shlex
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import yaml
-
+from phaseops.config import load_yaml_mapping
 from phaseops.paths import DEFAULT_PATHS
 
 REPO_ROOT = DEFAULT_PATHS.repo_root
@@ -29,17 +25,9 @@ class CommandSpec:
     expected_output: str | None = None
 
 
-def _load_yaml_mapping(path: Path) -> dict[str, Any]:
-    with path.open(encoding="utf-8") as handle:
-        value = yaml.safe_load(handle)
-    if not isinstance(value, dict):
-        raise ValueError(f"Expected a YAML mapping in {path}.")
-    return value
-
-
 def load_registry(path: str | Path = DEFAULT_REGISTRY) -> dict[str, Any]:
     """Load the study registry without importing numerical dependencies."""
-    return _load_yaml_mapping(Path(path))
+    return load_yaml_mapping(path)
 
 
 def _manifest_entries(registry_path: Path) -> tuple[Path, ...]:
@@ -59,11 +47,11 @@ def load_manifest(
     """Load a registered manifest by study id, filename, or explicit path."""
     candidate = Path(study)
     if candidate.is_file():
-        return _load_yaml_mapping(candidate)
+        return load_yaml_mapping(candidate)
 
     registry = Path(registry_path)
     for path in _manifest_entries(registry):
-        manifest = _load_yaml_mapping(path)
+        manifest = load_yaml_mapping(path)
         if study in {manifest.get("study_id"), path.name, path.stem}:
             return manifest
     raise KeyError(f"Unknown study: {study}")
@@ -72,7 +60,7 @@ def load_manifest(
 def list_studies(registry_path: str | Path = DEFAULT_REGISTRY) -> tuple[str, ...]:
     """Return all registered study ids in deterministic order."""
     ids = {
-        str(_load_yaml_mapping(path)["study_id"])
+        str(load_yaml_mapping(path)["study_id"])
         for path in _manifest_entries(Path(registry_path))
     }
     return tuple(sorted(ids))
@@ -114,7 +102,7 @@ def _runner(manifest: dict[str, Any], section: str) -> str:
 
 
 def _config_output(config_path: str, section: str, repo_root: Path) -> str:
-    config = _load_yaml_mapping(repo_root / config_path)
+    config = load_yaml_mapping(repo_root / config_path)
     if section == "generation":
         return str(config["output_path"])
     output_dir = str(config["output_dir"])
@@ -244,82 +232,10 @@ def build_study_plan(
     )
 
 
-def _is_complete(command: CommandSpec, repo_root: Path) -> bool:
+def is_complete(command: CommandSpec, repo_root: str | Path = REPO_ROOT) -> bool:
+    """Return whether a command's declared completion artifact exists."""
+    root = Path(repo_root)
     return (
         command.expected_output is not None
-        and (repo_root / command.expected_output).exists()
+        and (root / command.expected_output).exists()
     )
-
-
-def _plan_json(commands: tuple[CommandSpec, ...], repo_root: Path) -> str:
-    payload = []
-    for command in commands:
-        item = asdict(command)
-        item["argv"] = list(command.argv)
-        item["complete"] = _is_complete(command, repo_root)
-        payload.append(item)
-    return json.dumps(payload, indent=2, sort_keys=True)
-
-
-def _human_plan(
-    study_id: str,
-    manifest: dict[str, Any],
-    commands: tuple[CommandSpec, ...],
-    repo_root: Path,
-) -> str:
-    expanded = expand_config_sets(manifest, repo_root)
-    lines = [f"Study: {study_id}", ""]
-    for section in ("generation", "training", "evaluation"):
-        if section in expanded:
-            lines.append(f"{section.title()} configs: {len(expanded[section])}")
-    comparisons = _comparisons(manifest)
-    if comparisons:
-        lines.append(f"Comparisons: {len(comparisons)}")
-    analysis = manifest.get("analysis_workflow", ())
-    if analysis:
-        lines.append(f"Analysis commands: {len(analysis)}")
-
-    for section in PLAN_SECTIONS:
-        selected = [command for command in commands if command.section == section]
-        if not selected:
-            continue
-        lines.extend(("", section))
-        for command in selected:
-            state = "complete" if _is_complete(command, repo_root) else "pending"
-            lines.append(f"  [{state}] {shlex.join(command.argv)}")
-    return "\n".join(lines)
-
-
-def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__)
-    subparsers = parser.add_subparsers(dest="action", required=True)
-    subparsers.add_parser("list", help="List registered study ids.")
-
-    show = subparsers.add_parser("show", help="Show one study manifest.")
-    show.add_argument("study_id")
-
-    plan = subparsers.add_parser("plan", help="Print commands without executing them.")
-    plan.add_argument("study_id")
-    plan.add_argument("--section", choices=PLAN_SECTIONS)
-    plan.add_argument("--format", choices=("human", "json"), default="human")
-    return parser
-
-
-def main(argv: list[str] | None = None) -> str:
-    """Render the read-only study inspection CLI response."""
-    args = _parser().parse_args(argv)
-    if args.action == "list":
-        return "\n".join(list_studies())
-
-    manifest = load_manifest(args.study_id)
-    if args.action == "show":
-        return yaml.safe_dump(manifest, sort_keys=False).rstrip()
-
-    commands = build_study_plan(manifest)
-    if args.section:
-        commands = tuple(
-            command for command in commands if command.section == args.section
-        )
-    if args.format == "json":
-        return _plan_json(commands, REPO_ROOT)
-    return _human_plan(str(manifest["study_id"]), manifest, commands, REPO_ROOT)

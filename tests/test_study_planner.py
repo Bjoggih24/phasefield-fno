@@ -5,9 +5,12 @@ from __future__ import annotations
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
 
 import yaml
 
+from phaseops.data.generate import load_generation_config
 from phaseops.data.storage import load_trajectory_dataset
 from phaseops.studies import (
     PLAN_SECTIONS,
@@ -16,6 +19,7 @@ from phaseops.studies import (
     list_studies,
     load_manifest,
 )
+from scripts import generate_data
 from scripts.generate_data import generate_from_config
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -111,10 +115,40 @@ def test_generic_generator_dispatches_both_equations(tmp_path: Path) -> None:
             encoding="utf-8",
         )
 
-        generated = generate_from_config(config_path)
+        generated = generate_from_config(load_generation_config(config_path))
         loaded = load_trajectory_dataset(output_path)
 
         assert generated.equation == equation
         assert loaded.equation == equation
         assert loaded.trajectories.shape == (4, 3, 16)
         assert loaded.metadata["equation"] == equation
+
+
+def test_generation_cli_loads_config_once(monkeypatch: Any, capsys: Any) -> None:
+    config = SimpleNamespace(equation="allen_cahn", output_path="synthetic.npz")
+    dataset = SimpleNamespace(n_trajectories=2, n_grid=16, n_saved=3)
+    loads: list[str] = []
+    generated: list[object] = []
+
+    monkeypatch.setattr(
+        generate_data,
+        "parse_args",
+        lambda: SimpleNamespace(config="synthetic.yaml"),
+    )
+
+    def fake_load(path: str) -> object:
+        loads.append(path)
+        return config
+
+    def fake_generate(value: object) -> object:
+        generated.append(value)
+        return dataset
+
+    monkeypatch.setattr(generate_data, "load_generation_config", fake_load)
+    monkeypatch.setattr(generate_data, "generate_from_config", fake_generate)
+
+    generate_data.main()
+
+    assert loads == ["synthetic.yaml"]
+    assert generated == [config]
+    assert "Equation: allen_cahn" in capsys.readouterr().out

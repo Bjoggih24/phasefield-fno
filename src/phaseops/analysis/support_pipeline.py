@@ -7,6 +7,7 @@ from collections.abc import Mapping, Sequence
 import numpy as np
 import pandas as pd
 
+from phaseops.analysis._validation import require_unique_keys
 from phaseops.analysis.support_geometry import (
     EmpiricalSupportModel,
     StandardizedFeatureGeometry,
@@ -54,19 +55,19 @@ def _validate_unique_trajectory_keys(
     """Require one row per evaluation dataset and trajectory index."""
     key_columns = ["eval_dataset", "trajectory_index"]
 
-    missing = [column for column in key_columns if column not in table.columns]
-
-    if missing:
-        raise ValueError(f"{table_name} is missing key columns: " + ", ".join(missing))
-
-    duplicated = table.duplicated(key_columns, keep=False)
-
-    if duplicated.any():
-        duplicate_rows = table.loc[duplicated, key_columns]
-        raise ValueError(
+    def duplicate_message(duplicate_rows: pd.DataFrame) -> str:
+        return (
             f"{table_name} contains duplicate trajectory keys:\n"
             f"{duplicate_rows.to_string(index=False)}"
         )
+
+    require_unique_keys(
+        table,
+        key_columns,
+        table_name=table_name,
+        duplicate_message=duplicate_message,
+        missing_phrase="key columns",
+    )
 
 
 def _validated_family_labels(

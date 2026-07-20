@@ -22,7 +22,7 @@ def main() -> None:
     args = parse_args()
 
     config = load_training_config(args.config)
-    train_supervised_fno(config)
+    train_supervised_fno(config, reporter=print)
 
 
 if __name__ == "__main__":

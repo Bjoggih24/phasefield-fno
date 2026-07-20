@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
-from typing import Any
 
 import numpy as np
 import torch
@@ -13,13 +12,16 @@ import torch
 from phaseops.data.datasets import make_dataloaders
 from phaseops.data.storage import load_trajectory_dataset
 from phaseops.losses.supervised import relative_l2_error, weighted_supervised_loss
-from phaseops.training.checkpoints import load_fno_checkpoint
+from phaseops.training.checkpoints import (
+    checkpoint_metadata,
+    load_fno_checkpoint,
+    resolve_checkpoint_prediction_mode,
+)
 from phaseops.training.supervised import (
     apply_prediction_mode,
     build_one_step_config,
     move_batch_to_device,
     resolve_device,
-    validate_prediction_mode,
 )
 
 
@@ -33,35 +35,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--device", default="auto", type=str)
     parser.add_argument("--output-json", required=True, type=str)
     return parser.parse_args()
-
-
-def infer_one_step_config_raw(checkpoint: dict[str, Any]) -> dict[str, Any]:
-    training_config = checkpoint.get("training_config", {})
-
-    if isinstance(training_config, dict):
-        one_step = training_config.get("one_step", {})
-        if isinstance(one_step, dict):
-            return dict(one_step)
-
-    return {
-        "include_x": True,
-        "include_epsilon": True,
-        "include_mobility": False,
-    }
-
-
-def infer_prediction_mode(checkpoint: dict[str, Any]) -> str:
-    training_config = checkpoint.get("training_config", {})
-
-    if isinstance(training_config, dict):
-        if "prediction_mode" in training_config:
-            return validate_prediction_mode(str(training_config["prediction_mode"]))
-
-        nested_training = training_config.get("training", {})
-        if isinstance(nested_training, dict) and "prediction_mode" in nested_training:
-            return validate_prediction_mode(str(nested_training["prediction_mode"]))
-
-    return "direct"
 
 
 def _mean(values: list[float]) -> float:
@@ -91,8 +64,9 @@ def main() -> None:
     grid_length = float(dataset.metadata["grid"]["length"])
 
     model, checkpoint = load_fno_checkpoint(args.checkpoint, device=device)
-    prediction_mode = infer_prediction_mode(checkpoint)
-    one_step_config = build_one_step_config(infer_one_step_config_raw(checkpoint))
+    metadata = checkpoint_metadata(checkpoint)
+    prediction_mode = resolve_checkpoint_prediction_mode(checkpoint)
+    one_step_config = build_one_step_config(dict(metadata.one_step))
 
     train_loader, val_loader, test_loader = make_dataloaders(
         dataset,

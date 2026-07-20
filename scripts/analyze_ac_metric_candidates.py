@@ -18,7 +18,6 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
-from typing import Any
 
 import pandas as pd
 
@@ -33,6 +32,7 @@ from phaseops.analysis.metric_comparison import (
     summarize_seed_stability,
 )
 from phaseops.paths import DEFAULT_PATHS
+from phaseops.serialization import dataframe_records
 
 CANDIDATE_COLUMNS: tuple[str, ...] = (
     "feature_set",
@@ -151,20 +151,6 @@ def save_csv(
     table.to_csv(
         path,
         index=False,
-    )
-
-
-def json_records(
-    table: pd.DataFrame,
-    *,
-    n_rows: int = 10,
-) -> list[dict[str, Any]]:
-    """Convert leading DataFrame rows to JSON-safe records."""
-    return json.loads(
-        table.head(n_rows).to_json(
-            orient="records",
-            double_precision=15,
-        )
     )
 
 
@@ -463,10 +449,14 @@ def main() -> None:
             "rankings_primary_within_family": int(len(ranking_within_family)),
             "rankings_bootstrap_family": int(len(ranking_bootstrap_family)),
         },
-        "top_overall_candidates": (json_records(ranking_overall)),
-        "top_support_candidates": (json_records(ranking_support_only)),
-        "top_within_family_candidates": (json_records(ranking_within_family)),
-        "top_bootstrap_family_candidates": (json_records(ranking_bootstrap_family)),
+        "top_overall_candidates": dataframe_records(ranking_overall.head(10)),
+        "top_support_candidates": dataframe_records(ranking_support_only.head(10)),
+        "top_within_family_candidates": dataframe_records(
+            ranking_within_family.head(10)
+        ),
+        "top_bootstrap_family_candidates": dataframe_records(
+            ranking_bootstrap_family.head(10)
+        ),
         "selection_status": (
             "Candidate evidence generated; " "no metric frozen automatically."
         ),

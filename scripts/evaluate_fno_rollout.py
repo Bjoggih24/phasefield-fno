@@ -10,8 +10,8 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-import yaml
 
+from phaseops.config import load_yaml_mapping
 from phaseops.data.datasets import SplitName
 from phaseops.data.storage import load_trajectory_dataset
 from phaseops.equations.energy import mass, max_energy_increase, phase_field_energy
@@ -27,13 +27,14 @@ from phaseops.plotting.rollouts import (
     save_rollout_error_curve,
     save_rollout_heatmaps,
 )
-from phaseops.training.checkpoints import load_fno_checkpoint
+from phaseops.training.checkpoints import (
+    load_fno_checkpoint,
+    resolve_checkpoint_prediction_mode,
+)
 from phaseops.training.rollout import rollout_on_trajectory, select_trajectory_indices
 from phaseops.training.supervised import (
-    PredictionMode,
     build_one_step_config,
     resolve_device,
-    validate_prediction_mode,
 )
 
 
@@ -105,35 +106,7 @@ def parse_args() -> argparse.Namespace:
 
 def load_rollout_evaluation_config(path: str | Path) -> RolloutEvaluationConfig:
     """Load rollout evaluation config from YAML."""
-    with Path(path).open("r", encoding="utf-8") as f:
-        raw = yaml.safe_load(f)
-
-    if not isinstance(raw, dict):
-        raise ValueError("Evaluation config must contain a YAML mapping.")
-
-    return RolloutEvaluationConfig.from_dict(raw)
-
-
-def infer_prediction_mode_from_checkpoint(
-    checkpoint: dict[str, Any],
-    *,
-    requested_mode: str,
-) -> PredictionMode:
-    """Resolve rollout prediction mode from config/checkpoint."""
-    if requested_mode != "auto":
-        return validate_prediction_mode(requested_mode)
-
-    training_config = checkpoint.get("training_config", {})
-
-    if isinstance(training_config, dict):
-        if "prediction_mode" in training_config:
-            return validate_prediction_mode(str(training_config["prediction_mode"]))
-
-        nested_training = training_config.get("training", {})
-        if isinstance(nested_training, dict) and "prediction_mode" in nested_training:
-            return validate_prediction_mode(str(nested_training["prediction_mode"]))
-
-    return "direct"
+    return RolloutEvaluationConfig.from_dict(load_yaml_mapping(path))
 
 
 def _write_metrics_csv(path: str | Path, rows: list[dict[str, Any]]) -> None:
@@ -230,7 +203,7 @@ def main() -> None:
         )
     model, checkpoint = load_fno_checkpoint(config.checkpoint_path, device=device)
 
-    prediction_mode = infer_prediction_mode_from_checkpoint(
+    prediction_mode = resolve_checkpoint_prediction_mode(
         checkpoint,
         requested_mode=config.prediction_mode,
     )

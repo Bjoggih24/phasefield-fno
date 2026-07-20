@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
-import hashlib
-from collections.abc import Iterable, Sequence
+from collections.abc import Sequence
 from typing import Any
 
 import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
 from scipy.stats import rankdata
+
+from phaseops.analysis._regression import least_squares_fit
+from phaseops.analysis._resampling import percentile_interval, stable_seed
+from phaseops.analysis._validation import require_columns
 
 Array = NDArray[np.float64]
 
@@ -33,25 +36,6 @@ PRIMARY_DIAGNOSTIC_NAMES: tuple[str, ...] = (
     "raw_knn_mean",
     "direct_feature",
 )
-
-
-def _require_columns(
-    table: pd.DataFrame,
-    *,
-    columns: Iterable[str],
-    table_name: str,
-) -> None:
-    """Require a non-empty table with all named columns."""
-    if table.empty:
-        raise ValueError(f"{table_name} must be non-empty.")
-
-    required = tuple(columns)
-    missing = [column for column in required if column not in table.columns]
-
-    if missing:
-        raise ValueError(
-            f"{table_name} is missing required columns: " + ", ".join(missing)
-        )
 
 
 def _finite_pairs(
@@ -80,24 +64,6 @@ def _finite_pairs(
         x_values[finite],
         y_values[finite],
     )
-
-
-def _stable_seed(
-    base_seed: int,
-    values: Sequence[Any],
-) -> int:
-    """Derive a deterministic NumPy seed from group identifiers."""
-    payload = "|".join(str(value) for value in values).encode("utf-8")
-
-    digest = hashlib.sha256(payload).digest()
-
-    offset = int.from_bytes(
-        digest[:4],
-        byteorder="little",
-        signed=False,
-    )
-
-    return int((base_seed + offset) % (2**32))
 
 
 def build_metric_long_table(
@@ -136,7 +102,7 @@ def build_metric_long_table(
         if column in candidate_table.columns
     ]
 
-    _require_columns(
+    require_columns(
         candidate_table,
         columns=(
             *base_columns,
@@ -144,6 +110,7 @@ def build_metric_long_table(
             *DIRECT_FEATURE_BASELINES.values(),
         ),
         table_name="metric candidate table",
+        missing_phrase="required columns",
     )
 
     candidate_key_columns = [
@@ -405,26 +372,16 @@ def bootstrap_spearman_interval(
     if not estimates:
         return result
 
-    alpha = 0.5 * (1.0 - confidence_level)
-
     estimate_array = np.asarray(
         estimates,
         dtype=np.float64,
     )
-
-    result["spearman_ci_low"] = float(
-        np.quantile(
-            estimate_array,
-            alpha,
-        )
+    ci_low, ci_high = percentile_interval(
+        estimate_array,
+        confidence_level=confidence_level,
     )
-
-    result["spearman_ci_high"] = float(
-        np.quantile(
-            estimate_array,
-            1.0 - alpha,
-        )
-    )
+    result["spearman_ci_low"] = ci_low
+    result["spearman_ci_high"] = ci_high
 
     result["n_bootstrap_valid"] = int(estimate_array.size)
 
@@ -441,7 +398,7 @@ def summarize_correlations(
     bootstrap_seed: int = 0,
 ) -> pd.DataFrame:
     """Summarize diagnostic-error correlations by arbitrary groups."""
-    _require_columns(
+    require_columns(
         metric_table,
         columns=(
             *group_columns,
@@ -449,6 +406,7 @@ def summarize_correlations(
             "rollout_error",
         ),
         table_name="metric long table",
+        missing_phrase="required columns",
     )
 
     if n_bootstrap < 0:
@@ -493,7 +451,7 @@ def summarize_correlations(
                 y_values,
                 n_bootstrap=n_bootstrap,
                 confidence_level=(confidence_level),
-                seed=_stable_seed(
+                seed=stable_seed(
                     bootstrap_seed,
                     key,
                 ),
@@ -632,11 +590,11 @@ def cross_validated_log_linear_prediction(
             ]
         )
 
-        coefficients, *_ = np.linalg.lstsq(
+        fit = least_squares_fit(
             design,
             y_transformed[train_indices],
-            rcond=None,
         )
+        coefficients = fit.coefficients
 
         predictions[test_indices] = (
             coefficients[0] + coefficients[1] * x_transformed[test_indices]
@@ -687,7 +645,7 @@ def summarize_predictive_cv(
     error_floor: float = 1.0e-12,
 ) -> pd.DataFrame:
     """Compute deterministic grouped cross-validation summaries."""
-    _require_columns(
+    require_columns(
         metric_table,
         columns=(
             *group_columns,
@@ -697,6 +655,7 @@ def summarize_predictive_cv(
             "rollout_error",
         ),
         table_name="metric long table",
+        missing_phrase="required columns",
     )
 
     rows: list[dict[str, Any]] = []
@@ -726,7 +685,7 @@ def summarize_predictive_cv(
             ordered["diagnostic_value"].to_numpy(dtype=np.float64),
             ordered["rollout_error"].to_numpy(dtype=np.float64),
             n_splits=n_splits,
-            seed=_stable_seed(
+            seed=stable_seed(
                 seed,
                 shared_values,
             ),
@@ -754,7 +713,7 @@ def reliability_bin_table(
     if min_samples < 2:
         raise ValueError("min_samples must be at least two.")
 
-    _require_columns(
+    require_columns(
         metric_table,
         columns=(
             *group_columns,
@@ -762,6 +721,7 @@ def reliability_bin_table(
             "rollout_error",
         ),
         table_name="metric long table",
+        missing_phrase="required columns",
     )
 
     rows: list[dict[str, Any]] = []
@@ -863,16 +823,18 @@ def aggregate_candidate_rankings(
         "cv_r2_against_baseline",
     ]
 
-    _require_columns(
+    require_columns(
         correlations,
         columns=correlation_columns,
         table_name="correlation table",
+        missing_phrase="required columns",
     )
 
-    _require_columns(
+    require_columns(
         predictive_cv,
         columns=cv_columns,
         table_name="predictive CV table",
+        missing_phrase="required columns",
     )
 
     merged = correlations[correlation_columns].merge(
@@ -980,13 +942,14 @@ def aggregate_correlation_rankings(
     candidate_columns: Sequence[str],
 ) -> pd.DataFrame:
     """Rank candidates from correlation evidence across subgroups."""
-    _require_columns(
+    require_columns(
         correlations,
         columns=(
             *candidate_columns,
             "spearman_rho",
         ),
         table_name="correlation table",
+        missing_phrase="required columns",
     )
 
     grouped = correlations.groupby(
@@ -1052,7 +1015,7 @@ def summarize_seed_stability(
     candidate_columns: Sequence[str],
 ) -> pd.DataFrame:
     """Summarize candidate-correlation variation across model seeds."""
-    _require_columns(
+    require_columns(
         seed_correlations,
         columns=(
             *candidate_columns,
@@ -1061,6 +1024,7 @@ def summarize_seed_stability(
             "spearman_rho",
         ),
         table_name="seed correlation table",
+        missing_phrase="required columns",
     )
 
     grouped = seed_correlations.groupby(
