@@ -1,5 +1,6 @@
 {
   "all_shell_medians_monotone": false,
+  "analysis": "support_shell_audit",
   "frozen_candidate_key": "reduced__family__raw_knn_mean",
   "geometry_name": "original_wide_common__reduced",
   "geometry_refitted": false,
@@ -48,7 +49,6 @@
   "n_shell_trajectories": 640,
   "n_shells": 5,
   "n_trajectories_per_shell": 128,
-  "phase": "3A.2",
   "shell_audit": {
     "a0": {
       "max_sampling_attempts_realized": 1,
@@ -196,5 +196,5 @@
       "seed": 4105
     }
   },
-  "status": "passed"
+  "status": "complete"
 }

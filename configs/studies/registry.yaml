@@ -1,0 +1,11 @@
+schema_version: 1
+manifests:
+  - reported_baselines.yaml
+  - seed_sensitivity.yaml
+  - allen_cahn_training_support.yaml
+  - allen_cahn_regularization.yaml
+  - allen_cahn_short_rollout.yaml
+  - allen_cahn_combinations.yaml
+  - cahn_hilliard_structure.yaml
+  - support_metric_selection.yaml
+  - support_ladder.yaml

@@ -492,8 +492,8 @@ def main() -> None:
     }
 
     audit = {
-        "phase": "3A.2",
-        "status": "passed",
+        "analysis": "support_shell_audit",
+        "status": "complete",
         "frozen_candidate_key": (metric.candidate_key),
         "geometry_name": (metric.geometry.name),
         "geometry_refitted": False,

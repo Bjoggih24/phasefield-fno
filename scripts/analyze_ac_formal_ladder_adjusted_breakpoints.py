@@ -115,7 +115,7 @@ def main() -> None:
     decisions = comparison[decision_columns].copy()
 
     summary = {
-        "phase": "3C.3B",
+        "analysis": "shell_adjusted_breakpoint_comparison",
         "status": "complete",
         "analysis_scope": (
             "Seed-averaged trajectory errors with " "shell-specific intercepts."

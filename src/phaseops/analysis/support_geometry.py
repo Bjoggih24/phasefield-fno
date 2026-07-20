@@ -37,7 +37,7 @@ FULL_IC_FEATURE_COLUMNS: tuple[str, ...] = (
     "std",
 )
 
-# Backward-compatible name used by the Phase 2A--2C pipeline.
+# Backward-compatible name used by the original support-geometry pipeline.
 PRIMARY_IC_FEATURE_COLUMNS = FULL_IC_FEATURE_COLUMNS
 
 

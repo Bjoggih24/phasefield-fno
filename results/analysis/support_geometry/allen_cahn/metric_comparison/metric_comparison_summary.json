@@ -1,4 +1,5 @@
 {
+  "analysis": "support_metric_selection",
   "bootstrap_family": "random_fourier",
   "confidence_level": 0.95,
   "error_response": "model_relative_l2_final_mean",
@@ -27,7 +28,6 @@
     "seed_correlations_primary": 330,
     "seed_stability_primary": 110
   },
-  "phase": "2D.2",
   "primary_diagnostics": [
     "raw_nn",
     "raw_knn_mean",
@@ -36,6 +36,7 @@
   "primary_eval_dataset": "ood_initial_conditions",
   "seed": 20260715,
   "selection_status": "Candidate evidence generated; no metric frozen automatically.",
+  "status": "complete",
   "top_bootstrap_family_candidates": [
     {
       "candidate_key": "spectral__family__raw_knn_mean",

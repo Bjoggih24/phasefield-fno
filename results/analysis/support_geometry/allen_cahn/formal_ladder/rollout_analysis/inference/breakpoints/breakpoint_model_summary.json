@@ -1,4 +1,5 @@
 {
+  "analysis": "pooled_breakpoint_comparison",
   "analysis_scope": "Seed-averaged trajectory errors from the formal random-Fourier support ladder.",
   "bootstrap_status": "Not yet run. Bootstrap only the breakpoint models supported in this comparison.",
   "decisions": [
@@ -222,7 +223,6 @@
   "min_segment_size": 64,
   "n_rows": 12,
   "n_splits": 5,
-  "phase": "3C.3A",
   "primary_comparison": "Linear versus continuous segmented log-error reliability curves.",
   "seed": 20260720,
   "selection_rule": "Select the continuous segmented primary curve when it improves cross-validated RMSE and lowers BIC by at least two points relative to the linear curve.",

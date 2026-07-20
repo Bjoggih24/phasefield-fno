@@ -1,6 +1,6 @@
-"""Compare Allen--Cahn support-metric candidates for Phase 2D.2.
+"""Compare Allen--Cahn support-metric candidates.
 
-This script consumes the Phase 2D.1 candidate tables and performs:
+This script consumes the candidate metric tables and performs:
 
 - point Spearman correlations on every evaluation set;
 - trajectory-bootstrap confidence intervals on the OOD-IC set;
@@ -50,7 +50,7 @@ def parse_args() -> argparse.Namespace:
         "--analysis-root",
         type=Path,
         default=Path("results/analysis/support_geometry/" "allen_cahn"),
-        help=("Root directory containing the " "Phase 2D.1 metric candidates."),
+        help=("Root directory containing the " "support-metric candidates."),
     )
 
     parser.add_argument(
@@ -187,7 +187,7 @@ def main() -> None:
 
     seed_path = metric_candidates_dir / "rollout_metric_candidates_by_seed.csv"
 
-    print("Loading Phase 2D.1 candidate tables...")
+    print("Loading support-metric candidate tables...")
 
     trajectory_candidates = load_csv(trajectory_path)
 
@@ -427,7 +427,8 @@ def main() -> None:
     )
 
     summary = {
-        "phase": "2D.2",
+        "analysis": "support_metric_selection",
+        "status": "complete",
         "primary_eval_dataset": (args.primary_eval_dataset),
         "bootstrap_family": (args.bootstrap_family),
         "error_response": ("model_relative_l2_final_mean"),
@@ -481,7 +482,7 @@ def main() -> None:
 
     print()
     print("=" * 88)
-    print("Allen--Cahn Phase 2D.2 metric " "comparison complete")
+    print("Allen--Cahn support-metric comparison complete")
     print("=" * 88)
 
     print("Trajectory candidates:       " f"{len(trajectory_candidates)}")

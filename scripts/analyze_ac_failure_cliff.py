@@ -119,7 +119,8 @@ def validate_frozen_spec(
 
     if primary.get("candidate_key") != PRIMARY_CANDIDATE_KEY:
         raise ValueError(
-            "Frozen primary candidate does not match " "the Phase 2D.3 analysis."
+            "Frozen primary candidate does not match "
+            "the support-distance failure-boundary analysis."
         )
 
     if primary.get("normalization") != "none":
@@ -288,7 +289,8 @@ def main() -> None:
     )
 
     summary = {
-        "phase": "2D.3",
+        "analysis": "support_distance_failure_boundary",
+        "status": "complete",
         "frozen_metric": (PRIMARY_CANDIDATE_KEY),
         "control_metrics": list(CONTROL_CANDIDATE_KEYS),
         "error_response": ("model_relative_l2_final_mean"),
@@ -342,7 +344,7 @@ def main() -> None:
 
     print()
     print("=" * 88)
-    print("Allen--Cahn Phase 2D.3 failure-boundary " "analysis complete")
+    print("Allen--Cahn support-distance failure-boundary analysis complete")
     print("=" * 88)
     print("Selected boundary rows:      " f"{len(selected)}")
     print("Boundary comparison groups:  " f"{len(comparison)}")

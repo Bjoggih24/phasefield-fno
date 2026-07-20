@@ -1,6 +1,6 @@
-"""Construct Allen--Cahn support-metric candidates for Phase 2D.
+"""Construct Allen--Cahn support-metric candidates from frozen feature tables.
 
-This script uses the raw feature and rollout tables generated in Phase 2C.
+This script uses the raw feature and rollout tables from support-geometry analysis.
 It does not rerun neural models or modify the generic evaluation pipeline.
 
 For each named feature set, it constructs:
@@ -53,7 +53,7 @@ def parse_args() -> argparse.Namespace:
         "--analysis-root",
         type=Path,
         default=Path("results/analysis/support_geometry/allen_cahn"),
-        help="Existing Phase 2C analysis directory.",
+        help="Existing support-geometry analysis directory.",
     )
 
     parser.add_argument(
@@ -81,9 +81,11 @@ def parse_args() -> argparse.Namespace:
 
 
 def require_file(path: Path) -> None:
-    """Require one existing Phase 2C artifact."""
+    """Require one existing support-geometry artifact."""
     if not path.is_file():
-        raise FileNotFoundError(f"Required Phase 2C artifact does not exist: {path}")
+        raise FileNotFoundError(
+            f"Required support-geometry artifact does not exist: {path}"
+        )
 
 
 def load_csv(path: Path) -> pd.DataFrame:
@@ -345,11 +347,11 @@ def main() -> None:
     features_dir = analysis_root / "features"
     rollouts_dir = analysis_root / "rollouts"
 
-    phase2c_summary_path = analysis_root / "support_geometry_summary.json"
+    geometry_summary_path = analysis_root / "support_geometry_summary.json"
 
-    require_file(phase2c_summary_path)
+    require_file(geometry_summary_path)
 
-    phase2c_summary = json.loads(phase2c_summary_path.read_text(encoding="utf-8"))
+    geometry_summary = json.loads(geometry_summary_path.read_text(encoding="utf-8"))
 
     original_train = load_csv(features_dir / "original_train.csv")
 
@@ -376,11 +378,11 @@ def main() -> None:
 
     rollout_metrics = load_csv(rollouts_dir / "selected_rollout_metrics_by_seed.csv")
 
-    raw_method_specs = phase2c_summary.get("methods", {})
+    raw_method_specs = geometry_summary.get("methods", {})
 
     if not isinstance(raw_method_specs, dict):
         raise ValueError(
-            "Phase 2C summary does not contain a valid " "methods mapping."
+            "Support-geometry summary does not contain a valid " "methods mapping."
         )
 
     method_training_support = {
@@ -575,7 +577,7 @@ def main() -> None:
 
     print()
     print("=" * 88)
-    print("Allen--Cahn Phase 2D.1 metric " "candidate construction complete")
+    print("Allen--Cahn support-metric candidate construction complete")
     print("=" * 88)
     print("Feature sets:               " f"{len(IC_FEATURE_SETS)}")
     print("Candidate support rows:     " f"{len(candidate_scores)}")

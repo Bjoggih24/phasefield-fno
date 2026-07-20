@@ -1,6 +1,6 @@
 """Build Allen--Cahn IC support geometry and join it to rollout errors.
 
-This script performs Phase 2C of the support-limited generalization study:
+This script performs the empirical support-geometry analysis:
 
 1. Extract IC features from the original, wide, ID, epsilon-OOD, and IC-stress
    datasets.
@@ -595,7 +595,7 @@ def main() -> None:
 
     print()
     print("=" * 88)
-    print("Allen--Cahn support-geometry Phase 2C complete")
+    print("Allen--Cahn support-geometry analysis complete")
     print("=" * 88)
     print(f"Original training ICs: {len(original_train)}")
     print(f"Wide training ICs:     {len(wide_train)}")

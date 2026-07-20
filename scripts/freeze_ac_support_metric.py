@@ -1,4 +1,4 @@
-"""Freeze the Allen--Cahn support metric selected after Phase 2D.2."""
+"""Freeze the selected Allen--Cahn support metric."""
 
 from __future__ import annotations
 
@@ -111,7 +111,7 @@ def main() -> None:
 
     candidate_spec = load_json(candidate_dir / "metric_candidate_specifications.json")
 
-    phase2c_summary = load_json(root / "support_geometry_summary.json")
+    geometry_summary = load_json(root / "support_geometry_summary.json")
 
     support_ranking = load_csv(comparison_dir / "rankings_primary_support_only.csv")
 
@@ -234,13 +234,13 @@ def main() -> None:
     specification = {
         "schema_version": 1,
         "status": "frozen",
-        "frozen_after_phase": "2D.2",
+        "selection_context": "support_metric_selection",
         "development_commit": DEVELOPMENT_COMMIT,
         "primary_metric": {
             "candidate_key": PRIMARY_CANDIDATE_KEY,
             "feature_set": "reduced",
             "feature_columns": list(PRIMARY_FEATURE_COLUMNS),
-            "high_frequency_cutoff": int(phase2c_summary["high_frequency_cutoff"]),
+            "high_frequency_cutoff": int(geometry_summary["high_frequency_cutoff"]),
             "conditioning": ("same_initial_condition_family"),
             "distance": ("mean_euclidean_distance_to_" "k_nearest_training_states"),
             "k_neighbors": k_neighbors,

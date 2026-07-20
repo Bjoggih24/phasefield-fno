@@ -1,4 +1,5 @@
 {
+  "analysis": "support_geometry_synthesis",
   "analysis_status": "Formal Allen--Cahn support-geometry analysis frozen.",
   "best_support_by_shell": [
     {
@@ -331,7 +332,6 @@
       "s2_mean_final_error": 0.0116269600595377
     }
   },
-  "phase": "3C.4",
   "principal_conclusion": "Narrow training support produces a robust shell-adjusted reliability knee. Broader support removes catastrophic terminal-error behavior and leaves weaker, target-dependent transient knees. Under the broadest support, degradation is predominantly gradual.",
   "qualified_thresholds": {
     "bic_support_fraction": 0.75,

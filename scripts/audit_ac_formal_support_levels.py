@@ -226,8 +226,8 @@ def main() -> None:
     non_fourier_mask = reference_kinds != "random_fourier"
 
     summary: dict[str, Any] = {
-        "phase": "3A.1",
-        "status": "passed",
+        "analysis": "support_level_audit",
+        "status": "complete",
         "support_levels": {},
     }
 

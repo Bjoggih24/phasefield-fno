@@ -1,4 +1,5 @@
 {
+  "analysis": "support_ladder_rollout_aggregation",
   "best_support_by_shell_final_error": [
     {
       "distance_median": 0.740888968007738,
@@ -113,7 +114,6 @@
   "n_seed_averaged_trajectory_rows": 2560,
   "n_support_seed_shell_groups": 60,
   "n_support_shell_groups": 20,
-  "phase": "3C.1",
   "primary_distance": "support_distance_knn_mean",
   "selection_status": "Formal error and frozen-distance tables created; inferential reliability analysis not yet fitted.",
   "shells": [

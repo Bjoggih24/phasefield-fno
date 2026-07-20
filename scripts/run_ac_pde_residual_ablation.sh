@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Ablation 6:
+# Allen--Cahn PDE-residual loss study:
 # Allen--Cahn residual FNO with continuous PDE residual loss.
 #
 # Sweep:

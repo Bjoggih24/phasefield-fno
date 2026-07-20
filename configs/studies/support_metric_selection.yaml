@@ -1,0 +1,62 @@
+schema_version: 1
+study_id: support_metric_selection
+title: Allen--Cahn support-distance construction and selection
+status: complete
+equations: [allen_cahn]
+question: >
+  Which fixed empirical-support distance is sufficiently predictive and stable
+  to use in formal reliability analysis?
+seeds: [5101, 5102, 5103, 5301, 5302, 5303]
+data:
+  training:
+    - results/data/reported/allen_cahn/mixture_large.npz
+    - results/data/training_data_audit/allen_cahn/mixture_wide_ic_512.npz
+  evaluation:
+    - results/data/reported/allen_cahn/mixture_large.npz
+    - results/data/ood/allen_cahn/epsilon_low.npz
+    - results/data/ood/allen_cahn/epsilon_high.npz
+    - results/data/ood/allen_cahn/initial_conditions.npz
+config_sets:
+  training:
+    - configs/training/allen_cahn/reported/residual_fno.yaml
+    - configs/training/ablations/data_support/allen_cahn/wide_ic_512/*.yaml
+  evaluation:
+    - configs/evaluation/seed_sensitivity/allen_cahn/**/*.yaml
+    - configs/evaluation/ablations/data_support/allen_cahn/wide_ic_512/**/*.yaml
+workflow:
+  - name: feature_extraction
+    scripts:
+      - scripts/analyze_ac_support_geometry.py
+    outputs:
+      - results/analysis/support_geometry/allen_cahn/features
+  - name: support_geometry_analysis
+    scripts:
+      - scripts/analyze_ac_support_geometry.py
+    outputs:
+      - results/analysis/support_geometry/allen_cahn/support_geometry_summary.json
+  - name: candidate_metric_construction
+    scripts:
+      - scripts/build_ac_support_metric_candidates.py
+    outputs:
+      - results/analysis/support_geometry/allen_cahn/metric_candidates/metric_candidate_specifications.json
+  - name: candidate_comparison
+    scripts:
+      - scripts/analyze_ac_metric_candidates.py
+    outputs:
+      - results/analysis/support_geometry/allen_cahn/metric_comparison/metric_comparison_summary.json
+  - name: metric_freezing
+    scripts:
+      - scripts/freeze_ac_support_metric.py
+    outputs:
+      - results/analysis/support_geometry/allen_cahn/frozen_metric_spec.json
+methods:
+  original_support:
+    rollout_root: results/evaluations/rollouts/seed_sensitivity/allen_cahn
+  widened_support:
+    rollout_root: results/evaluations/rollouts/ablations/data_support/allen_cahn/wide_ic_512
+canonical_outputs:
+  - results/analysis/support_geometry/allen_cahn/metric_comparison/metric_comparison_summary.json
+  - results/analysis/support_geometry/allen_cahn/frozen_metric_spec.json
+  - results/analysis/support_geometry/allen_cahn/failure_cliff/failure_cliff_summary.json
+notes:
+  - Candidate comparison is completed before one metric specification is frozen for downstream use.

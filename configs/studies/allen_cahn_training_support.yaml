@@ -1,0 +1,62 @@
+schema_version: 1
+study_id: allen_cahn_training_support
+title: Allen--Cahn same-support and widened-support training
+status: complete
+equations: [allen_cahn]
+question: >
+  Does high-frequency initial-condition failure improve with more trajectories
+  from unchanged support, or only when the training support is widened?
+seeds:
+  baseline: [5101, 5102, 5103]
+  same_support_1024: [5201, 5202, 5203]
+  widened_support_512: [5301, 5302, 5303]
+data:
+  training:
+    - results/data/reported/allen_cahn/mixture_large.npz
+    - results/data/training_data_audit/allen_cahn/mixture_large_1024_same_ic.npz
+    - results/data/training_data_audit/allen_cahn/mixture_wide_ic_512.npz
+  evaluation:
+    - results/data/reported/allen_cahn/mixture_large.npz
+    - results/data/ood/allen_cahn/epsilon_low.npz
+    - results/data/ood/allen_cahn/epsilon_high.npz
+    - results/data/ood/allen_cahn/initial_conditions.npz
+config_sets:
+  generation:
+    - configs/data/allen_cahn/training_data_audit/*.yaml
+  training:
+    - configs/training/ablations/data_support/allen_cahn/**/*.yaml
+  evaluation:
+    - configs/evaluation/ablations/data_support/allen_cahn/**/*.yaml
+methods:
+  baseline_original_512:
+    rollout_root: results/evaluations/rollouts/seed_sensitivity/allen_cahn
+  gradient_10:
+    rollout_root: results/evaluations/rollouts/ablations/gradient_loss/allen_cahn/gradient_10
+  same_ic_1024:
+    rollout_root: results/evaluations/rollouts/ablations/data_support/allen_cahn/same_ic_1024
+  wide_ic_512:
+    rollout_root: results/evaluations/rollouts/ablations/data_support/allen_cahn/wide_ic_512
+comparison:
+  command: scripts/compare_rollout_methods.py
+  equation: allen_cahn
+  reference_method: baseline_original_512
+  output_dir: results/evaluations/comparisons/ablations/data_support/allen_cahn/support_sweep_original512_same1024_wide512
+  methods: [baseline_original_512, gradient_10, same_ic_1024, wide_ic_512]
+legacy_aliases:
+  - stable_name: training_support
+    paths:
+      - configs/data/allen_cahn/training_data_audit
+      - configs/training/allen_cahn/training_data_audit
+      - configs/evaluation/training_data_audit/allen_cahn
+      - results/data/training_data_audit/allen_cahn
+      - results/models/training_data_audit/allen_cahn
+      - results/evaluations/rollouts/training_data_audit/allen_cahn
+resume_policy:
+  training: skip_if_best_model_exists
+  evaluation: skip_if_rollout_summary_exists
+canonical_outputs:
+  - results/evaluations/comparisons/ablations/data_support/allen_cahn/support_sweep_original512_same1024_wide512/comparison_report_table.md
+  - results/evaluations/comparisons/ablations/data_support/allen_cahn/support_sweep_original512_same1024_wide512/comparison_delta_vs_baseline_original_512.csv
+  - results/evaluations/diagnostics/ablations/data_support/allen_cahn/ood_initial_conditions_by_ic_kind
+notes:
+  - Legacy runs are provenance-bearing evidence and are not classified as duplicates.

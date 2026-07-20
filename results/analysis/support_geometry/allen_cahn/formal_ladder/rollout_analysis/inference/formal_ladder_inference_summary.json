@@ -1,4 +1,5 @@
 {
+  "analysis": "support_ladder_reliability_analysis",
   "best_cross_validated_models": [
     {
       "cv_mae_log10": 0.317976260294332,
@@ -39,7 +40,6 @@
   "n_reliability_models": 27,
   "n_shell_controlled_correlations": 12,
   "n_trajectory_rows": 2560,
-  "phase": "3C.2",
   "s2_to_s3_paired_results": [
     {
       "confidence_level": 0.95,

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Fixed Ablation 2/3 loss sweeps.
+# Mass-penalty and gradient-loss sweeps.
 #
 # CH mass penalty:
 #   mass_weight in {1, 10, 100}
@@ -12,7 +12,8 @@ set -euo pipefail
 #   seeds in {5101, 5102, 5103}
 #
 # This script assumes the supervised training bug has been fixed:
-# train_supervised_fno must pass loss_weights into train_one_epoch.
+# A behavioral regression test now protects loss-weight propagation; this
+# historical source check remains until the orchestration wrappers are retired.
 
 export PYTHONUNBUFFERED=1
 
@@ -41,8 +42,8 @@ CH_BASELINE_ROOT="results/evaluations/rollouts/seed_sensitivity/cahn_hilliard"
 CH_MASS_PROJECTION_ROOT="results/evaluations/rollouts/ablations/mass_projection/cahn_hilliard"
 AC_BASELINE_ROOT="results/evaluations/rollouts/seed_sensitivity/allen_cahn"
 
-PHASE_LOG_ROOT="results/logs/ablations/fixed_loss_sweeps"
-mkdir -p "$PHASE_LOG_ROOT"
+SWEEP_LOG_ROOT="results/logs/ablations/fixed_loss_sweeps"
+mkdir -p "$SWEEP_LOG_ROOT"
 
 check_loss_training_is_fixed() {
   echo "Checking that train_supervised_fno passes loss_weights into train_one_epoch..."

@@ -92,7 +92,7 @@ class FrozenSupportMetric:
 def load_frozen_support_metric(
     path: str | Path,
 ) -> FrozenSupportMetric:
-    """Load and validate the frozen Phase 2D metric artifact."""
+    """Load and validate the frozen support-metric artifact."""
     input_path = Path(path)
 
     if not input_path.is_file():

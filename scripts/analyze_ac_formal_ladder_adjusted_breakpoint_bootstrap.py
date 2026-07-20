@@ -116,7 +116,7 @@ def main() -> None:
     )
 
     metadata = {
-        "phase": "3C.3C",
+        "analysis": "shell_adjusted_breakpoint_bootstrap",
         "status": "complete",
         "n_selected_combinations": int(len(summary)),
         "n_bootstrap_requested_per_combination": int(args.n_bootstrap),
@@ -125,8 +125,8 @@ def main() -> None:
         "max_breakpoint_candidates": int(args.max_breakpoint_candidates),
         "seed": int(args.seed),
         "selection_scope": (
-            "All support-target combinations selected "
-            "as continuous segmented in Phase 3C.3B."
+            "All support-target combinations selected as continuous segmented "
+            "by the shell-adjusted breakpoint comparison."
         ),
         "uncertainty_scope": (
             "Trajectories are resampled with replacement "

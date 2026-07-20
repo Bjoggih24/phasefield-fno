@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Ablation 6a smoke test:
+# Allen--Cahn PDE-residual smoke test:
 # Allen--Cahn residual FNO with continuous PDE residual loss.
 #
 # This trains one seed with pde_weight=1e-7, evaluates the standard rollout

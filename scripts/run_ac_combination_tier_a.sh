@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Tier A combination sweep for Allen--Cahn.
+# Primary combination-candidate sweep for Allen--Cahn.
 #
 # Models:
 #   1. original_512 + short_rollout_k3 + gradient_10
@@ -169,7 +169,7 @@ train_model_if_needed() {
   config_path="$(write_training_config "$tag" "$seed" "$dataset_path" "$gradient_weight" "$pde_weight")"
 
   echo "============================================================"
-  echo "Training Tier A AC combination"
+  echo "Training primary-candidate AC combination"
   echo "tag=${tag}, seed=${seed}, gradient_weight=${gradient_weight}, pde_weight=${pde_weight}"
   echo "dataset=${dataset_path}"
   echo "============================================================"
@@ -234,7 +234,7 @@ evaluate_model() {
     fi
 
     echo "============================================================"
-    echo "Evaluating Tier A AC combination"
+    echo "Evaluating primary-candidate AC combination"
     echo "tag=${tag}, seed=${seed}, eval=${eval_name}"
     echo "============================================================"
 
@@ -245,7 +245,7 @@ evaluate_model() {
 
 compare_methods() {
   echo "============================================================"
-  echo "Comparing Tier A AC combinations"
+  echo "Comparing primary AC combination candidates"
   echo "============================================================"
 
   METHOD_ARGS=(
@@ -287,7 +287,7 @@ done
 compare_methods
 
 echo "============================================================"
-echo "Tier A AC combination sweep complete."
+echo "Primary AC combination-candidate sweep complete."
 echo
 echo "Main table:"
 echo "${COMPARISON_ROOT}/tier_a_combinations/comparison_report_table.md"

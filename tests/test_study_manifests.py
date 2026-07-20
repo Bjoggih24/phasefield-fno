@@ -1,0 +1,124 @@
+"""Integrity checks for declarative study manifests."""
+
+from __future__ import annotations
+
+import glob
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+MANIFEST_ROOT = REPO_ROOT / "configs" / "studies"
+REGISTRY_PATH = MANIFEST_ROOT / "registry.yaml"
+ALLOWED_STATUSES = {"complete", "supporting", "development", "archived"}
+FORBIDDEN_KEYS = {"phase", "stage", "tier"}
+
+
+def _load_yaml(path: Path) -> dict[str, Any]:
+    with path.open(encoding="utf-8") as handle:
+        value = yaml.safe_load(handle)
+    assert isinstance(value, dict), f"{path} must contain a YAML mapping"
+    return value
+
+
+def _manifest_paths() -> list[Path]:
+    return sorted(
+        path for path in MANIFEST_ROOT.glob("*.yaml") if path.name != REGISTRY_PATH.name
+    )
+
+
+def _walk(value: Any) -> Iterator[tuple[str | None, Any]]:
+    if isinstance(value, dict):
+        for key, child in value.items():
+            yield str(key), child
+            yield from _walk(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield None, child
+            yield from _walk(child)
+
+
+def _comparisons(manifest: dict[str, Any]) -> list[dict[str, Any]]:
+    raw = manifest.get("comparisons", manifest.get("comparison", []))
+    if isinstance(raw, dict):
+        return [raw]
+    assert isinstance(raw, list)
+    return raw
+
+
+def test_registry_lists_every_manifest_exactly_once() -> None:
+    registry = _load_yaml(REGISTRY_PATH)
+    entries = registry["manifests"]
+    assert isinstance(entries, list)
+    assert len(entries) == len(set(entries))
+    assert set(entries) == {path.name for path in _manifest_paths()}
+
+
+def test_schema_ids_statuses_and_forbidden_keys() -> None:
+    study_ids: list[str] = []
+    for path in _manifest_paths():
+        manifest = _load_yaml(path)
+        assert manifest["schema_version"] == 1
+        assert manifest["status"] in ALLOWED_STATUSES
+        study_ids.append(manifest["study_id"])
+
+        found = {key for key, _ in _walk(manifest) if key in FORBIDDEN_KEYS}
+        assert not found, f"{path} uses forbidden keys: {sorted(found)}"
+
+    assert len(study_ids) == len(set(study_ids))
+
+
+def test_config_paths_and_globs_exist() -> None:
+    for path in _manifest_paths():
+        config_sets = _load_yaml(path).get("config_sets", {})
+        assert isinstance(config_sets, dict)
+        for values in config_sets.values():
+            assert isinstance(values, list)
+            for value in values:
+                assert isinstance(value, str) and value.startswith("configs/")
+                if glob.has_magic(value):
+                    matches = glob.glob(str(REPO_ROOT / value), recursive=True)
+                    assert matches, f"{path}: config glob has no matches: {value}"
+                else:
+                    assert (
+                        REPO_ROOT / value
+                    ).is_file(), f"{path}: missing config: {value}"
+
+
+def test_declared_datasets_and_canonical_roots_exist() -> None:
+    for path in _manifest_paths():
+        manifest = _load_yaml(path)
+        for key, value in _walk(manifest.get("data", {})):
+            if key is None and isinstance(value, str) and value.endswith(".npz"):
+                assert (REPO_ROOT / value).is_file(), f"{path}: missing {value}"
+
+        for key, value in _walk(manifest):
+            if key in {"checkpoint_root", "rollout_root"}:
+                assert isinstance(value, str)
+                assert (REPO_ROOT / value).is_dir(), f"{path}: missing {value}"
+
+
+def test_comparison_membership_and_outputs() -> None:
+    for path in _manifest_paths():
+        manifest = _load_yaml(path)
+        declared_methods = set(manifest.get("methods", {}))
+        for comparison in _comparisons(manifest):
+            methods = comparison["methods"]
+            reference = comparison["reference_method"]
+            assert set(methods) <= declared_methods
+            assert reference in methods
+            assert (REPO_ROOT / comparison["output_dir"]).is_dir()
+
+        for output in manifest.get("canonical_outputs", []):
+            assert (REPO_ROOT / output).exists(), f"{path}: missing {output}"
+
+
+def test_legacy_path_groups_are_narrowly_scoped() -> None:
+    for path in _manifest_paths():
+        manifest = _load_yaml(path)
+        groups = [value for key, value in _walk(manifest) if key == "legacy_path_group"]
+        if groups:
+            assert path.name == "allen_cahn_combinations.yaml"
+            assert set(groups) <= {"tier_a", "tier_b"}

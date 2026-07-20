@@ -1,176 +1,125 @@
-# Results Layout
+# Results guide
 
-Generated artifacts are grouped by their role in the experiment.
+## Purpose and current artifact policy
 
-```text
-results/
-  data/
-    reported/              Main 512-trajectory training and ID datasets
-    ood/                   Fixed OOD epsilon and initial-condition datasets
-    development/           Small, debug, and medium datasets
-    training_data_audit/   Allen-Cahn data-support follow-up datasets
-  models/
-    reported/              Direct and Residual FNO checkpoints used in the report
-    seed_sensitivity/      Multi-seed residual FNO checkpoints
-    training_data_audit/   Allen-Cahn data-support follow-up checkpoints
-    development/           Smoke and legacy-small checkpoints
-  evaluations/
-    one_step/              Persistence, Direct FNO, and Residual FNO comparisons
-    rollouts/              Autoregressive rollout metrics and figures
-    comparisons/           Cross-method aggregate comparison tables
-  analysis/
-    failure_modes/         IC-family and spectral failure analysis
-```
+`results/` contains the tracked evidence for completed numerical experiments:
+datasets, model checkpoints, resolved configs, evaluations, analyses, and
+figures. Completed artifacts are currently tracked in ordinary Git. Git LFS is
+not active, and no result paths are curated or migrated in this repository
+state.
 
-## Naming Guide
+## Datasets
 
-- `reported/` is the clean single-seed baseline used for the main report tables.
-- `seed_sensitivity/` replaces the old `phase_a` name. It checks whether the
-  residual FNO conclusions are robust across random model seeds.
-- `training_data_audit/` replaces the old `phase_b` name. It checks whether the
-  Allen-Cahn OOD-IC failure improves when the training data support changes.
-- `ablations/` contains variants of the baseline method, such as Cahn-Hilliard
-  mass projection.
+`data/reported/` contains the baseline 512-trajectory training/ID datasets;
+`data/ood/` contains fixed parameter and initial-condition stress sets;
+`data/formal_ladder/` contains S1--S3 training supports and A0--A4 shells;
+`data/development/` contains small checks. The existing
+`data/training_data_audit/` path stores same-support and widened-support
+Allen--Cahn datasets.
 
-## Main Reported Artifacts
+Every dataset maps to a YAML file under `configs/data/`. Dataset binaries are
+not loaded merely to navigate this tree.
 
-### Data
+## Models and resolved configs
 
-```text
-data/reported/allen_cahn/mixture_large.npz
-data/reported/cahn_hilliard/mixture_large.npz
-data/ood/<equation>/epsilon_low.npz
-data/ood/<equation>/epsilon_high.npz
-data/ood/<equation>/initial_conditions.npz
-```
+`models/reported/` contains Direct and Residual FNO baselines. Additional model
+trees preserve seed sensitivity, loss ablations, training-support changes,
+short-rollout training, combined methods, mean-free Cahn--Hilliard updates, and
+the formal support ladder. Each completed run contains `best_model.pt`,
+`last_model.pt`, and `training_config_resolved.json`. Use the best validation
+checkpoint for report-facing evaluation.
 
-The reported training datasets are used for in-distribution training and test
-rollouts. The OOD datasets are fixed stress tests reused across reported,
-seed-sensitivity, and ablation evaluations.
+## Evaluations
 
-### Models
+`evaluations/one_step/reported/` compares persistence, Direct FNO, and Residual
+FNO at one saved time step. `evaluations/rollouts/` stores autoregressive
+results, normally with a compact `rollout_summary.json`, a per-trajectory CSV,
+and figures. `evaluations/comparisons/` aggregates methods across seeds and
+evaluation sets. `evaluations/diagnostics/` contains targeted IC-family and PDE
+residual diagnostics rather than primary comparison tables.
 
-```text
-models/reported/<equation>/direct_fno/
-models/reported/<equation>/residual_fno/
-```
+## Scientific result groups
 
-Use `best_model.pt` for reported performance. `last_model.pt` is retained to
-show that later epochs can be worse than the validation-selected checkpoint.
+### Allen--Cahn ablations
 
-### One-Step Evaluation
+The `gradient_loss`, `pde_residual`, and `short_rollout` trees separate spatial
+regularization, equation-residual regularization, and multi-step training.
+`data_support` compares original support, more data on that support, and widened
+support. Cross-method tables live under matching paths in
+`evaluations/comparisons/ablations/`.
 
-For each equation, `evaluations/one_step/reported/<equation>/` contains:
+### Cahn--Hilliard structure preservation
 
-```text
-persistence.{csv,json}
-direct_fno_best.{csv,json}
-direct_fno_last.{csv,json}
-residual_fno_best.{csv,json}
-residual_fno_last.{csv,json}
-```
+`mass_projection` is an evaluation-time correction using existing residual
+checkpoints. `mass_penalty` and `mean_free_residual` contain retrained models.
+The comparison tables record how directly each method controls mass alongside
+rollout error.
 
-These files compare local one-step prediction against persistence.
+### Combined methods
 
-### Reported Rollout Evaluation
+The combined Allen--Cahn results retain their legacy directory components.
+They cover the primary combination candidates (`original_k3_gradient_10`,
+`original_k3_pde_1e-6`, `wide_ic_k3`) and interaction combination candidates
+(`wide_ic_k3_pde_1e-6`, `wide_ic_k3_gradient_10`, and
+`original_k3_gradient_10_pde_1e-6`). Membership and references are declared in
+the [combination manifest](../configs/studies/allen_cahn_combinations.yaml).
 
-Reported residual rollouts are under:
+### Support metric and failure boundary
 
-```text
-evaluations/rollouts/reported/<equation>/
-  id/
-  ood_epsilon_low/
-  ood_epsilon_high/
-  ood_initial_conditions/
-```
+`analysis/support_geometry/allen_cahn/` contains extracted features, candidate
+metrics, candidate comparisons, the frozen metric specification, rollout
+scores, and the support-distance failure-boundary analysis. These outputs turn
+an empirical feature space into one reproducible distance definition before it
+is used by the formal ladder.
 
-Each run contains:
+### Support ladder, reliability, and breakpoints
 
-- `rollout_summary.json`: aggregate metrics.
-- `rollout_metrics.csv`: per-trajectory metrics.
-- `figures/`: reference, prediction, error, and physical-diagnostic plots.
+`analysis/support_geometry/allen_cahn/formal_ladder/` contains the S0--S3 and
+A0--A4 audits. `rollout_analysis/` aggregates terminal, time-mean, maximum, and
+energy errors. Its `inference/` directory contains reliability regressions,
+paired support comparisons, pooled breakpoint fits, shell-adjusted fits, and
+shell-stratified bootstrap uncertainty.
 
-## Seed Sensitivity Results
+### Final support-geometry synthesis
 
-`evaluations/rollouts/seed_sensitivity/` and
-`models/seed_sensitivity/` contain the multi-seed residual FNO checks formerly
-called Phase A.
+`rollout_analysis/synthesis/` classifies the breakpoint evidence and joins it
+to the fixed-budget support comparison. This is the canonical endpoint of the
+support-geometry study, not a replacement for its underlying CSV evidence.
 
-Purpose:
+## Report-facing and development artifacts
 
-- Allen-Cahn: verify that the OOD initial-condition failure is not just a bad
-  random seed.
-- Cahn-Hilliard: provide a multi-seed residual FNO baseline for later
-  mass-projection comparisons.
+Reported baselines, confirmatory comparisons, and the formal synthesis are
+report-facing. Directories named `development` or `smoke` are pipeline checks.
+Diagnostic tables support interpretation but are not automatically report
+tables. Consult [the study guide](../docs/studies.md) for the role of each
+artifact rather than assuming that every tracked figure belongs in the report.
 
-Important files:
+## Canonical summary index
 
-```text
-evaluations/rollouts/seed_sensitivity/summary_by_seed.csv
-evaluations/rollouts/seed_sensitivity/summary_mean_std.csv
-```
+| Evidence | Canonical summary |
+|---|---|
+| Reported one-step metrics | `evaluations/one_step/reported/<equation>/*_best.json` |
+| Reported rollouts | `evaluations/rollouts/reported/<equation>/<evaluation>/rollout_summary.json` |
+| Seed sensitivity | `evaluations/rollouts/seed_sensitivity/summary_mean_std.csv` |
+| Training support | `evaluations/comparisons/ablations/data_support/allen_cahn/support_sweep_original512_same1024_wide512/comparison_report_table.md` |
+| Gradient loss | `evaluations/comparisons/ablations/gradient_loss/allen_cahn/gradient_sweep_0p1_1_10/comparison_report_table.md` |
+| PDE residual | `evaluations/comparisons/ablations/pde_residual/allen_cahn/pde_weight_sweep_1e-8_1e-7_1e-6/comparison_report_table.md` |
+| Short rollout | `evaluations/comparisons/ablations/short_rollout/allen_cahn/short_rollout_k3_k5/comparison_report_table.md` |
+| Cahn--Hilliard structure | `evaluations/comparisons/ablations/mean_free_residual/cahn_hilliard/mean_free_vs_projection_and_penalty/comparison_report_table.md` |
+| Primary combinations | `evaluations/comparisons/ablations/combined/allen_cahn/tier_a/tier_a_combinations/comparison_report_table.md` |
+| Interaction combinations | `evaluations/comparisons/ablations/combined/allen_cahn/tier_b/tier_b_combinations/comparison_report_table.md` |
+| Metric selection | `analysis/support_geometry/allen_cahn/metric_comparison/metric_comparison_summary.json` |
+| Failure boundary | `analysis/support_geometry/allen_cahn/failure_cliff/failure_cliff_summary.json` |
+| Support ladder | `analysis/support_geometry/allen_cahn/formal_ladder/rollout_analysis/formal_ladder_rollout_summary.json` |
+| Reliability | `analysis/support_geometry/allen_cahn/formal_ladder/rollout_analysis/inference/formal_ladder_inference_summary.json` |
+| Breakpoint bootstrap | `analysis/support_geometry/allen_cahn/formal_ladder/rollout_analysis/inference/breakpoints/shell_adjusted_breakpoint_bootstrap_summary.json` |
+| Final synthesis | `analysis/support_geometry/allen_cahn/formal_ladder/rollout_analysis/synthesis/formal_ladder_support_geometry_summary.json` |
 
-The reported Cahn-Hilliard residual FNO is the same run as seed `6102` in this
-seed-sensitivity layout.
+## Legacy path aliases and future separation
 
-## Allen-Cahn Training Data Audit Results
-
-`data/training_data_audit/`, `models/training_data_audit/`, and
-`evaluations/rollouts/training_data_audit/` contain the follow-up study formerly
-called Phase B.
-
-Purpose:
-
-- `same_ic_1024_seed5201`: train on 1024 trajectories from the original IC
-  distribution to test whether simply increasing same-distribution data fixes
-  the Allen-Cahn OOD-IC failure.
-- `wide_ic_512_seed5301` and `wide_ic_512_seed5302`: train on a widened
-  512-trajectory IC distribution to test whether broader training support fixes
-  the high-frequency OOD-IC failure.
-
-Important files:
-
-```text
-evaluations/rollouts/training_data_audit/allen_cahn/summary.csv
-evaluations/rollouts/training_data_audit/allen_cahn/wide_ic_seed_confirmation.csv
-evaluations/rollouts/training_data_audit/allen_cahn/wide_ic_seed_confirmation_mean_std.csv
-```
-
-## Cahn-Hilliard Mass Projection Ablation
-
-Mass projection is stored as a rollout ablation because it changes evaluation,
-not training.
-
-```text
-evaluations/rollouts/ablations/mass_projection/cahn_hilliard/<seed>/<eval_set>/
-```
-
-The cross-seed comparison against the residual FNO baseline is:
-
-```text
-evaluations/comparisons/ablations/mass_projection/cahn_hilliard/
-  comparison_by_seed.csv
-  comparison_mean_std.csv
-  comparison_delta_vs_baseline.csv
-  comparison_report_table.md
-```
-
-Interpretation:
-
-- The baseline method is the residual FNO without projection.
-- The mass-projection method uses the same checkpoints, but projects each
-  predicted Cahn-Hilliard state back to the initial mass.
-- The comparison is averaged over the seed-sensitivity Cahn-Hilliard seeds.
-
-## Development Artifacts
-
-Older small Direct FNO rollouts are kept under:
-
-```text
-evaluations/rollouts/development/
-models/development/
-data/development/
-```
-
-These are useful for quick debugging and pipeline checks, but they are not the
-source of the main report tables.
+Path literals containing `training_data_audit`, `tier_a`, or `tier_b` are
+retained provenance. Stable prose uses `training_support`,
+`primary_combination_candidates`, and `interaction_combination_candidates`.
+The later artifact-policy migration will separate a curated result set from
+heavy reproducibility artifacts through explicit manifests; this pass does not
+move or delete anything.

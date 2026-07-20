@@ -1,0 +1,56 @@
+schema_version: 1
+study_id: reported_baselines
+title: Reported Direct and Residual FNO baselines
+status: complete
+equations:
+  - allen_cahn
+  - cahn_hilliard
+question: >
+  How do Direct and Residual FNO one-step predictors compare with persistence,
+  and how does the Residual FNO behave under long autoregressive rollout?
+seeds:
+  allen_cahn: [5101]
+  cahn_hilliard: [6102]
+data:
+  training:
+    - results/data/reported/allen_cahn/mixture_large.npz
+    - results/data/reported/cahn_hilliard/mixture_large.npz
+  evaluation:
+    - results/data/ood/allen_cahn/epsilon_low.npz
+    - results/data/ood/allen_cahn/epsilon_high.npz
+    - results/data/ood/allen_cahn/initial_conditions.npz
+    - results/data/ood/cahn_hilliard/epsilon_low.npz
+    - results/data/ood/cahn_hilliard/epsilon_high.npz
+    - results/data/ood/cahn_hilliard/initial_conditions.npz
+config_sets:
+  generation:
+    - configs/data/allen_cahn/reported/mixture_large.yaml
+    - configs/data/cahn_hilliard/reported/mixture_large.yaml
+    - configs/data/allen_cahn/ood/*.yaml
+    - configs/data/cahn_hilliard/ood/*.yaml
+  training:
+    - configs/training/allen_cahn/reported/*.yaml
+    - configs/training/cahn_hilliard/reported/*.yaml
+  evaluation:
+    - configs/evaluation/allen_cahn/reported/*.yaml
+    - configs/evaluation/cahn_hilliard/reported/*.yaml
+methods:
+  persistence:
+    one_step_root: results/evaluations/one_step/reported
+  direct_fno:
+    checkpoint_root: results/models/reported
+    evaluation_scope: one_step_only
+  residual_fno:
+    checkpoint_root: results/models/reported
+    rollout_root: results/evaluations/rollouts/reported
+resume_policy:
+  training: skip_if_best_model_exists
+  evaluation: skip_if_rollout_summary_exists
+canonical_outputs:
+  - results/evaluations/one_step/reported/allen_cahn/residual_fno_best.json
+  - results/evaluations/one_step/reported/cahn_hilliard/residual_fno_best.json
+  - results/evaluations/rollouts/reported/allen_cahn/id/rollout_summary.json
+  - results/evaluations/rollouts/reported/cahn_hilliard/id/rollout_summary.json
+notes:
+  - Full canonical Direct-FNO long rollouts were not produced.
+  - Report-facing evaluations use best_model.pt.

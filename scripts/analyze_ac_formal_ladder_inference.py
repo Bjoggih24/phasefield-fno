@@ -133,7 +133,7 @@ def main() -> None:
     ].copy()
 
     summary = {
-        "phase": "3C.2",
+        "analysis": "support_ladder_reliability_analysis",
         "status": "complete",
         "n_trajectory_rows": int(len(trajectories)),
         "n_reliability_models": int(len(model_summary)),

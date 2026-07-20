@@ -1,4 +1,5 @@
 {
+  "analysis": "support_distance_failure_boundary",
   "confidence_level": 0.95,
   "control_metrics": [
     "spectral__family__raw_knn_mean",
@@ -29,7 +30,6 @@
     "primary_boundary_by_seed": 30,
     "selected_boundary_data": 1820
   },
-  "phase": "2D.3",
   "primary_results": [
     {
       "analysis_subset": "all_ood",
@@ -902,5 +902,6 @@
       "threshold_sse": 2.614688971247504
     }
   ],
-  "seed": 20260715
+  "seed": 20260715,
+  "status": "complete"
 }

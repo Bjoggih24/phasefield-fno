@@ -143,7 +143,7 @@ def main() -> None:
     ]
 
     summary = {
-        "phase": "3C.4",
+        "analysis": "support_geometry_synthesis",
         "status": "complete",
         "analysis_status": ("Formal Allen--Cahn support-geometry " "analysis frozen."),
         "classification_status": (

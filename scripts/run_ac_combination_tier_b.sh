@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Tier B combination sweep for Allen--Cahn.
+# Interaction combination-candidate sweep for Allen--Cahn.
 #
 # Models:
 #   1. wide_ic_512  + short_rollout_k3 + pde_1e-6
@@ -47,7 +47,7 @@ BASELINE_ROOT="results/evaluations/rollouts/seed_sensitivity/allen_cahn"
 GRADIENT_10_ROOT="results/evaluations/rollouts/ablations/gradient_loss/allen_cahn/gradient_10"
 PDE_1E6_ROOT="results/evaluations/rollouts/ablations/pde_residual/allen_cahn/pde_1e-6"
 SHORT_K3_ROOT="results/evaluations/rollouts/ablations/short_rollout/allen_cahn/short_rollout_k3"
-TIER_A_ROOT="results/evaluations/rollouts/ablations/combined/allen_cahn/tier_a"
+PRIMARY_COMBINATION_ROOT="results/evaluations/rollouts/ablations/combined/allen_cahn/tier_a"
 
 mkdir -p \
   "$TRAIN_CONFIG_ROOT" \
@@ -170,7 +170,7 @@ train_model_if_needed() {
   config_path="$(write_training_config "$tag" "$seed" "$dataset_path" "$gradient_weight" "$pde_weight")"
 
   echo "============================================================"
-  echo "Training Tier B AC combination"
+  echo "Training interaction-candidate AC combination"
   echo "tag=${tag}, seed=${seed}, gradient_weight=${gradient_weight}, pde_weight=${pde_weight}"
   echo "dataset=${dataset_path}"
   echo "============================================================"
@@ -235,7 +235,7 @@ evaluate_model() {
     fi
 
     echo "============================================================"
-    echo "Evaluating Tier B AC combination"
+    echo "Evaluating interaction-candidate AC combination"
     echo "tag=${tag}, seed=${seed}, eval=${eval_name}"
     echo "============================================================"
 
@@ -246,7 +246,7 @@ evaluate_model() {
 
 compare_methods() {
   echo "============================================================"
-  echo "Comparing Tier B AC combinations"
+  echo "Comparing interaction AC combination candidates"
   echo "============================================================"
 
   METHOD_ARGS=(
@@ -259,16 +259,16 @@ compare_methods() {
     --method "original_k3_gradient_10_pde_1e-6=${ROLLOUT_ROOT}/original_k3_gradient_10_pde_1e-6"
   )
 
-  if [[ -d "${TIER_A_ROOT}/wide_ic_k3" ]]; then
-    METHOD_ARGS+=(--method "wide_ic_k3=${TIER_A_ROOT}/wide_ic_k3")
+  if [[ -d "${PRIMARY_COMBINATION_ROOT}/wide_ic_k3" ]]; then
+    METHOD_ARGS+=(--method "wide_ic_k3=${PRIMARY_COMBINATION_ROOT}/wide_ic_k3")
   fi
 
-  if [[ -d "${TIER_A_ROOT}/original_k3_gradient_10" ]]; then
-    METHOD_ARGS+=(--method "original_k3_gradient_10=${TIER_A_ROOT}/original_k3_gradient_10")
+  if [[ -d "${PRIMARY_COMBINATION_ROOT}/original_k3_gradient_10" ]]; then
+    METHOD_ARGS+=(--method "original_k3_gradient_10=${PRIMARY_COMBINATION_ROOT}/original_k3_gradient_10")
   fi
 
-  if [[ -d "${TIER_A_ROOT}/original_k3_pde_1e-6" ]]; then
-    METHOD_ARGS+=(--method "original_k3_pde_1e-6=${TIER_A_ROOT}/original_k3_pde_1e-6")
+  if [[ -d "${PRIMARY_COMBINATION_ROOT}/original_k3_pde_1e-6" ]]; then
+    METHOD_ARGS+=(--method "original_k3_pde_1e-6=${PRIMARY_COMBINATION_ROOT}/original_k3_pde_1e-6")
   fi
 
   if [[ -n "$WIDE_IC_ROOT" ]]; then
@@ -298,7 +298,7 @@ done
 compare_methods
 
 echo "============================================================"
-echo "Tier B AC combination sweep complete."
+echo "Interaction AC combination-candidate sweep complete."
 echo
 echo "Main table:"
 echo "${COMPARISON_ROOT}/tier_b_combinations/comparison_report_table.md"

@@ -1,11 +1,11 @@
 {
+  "analysis": "shell_adjusted_breakpoint_bootstrap",
   "confidence_level": 0.95,
   "interpretation_status": "Bootstrap diagnostics generated; robust breakpoints not yet declared.",
   "max_breakpoint_candidates": 128,
   "min_segment_size": 64,
   "n_bootstrap_requested_per_combination": 1000,
   "n_selected_combinations": 10,
-  "phase": "3C.3C",
   "results": [
     {
       "bic_support_fraction": 1.0,
@@ -409,7 +409,7 @@
     }
   ],
   "seed": 20260722,
-  "selection_scope": "All support-target combinations selected as continuous segmented in Phase 3C.3B.",
+  "selection_scope": "All support-target combinations selected as continuous segmented by the shell-adjusted breakpoint comparison.",
   "status": "complete",
   "uncertainty_scope": "Trajectories are resampled with replacement within each shell after averaging the three trained model seeds. Intervals are conditional on the trained three-seed ensemble."
 }

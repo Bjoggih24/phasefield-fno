@@ -1,180 +1,112 @@
-# Configuration Layout
+# Configuration guide
 
-Configurations are grouped by the job they run, then by equation, then by
-experiment status.
+## Configs are the source of truth
+
+The executable YAML files in this directory are the source of truth for each
+data-generation, model-training, and rollout-evaluation job. Higher-level study
+manifests document relationships among those jobs without overriding them.
 
 ```text
 configs/
-  data/          Dataset generation configs
-  training/      FNO training configs
-  evaluation/    Rollout evaluation configs
+  data/        Dataset generation
+  training/    Model training
+  evaluation/  Rollout evaluation
+  studies/     Study provenance and comparison membership
 ```
 
-## Status Labels
+## Generation configs
 
-- `reported/`: canonical configs used for the main baseline results in
-  `report/report.qmd`.
-- `ood/`: dataset generation configs for fixed out-of-distribution evaluation
-  sets.
-- `development/`: smoke, debug, medium, or legacy-small configs.
-- `seed_sensitivity/`: multi-seed robustness checks for the residual FNO
-  baseline. This replaces the older `phase_a` name.
-- `training_data_audit/`: Allen-Cahn OOD initial-condition follow-up study that
-  tests whether the failure mode improves with different training data support.
-  This replaces the older `phase_b` name.
-- `ablations/`: structure-aware or physics-aware variants evaluated against the
-  residual FNO baseline.
-
-## Main Reported Pipeline
-
-These are the baseline configs used for the central direct-vs-residual FNO
-comparison.
-
-### Generate Reported Training Data
+Generation configs define the equation, output dataset, random seed, periodic
+grid, time discretization, physical parameters, initial-condition distribution,
+and train/validation/test split. Use the equation-specific generator:
 
 ```bash
 python scripts/generate_allen_cahn_data.py \
   --config configs/data/allen_cahn/reported/mixture_large.yaml
-
 python scripts/generate_cahn_hilliard_data.py \
   --config configs/data/cahn_hilliard/reported/mixture_large.yaml
 ```
 
-### Generate OOD Evaluation Data
+`reported/` holds canonical baseline data definitions, `ood/` the fixed stress
+sets, `formal_ladder/` the S1--S3 supports and A0--A4 shells, and
+`development/` small checks. Existing `training_data_audit/` path literals are
+legacy locations for the training-support study.
 
-The OOD datasets are fixed benchmark datasets reused across reported rollouts,
-seed-sensitivity checks, and ablations.
+## Training configs
 
-```text
-configs/data/<equation>/ood/
-  epsilon_low.yaml
-  epsilon_high.yaml
-  initial_conditions.yaml
-```
-
-### Train Reported FNO Baselines
+Training configs name a dataset and output directory, then define the seed,
+device, optimization, one-step channels, FNO architecture, prediction mode, and
+loss weights. Standard supervised training uses:
 
 ```bash
 python scripts/train_fno.py \
-  --config configs/training/allen_cahn/reported/direct_fno.yaml
-
-python scripts/train_fno.py \
   --config configs/training/allen_cahn/reported/residual_fno.yaml
-
-python scripts/train_fno.py \
-  --config configs/training/cahn_hilliard/reported/direct_fno.yaml
-
-python scripts/train_fno.py \
-  --config configs/training/cahn_hilliard/reported/residual_fno.yaml
 ```
 
-### Evaluate Reported Residual FNO Rollouts
+Short-rollout configs use the corresponding short-rollout training entry point
+recorded in their study manifest. Each completed model directory contains
+`training_config_resolved.json`, which records the effective parsed config.
+The source YAML expresses intent; the resolved JSON is run provenance.
 
-Each equation has four reported residual rollout configs:
+## Evaluation configs
 
-```text
-configs/evaluation/<equation>/reported/
-  residual_id.yaml
-  residual_ood_epsilon_low.yaml
-  residual_ood_epsilon_high.yaml
-  residual_ood_ic.yaml
-```
-
-Example:
+Evaluation configs bind a dataset to a checkpoint and output directory. They
+also define split selection, rollout length, diagnostics, and optional
+evaluation-time corrections such as Cahn--Hilliard mass projection.
 
 ```bash
 python scripts/evaluate_fno_rollout.py \
-  --config configs/evaluation/allen_cahn/reported/residual_ood_ic.yaml
+  --config configs/evaluation/allen_cahn/reported/residual_id.yaml
 ```
 
-## Seed Sensitivity
+The standard evaluation set is ID plus low-parameter OOD, high-parameter OOD,
+and initial-condition OOD. The support ladder instead evaluates all S0--S3
+methods on the fixed A0--A4 shells.
 
-`seed_sensitivity/` contains the follow-up study formerly called Phase A.
+## Seeds and output conventions
 
-Purpose:
+The Allen--Cahn confirmatory model seeds are `5101`, `5102`, and `5103`; the
+Cahn--Hilliard seeds are `6102`, `6103`, and `6104`. The reported residual
+models supply Allen--Cahn seed `5101` and Cahn--Hilliard seed `6102` wherever
+those runs are reused. Training-support runs additionally use `5201`--`5203`
+for same-support data and `5301`--`5303` for widened support.
 
-- Check whether the Allen-Cahn OOD-IC failure is robust to model seed.
-- Check multi-seed Cahn-Hilliard residual FNO behavior before mass-projection
-  ablations.
-- Include the reported seed as the first seed where relevant.
+Training outputs contain checkpoints, resolved config, history, and test
+metrics. Use `best_model.pt` for report-facing and confirmatory evaluation;
+`last_model.pt` records the final epoch and is not the default report
+checkpoint. Rollout output directories contain `rollout_summary.json`,
+per-trajectory metrics, and any generated diagnostic figures.
 
-Key locations:
+## Development and smoke configs
 
-```text
-configs/training/allen_cahn/seed_sensitivity/
-configs/training/cahn_hilliard/seed_sensitivity/
-configs/evaluation/seed_sensitivity/<equation>/<seed>/
-```
+`development/` and directories named `smoke` provide small pipeline checks.
+They are noncanonical unless a manifest explicitly says otherwise. They should
+not be substituted into report comparisons.
 
-Helper scripts:
+## Study manifests
 
-```bash
-./scripts/run_seed_sensitivity_training.sh
-./scripts/run_seed_sensitivity_eval.sh
-```
+The [study manifests](studies/README.md) record questions, seeds, config sets,
+datasets, methods, comparison references, and canonical outputs. They do not
+currently run experiments. Historical shell wrappers may be consulted for
+orchestration provenance, but Python config entry points are the primary
+interface and the wrappers are scheduled for replacement.
 
-## Allen-Cahn Training Data Audit
+| Scientific area | Manifest |
+|---|---|
+| Reported Direct/Residual baselines | [reported_baselines.yaml](studies/reported_baselines.yaml) |
+| Multi-seed robustness | [seed_sensitivity.yaml](studies/seed_sensitivity.yaml) |
+| Allen--Cahn training support | [allen_cahn_training_support.yaml](studies/allen_cahn_training_support.yaml) |
+| Allen--Cahn regularization | [allen_cahn_regularization.yaml](studies/allen_cahn_regularization.yaml) |
+| Allen--Cahn short rollout | [allen_cahn_short_rollout.yaml](studies/allen_cahn_short_rollout.yaml) |
+| Allen--Cahn combinations | [allen_cahn_combinations.yaml](studies/allen_cahn_combinations.yaml) |
+| Cahn--Hilliard structure | [cahn_hilliard_structure.yaml](studies/cahn_hilliard_structure.yaml) |
+| Support metric selection | [support_metric_selection.yaml](studies/support_metric_selection.yaml) |
+| Formal support ladder | [support_ladder.yaml](studies/support_ladder.yaml) |
 
-`training_data_audit/` contains the follow-up study formerly called Phase B.
+## Legacy path aliases
 
-Purpose:
-
-- Test whether the Allen-Cahn OOD initial-condition failure is solved by more
-  data from the same IC distribution.
-- Test whether it is solved by widening the IC training distribution toward
-  higher Fourier modes, more interfaces, and sharper localized structures.
-
-Key locations:
-
-```text
-configs/data/allen_cahn/training_data_audit/
-configs/training/allen_cahn/training_data_audit/
-configs/evaluation/training_data_audit/allen_cahn/
-```
-
-Helper scripts:
-
-```bash
-./scripts/run_ac_training_data_audit_data.sh
-./scripts/run_ac_training_data_audit_training.sh
-./scripts/run_ac_training_data_audit_eval.sh
-./scripts/run_ac_training_data_audit_wide_ic_seed5302_eval.sh
-```
-
-## Cahn-Hilliard Mass Projection Ablation
-
-The mass-projection ablation is a no-retraining rollout correction for
-Cahn-Hilliard. It evaluates the same residual FNO checkpoints with
-`mass_projection: true`.
-
-```text
-configs/evaluation/ablations/mass_projection/cahn_hilliard/<seed>/
-```
-
-Run:
-
-```bash
-./scripts/run_ch_mass_projection_eval.sh
-```
-
-Compare baseline and mass-projected rollouts:
-
-```bash
-python scripts/compare_rollout_methods.py \
-  --method baseline=results/evaluations/rollouts/seed_sensitivity/cahn_hilliard \
-  --method mass_projection=results/evaluations/rollouts/ablations/mass_projection/cahn_hilliard \
-  --equation cahn_hilliard \
-  --reference-method baseline \
-  --output-dir results/evaluations/comparisons/ablations/mass_projection/cahn_hilliard
-```
-
-## Development Configs
-
-The `development/` directories are useful for quick checks, but they are not the
-source of the main report tables:
-
-- `small.yaml`: original small dataset.
-- `mixture_debug.yaml`: very small mixed-IC generation check.
-- `mixture_medium.yaml`: intermediate dataset.
-- `direct_fno_smoke.yaml` and `residual_fno_smoke.yaml`: short training checks.
-- `direct_fno_small.yaml`: legacy small Direct FNO training/evaluation.
+Current paths retain `training_data_audit`, `tier_a`, and `tier_b`. Their stable
+human-facing names are `training_support`, `primary_combination_candidates`,
+and `interaction_combination_candidates`, respectively. See
+[the naming guide](../docs/naming.md); do not rewrite path values until the
+atomic path migration.

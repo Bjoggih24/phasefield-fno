@@ -1,7 +1,7 @@
 """
 Grid dataclasses used throughout the project.
 
-For Phase 1 we only need a one-dimensional periodic grid. Later, if we
+The current solvers use a one-dimensional periodic grid. If the project later
 extend to 2D Cahn--Hilliard, we can add a separate PeriodicGrid2D
 dataclass without changing the 1D utilities.
 """

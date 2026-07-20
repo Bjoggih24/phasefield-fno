@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Ablation 7:
+# Allen--Cahn short-rollout training study:
 # Short-rollout training for Allen--Cahn residual FNOs.
 #
 # Resume the sweep at rollout_steps K=5 only.

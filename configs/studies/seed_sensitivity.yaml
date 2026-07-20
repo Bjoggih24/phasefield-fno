@@ -1,0 +1,45 @@
+schema_version: 1
+study_id: seed_sensitivity
+title: Residual FNO seed sensitivity
+status: complete
+equations: [allen_cahn, cahn_hilliard]
+question: >
+  Are the reported Residual-FNO rollout conclusions stable across independent
+  model initializations?
+seeds:
+  allen_cahn: [5101, 5102, 5103]
+  cahn_hilliard: [6102, 6103, 6104]
+reported_seed_reuse:
+  allen_cahn:
+    seed: 5101
+    checkpoint_root: results/models/reported/allen_cahn/residual_fno
+  cahn_hilliard:
+    seed: 6102
+    checkpoint_root: results/models/reported/cahn_hilliard/residual_fno
+data:
+  training:
+    - results/data/reported/allen_cahn/mixture_large.npz
+    - results/data/reported/cahn_hilliard/mixture_large.npz
+  evaluation:
+    - results/data/ood/allen_cahn/initial_conditions.npz
+    - results/data/ood/cahn_hilliard/initial_conditions.npz
+config_sets:
+  training:
+    - configs/training/allen_cahn/seed_sensitivity/*.yaml
+    - configs/training/cahn_hilliard/seed_sensitivity/*.yaml
+  evaluation:
+    - configs/evaluation/seed_sensitivity/allen_cahn/**/*.yaml
+    - configs/evaluation/seed_sensitivity/cahn_hilliard/**/*.yaml
+methods:
+  allen_cahn_residual:
+    rollout_root: results/evaluations/rollouts/seed_sensitivity/allen_cahn
+  cahn_hilliard_residual:
+    rollout_root: results/evaluations/rollouts/seed_sensitivity/cahn_hilliard
+resume_policy:
+  training: skip_if_best_model_exists
+  evaluation: skip_if_rollout_summary_exists
+canonical_outputs:
+  - results/evaluations/rollouts/seed_sensitivity/summary_by_seed.csv
+  - results/evaluations/rollouts/seed_sensitivity/summary_mean_std.csv
+notes:
+  - The reported baseline checkpoint supplies the first effective seed for each equation and is not copied.

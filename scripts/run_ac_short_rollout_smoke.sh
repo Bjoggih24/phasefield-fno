@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Ablation 7a:
+# Allen--Cahn short-rollout smoke test:
 # Short-rollout training smoke test for Allen--Cahn.
 #
 # This trains one residual FNO with K=3 short-rollout loss, evaluates standard

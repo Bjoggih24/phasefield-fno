@@ -113,7 +113,7 @@ def main() -> None:
     decisions = comparison[decision_columns].copy()
 
     summary = {
-        "phase": "3C.3A",
+        "analysis": "pooled_breakpoint_comparison",
         "status": "complete",
         "analysis_scope": (
             "Seed-averaged trajectory errors from the "

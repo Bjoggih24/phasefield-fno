@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Ablation 4: Allen--Cahn data-support ablation.
+# Allen--Cahn training-support study.
 #
 # Scientific question:
 #   Is the AC OOD-initial-condition failure caused by insufficient data volume,
@@ -12,7 +12,7 @@ set -euo pipefail
 #     existing seed-sensitivity baseline, trained on reported 512-trajectory data.
 #
 #   gradient_10:
-#     existing Ablation 3 model, trained on reported 512-trajectory data with
+#     existing gradient-loss model, trained on reported 512-trajectory data with
 #     gradient loss. Included as a loss-shaping comparator.
 #
 #   same_ic_1024:
@@ -252,7 +252,7 @@ compare_data_support() {
 }
 
 echo "============================================================"
-echo "Ablation 4: AC data-support ablation"
+echo "Allen--Cahn training-support study"
 echo "============================================================"
 
 ensure_dataset "$SAME_IC_DATASET" "$SAME_IC_DATA_CONFIG" "same_ic_1024"

@@ -6,6 +6,7 @@ import numpy as np
 import torch
 from torch.optim import AdamW
 
+import phaseops.training.supervised as supervised_training
 from phaseops.data.datasets import OneStepDatasetConfig, make_dataloaders
 from phaseops.data.generate import DataGenerationConfig, generate_trajectory_dataset
 from phaseops.losses.supervised import (
@@ -24,6 +25,7 @@ from phaseops.training.supervised import (
     evaluate_supervised,
     mean_free_update,
     train_one_epoch,
+    train_supervised_fno,
 )
 
 
@@ -313,6 +315,87 @@ def test_build_loss_weights_defaults_and_custom_values() -> None:
         "gradient_weight": 0.5,
         "pde_weight": 1.0e-6,
     }
+
+
+def test_training_orchestration_passes_configured_loss_weights(
+    monkeypatch, tmp_path
+) -> None:
+    """Protect auxiliary-loss propagation without running model batches."""
+
+    class FakeDataset:
+        n_channels = 3
+        equation = "allen_cahn"
+
+    class FakeLoader:
+        dataset = FakeDataset()
+
+        def __len__(self) -> int:
+            return 1
+
+    configured_weights = {
+        "data_weight": 1.0,
+        "mass_weight": 2.5,
+        "gradient_weight": 3.5,
+        "pde_weight": 0.0,
+    }
+    received: list[dict[str, float]] = []
+    metrics = {
+        "loss": 1.0,
+        "data_loss": 1.0,
+        "mass_loss": 0.0,
+        "gradient_loss": 0.0,
+        "pde_loss": 0.0,
+        "relative_l2": 1.0,
+    }
+
+    monkeypatch.setattr(
+        supervised_training,
+        "load_trajectory_dataset",
+        lambda _path: FakeDataset(),
+    )
+    monkeypatch.setattr(
+        supervised_training,
+        "make_dataloaders",
+        lambda *_args, **_kwargs: (FakeLoader(), FakeLoader(), FakeLoader()),
+    )
+
+    def fake_train_one_epoch(*_args, loss_weights, **_kwargs):
+        received.append(loss_weights)
+        return metrics
+
+    monkeypatch.setattr(supervised_training, "train_one_epoch", fake_train_one_epoch)
+    monkeypatch.setattr(
+        supervised_training,
+        "evaluate_supervised",
+        lambda *_args, **_kwargs: metrics,
+    )
+
+    config = SupervisedFNOTrainingConfig(
+        dataset_path="unused.npz",
+        output_dir=str(tmp_path / "model"),
+        seed=123,
+        device="cpu",
+        batch_size=1,
+        n_epochs=1,
+        learning_rate=1.0e-3,
+        weight_decay=0.0,
+        shuffle_train=False,
+        num_workers=0,
+        prediction_mode="residual",
+        one_step={"include_x": True, "include_epsilon": True},
+        model={
+            "out_channels": 1,
+            "modes": 2,
+            "width": 4,
+            "n_layers": 1,
+            "projection_hidden_channels": 4,
+        },
+        loss=configured_weights,
+    )
+
+    train_supervised_fno(config, verbose=False)
+
+    assert received == [configured_weights]
 
 
 def test_mean_free_update_has_zero_spatial_mean() -> None:

@@ -180,7 +180,7 @@ def main() -> None:
     )
 
     summary = {
-        "phase": "3C.1",
+        "analysis": "support_ladder_rollout_aggregation",
         "status": "complete",
         "n_rollout_seed_rows": int(len(joined)),
         "n_seed_averaged_trajectory_rows": int(len(trajectories)),

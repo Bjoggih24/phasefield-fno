@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Ablation 5: Cahn--Hilliard mean-free residual FNO.
+# Cahn--Hilliard mean-free residual FNO study.
 #
 # Scientific question:
 #   Does hard conservation built into the learned residual update match or
