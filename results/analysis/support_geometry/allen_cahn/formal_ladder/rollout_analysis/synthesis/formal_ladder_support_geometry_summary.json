@@ -1,0 +1,350 @@
+{
+  "analysis_status": "Formal Allen--Cahn support-geometry analysis frozen.",
+  "best_support_by_shell": [
+    {
+      "best_support": "s1",
+      "mean_final_error": 0.0016565903367503,
+      "shell": "a0"
+    },
+    {
+      "best_support": "s1",
+      "mean_final_error": 0.0022769891108576,
+      "shell": "a1"
+    },
+    {
+      "best_support": "s2",
+      "mean_final_error": 0.005148268947127,
+      "shell": "a2"
+    },
+    {
+      "best_support": "s2",
+      "mean_final_error": 0.0075008393662427,
+      "shell": "a3"
+    },
+    {
+      "best_support": "s2",
+      "mean_final_error": 0.0116269600595377,
+      "shell": "a4"
+    }
+  ],
+  "breakpoint_evidence": [
+    {
+      "bic_support_fraction": 1.0,
+      "breakpoint_distance_ci_high": 6.677576747276489,
+      "breakpoint_distance_ci_low": 3.065292720195441,
+      "breakpoint_distance_median": 4.84199840685984,
+      "breakpoint_evidence_class": "strong_flattening_knee",
+      "breakpoint_interpretation": "Breakpoint, flattening direction and interior placement are strongly stable under shell-stratified resampling.",
+      "breakpoint_reportable": true,
+      "continuous_breakpoint_distance": 4.900059769338399,
+      "flattening_fraction": 1.0,
+      "interior_fifteen_percent_fraction": 1.0,
+      "primary_curve_shape": "continuous_segmented",
+      "segment_boundary_contact_fraction": 0.0,
+      "support_level": "s0",
+      "target": "final_error"
+    },
+    {
+      "bic_support_fraction": 1.0,
+      "breakpoint_distance_ci_high": 5.684480954469985,
+      "breakpoint_distance_ci_low": 2.551960716773483,
+      "breakpoint_distance_median": 4.6082725251595,
+      "breakpoint_evidence_class": "strong_flattening_knee",
+      "breakpoint_interpretation": "Breakpoint, flattening direction and interior placement are strongly stable under shell-stratified resampling.",
+      "breakpoint_reportable": true,
+      "continuous_breakpoint_distance": 4.742837786144132,
+      "flattening_fraction": 1.0,
+      "interior_fifteen_percent_fraction": 1.0,
+      "primary_curve_shape": "continuous_segmented",
+      "segment_boundary_contact_fraction": 0.0,
+      "support_level": "s0",
+      "target": "time_mean_error"
+    },
+    {
+      "bic_support_fraction": 1.0,
+      "breakpoint_distance_ci_high": 5.720272102492982,
+      "breakpoint_distance_ci_low": 2.993684612644861,
+      "breakpoint_distance_median": 4.609568102271408,
+      "breakpoint_evidence_class": "strong_flattening_knee",
+      "breakpoint_interpretation": "Breakpoint, flattening direction and interior placement are strongly stable under shell-stratified resampling.",
+      "breakpoint_reportable": true,
+      "continuous_breakpoint_distance": 4.742837786144132,
+      "flattening_fraction": 1.0,
+      "interior_fifteen_percent_fraction": 1.0,
+      "primary_curve_shape": "continuous_segmented",
+      "segment_boundary_contact_fraction": 0.0,
+      "support_level": "s0",
+      "target": "max_over_time_error"
+    },
+    {
+      "bic_support_fraction": 0.763,
+      "breakpoint_distance_ci_high": 11.615098540468352,
+      "breakpoint_distance_ci_low": 1.0028317811699,
+      "breakpoint_distance_median": 8.42889864616327,
+      "breakpoint_evidence_class": "qualified_flattening_knee",
+      "breakpoint_interpretation": "Flattening knee is broadly supported, but model-selection or location uncertainty remains material.",
+      "breakpoint_reportable": true,
+      "continuous_breakpoint_distance": 8.932573742058848,
+      "flattening_fraction": 0.955,
+      "interior_fifteen_percent_fraction": 0.997,
+      "primary_curve_shape": "continuous_segmented",
+      "segment_boundary_contact_fraction": 0.0,
+      "support_level": "s1",
+      "target": "final_error"
+    },
+    {
+      "bic_support_fraction": 0.966,
+      "breakpoint_distance_ci_high": 11.331079590862457,
+      "breakpoint_distance_ci_low": 3.714905788696833,
+      "breakpoint_distance_median": 6.342884184501938,
+      "breakpoint_evidence_class": "strong_flattening_knee",
+      "breakpoint_interpretation": "Breakpoint, flattening direction and interior placement are strongly stable under shell-stratified resampling.",
+      "breakpoint_reportable": true,
+      "continuous_breakpoint_distance": 5.780066166583088,
+      "flattening_fraction": 0.998,
+      "interior_fifteen_percent_fraction": 1.0,
+      "primary_curve_shape": "continuous_segmented",
+      "segment_boundary_contact_fraction": 0.0,
+      "support_level": "s1",
+      "target": "time_mean_error"
+    },
+    {
+      "bic_support_fraction": 0.88,
+      "breakpoint_distance_ci_high": 11.354261241509736,
+      "breakpoint_distance_ci_low": 3.394820124316889,
+      "breakpoint_distance_median": 8.53901391819121,
+      "breakpoint_evidence_class": "qualified_flattening_knee",
+      "breakpoint_interpretation": "Flattening knee is broadly supported, but model-selection or location uncertainty remains material.",
+      "breakpoint_reportable": true,
+      "continuous_breakpoint_distance": 8.932573742058848,
+      "flattening_fraction": 0.984,
+      "interior_fifteen_percent_fraction": 1.0,
+      "primary_curve_shape": "continuous_segmented",
+      "segment_boundary_contact_fraction": 0.0,
+      "support_level": "s1",
+      "target": "max_over_time_error"
+    },
+    {
+      "bic_support_fraction": 0.583,
+      "breakpoint_distance_ci_high": 19.41697335224637,
+      "breakpoint_distance_ci_low": 0.912864879170388,
+      "breakpoint_distance_median": 14.809286346300242,
+      "breakpoint_evidence_class": "unstable_steepening_tail",
+      "breakpoint_interpretation": "Bootstrap fits predominantly steepen and are not evidence of the intended flattening reliability knee.",
+      "breakpoint_reportable": false,
+      "continuous_breakpoint_distance": 15.16094933949193,
+      "flattening_fraction": 0.014,
+      "interior_fifteen_percent_fraction": 0.046,
+      "primary_curve_shape": "continuous_segmented",
+      "segment_boundary_contact_fraction": 0.586,
+      "support_level": "s2",
+      "target": "final_error"
+    },
+    {
+      "bic_support_fraction": 0.865,
+      "breakpoint_distance_ci_high": 8.003932977254404,
+      "breakpoint_distance_ci_low": 2.183532237986813,
+      "breakpoint_distance_median": 4.95258779234473,
+      "breakpoint_evidence_class": "qualified_flattening_knee",
+      "breakpoint_interpretation": "Flattening knee is broadly supported, but model-selection or location uncertainty remains material.",
+      "breakpoint_reportable": true,
+      "continuous_breakpoint_distance": 4.95258779234473,
+      "flattening_fraction": 0.987,
+      "interior_fifteen_percent_fraction": 0.96,
+      "primary_curve_shape": "continuous_segmented",
+      "segment_boundary_contact_fraction": 0.002,
+      "support_level": "s2",
+      "target": "time_mean_error"
+    },
+    {
+      "bic_support_fraction": 0.965,
+      "breakpoint_distance_ci_high": 11.428036333298833,
+      "breakpoint_distance_ci_low": 3.225381446883385,
+      "breakpoint_distance_median": 5.776178410255353,
+      "breakpoint_evidence_class": "strong_flattening_knee",
+      "breakpoint_interpretation": "Breakpoint, flattening direction and interior placement are strongly stable under shell-stratified resampling.",
+      "breakpoint_reportable": true,
+      "continuous_breakpoint_distance": 5.719660996363496,
+      "flattening_fraction": 1.0,
+      "interior_fifteen_percent_fraction": 0.823,
+      "primary_curve_shape": "continuous_segmented",
+      "segment_boundary_contact_fraction": 0.0,
+      "support_level": "s2",
+      "target": "max_over_time_error"
+    },
+    {
+      "bic_support_fraction": null,
+      "breakpoint_distance_ci_high": null,
+      "breakpoint_distance_ci_low": null,
+      "breakpoint_distance_median": null,
+      "breakpoint_evidence_class": "linear_preferred",
+      "breakpoint_interpretation": "No shell-adjusted continuous breakpoint supported by both cross-validation and BIC.",
+      "breakpoint_reportable": false,
+      "continuous_breakpoint_distance": 6.047547301276815,
+      "flattening_fraction": null,
+      "interior_fifteen_percent_fraction": null,
+      "primary_curve_shape": "linear",
+      "segment_boundary_contact_fraction": null,
+      "support_level": "s3",
+      "target": "final_error"
+    },
+    {
+      "bic_support_fraction": null,
+      "breakpoint_distance_ci_high": null,
+      "breakpoint_distance_ci_low": null,
+      "breakpoint_distance_median": null,
+      "breakpoint_evidence_class": "linear_preferred",
+      "breakpoint_interpretation": "No shell-adjusted continuous breakpoint supported by both cross-validation and BIC.",
+      "breakpoint_reportable": false,
+      "continuous_breakpoint_distance": 0.941734055621656,
+      "flattening_fraction": null,
+      "interior_fifteen_percent_fraction": null,
+      "primary_curve_shape": "linear",
+      "segment_boundary_contact_fraction": null,
+      "support_level": "s3",
+      "target": "time_mean_error"
+    },
+    {
+      "bic_support_fraction": 0.675,
+      "breakpoint_distance_ci_high": 4.980638919988523,
+      "breakpoint_distance_ci_low": 0.927480994011872,
+      "breakpoint_distance_median": 4.256956351945049,
+      "breakpoint_evidence_class": "unstable_segmented_candidate",
+      "breakpoint_interpretation": "Segmented point estimate does not remain sufficiently stable under bootstrap resampling.",
+      "breakpoint_reportable": false,
+      "continuous_breakpoint_distance": 4.577832362396442,
+      "flattening_fraction": 0.701,
+      "interior_fifteen_percent_fraction": 0.209,
+      "primary_curve_shape": "continuous_segmented",
+      "segment_boundary_contact_fraction": 0.053,
+      "support_level": "s3",
+      "target": "max_over_time_error"
+    }
+  ],
+  "classification_status": "Descriptive post-diagnostic evidence tiers, not additional hypothesis tests.",
+  "distance_error_correlations": [
+    {
+      "n": 640,
+      "spearman_final_error": 0.900653321907524,
+      "spearman_max_over_time_error": 0.908113652010869,
+      "spearman_time_mean_error": 0.912706726578922,
+      "support_level": "s0"
+    },
+    {
+      "n": 640,
+      "spearman_final_error": 0.819189087986055,
+      "spearman_max_over_time_error": 0.832531741410502,
+      "spearman_time_mean_error": 0.848410915309852,
+      "support_level": "s1"
+    },
+    {
+      "n": 640,
+      "spearman_final_error": 0.43958434041587,
+      "spearman_max_over_time_error": 0.766549295774648,
+      "spearman_time_mean_error": 0.795099948364132,
+      "support_level": "s2"
+    },
+    {
+      "n": 640,
+      "spearman_final_error": 0.377559088279024,
+      "spearman_max_over_time_error": 0.706390213355013,
+      "spearman_time_mean_error": 0.729552928596017,
+      "support_level": "s3"
+    }
+  ],
+  "evidence_class_counts": {
+    "linear_preferred": 2,
+    "qualified_flattening_knee": 3,
+    "strong_flattening_knee": 5,
+    "unstable_segmented_candidate": 1,
+    "unstable_steepening_tail": 1
+  },
+  "final_error_matrix": {
+    "s0": {
+      "a0": 0.0017519908964645,
+      "a1": 0.0415070829675824,
+      "a2": 0.2024004440773975,
+      "a3": 0.6917766805297254,
+      "a4": 1.5875540260859995
+    },
+    "s1": {
+      "a0": 0.0016565903367503,
+      "a1": 0.0022769891108576,
+      "a2": 0.0871619677700112,
+      "a3": 0.3505562035350725,
+      "a4": 1.0644159945036191
+    },
+    "s2": {
+      "a0": 0.0030508060072752,
+      "a1": 0.0035993144073418,
+      "a2": 0.005148268947127,
+      "a3": 0.0075008393662427,
+      "a4": 0.0116269600595377
+    },
+    "s3": {
+      "a0": 0.0071886267573579,
+      "a1": 0.0086198370859867,
+      "a2": 0.0127572529842793,
+      "a3": 0.0171709925039203,
+      "a4": 0.0206899689817624
+    }
+  },
+  "maximum_error_matrix": {
+    "s0": {
+      "a0": 0.001779960380859,
+      "a1": 0.0422686730074164,
+      "a2": 0.2076504573583098,
+      "a3": 0.7249977086706585,
+      "a4": 1.6955573016352896
+    },
+    "s1": {
+      "a0": 0.0016582848522547,
+      "a1": 0.0023835015236624,
+      "a2": 0.0935761155581399,
+      "a3": 0.3779906583390918,
+      "a4": 1.2022906070767585
+    },
+    "s2": {
+      "a0": 0.0030513762283662,
+      "a1": 0.0036127207109751,
+      "a2": 0.0066938329078333,
+      "a3": 0.0238742228338994,
+      "a4": 0.0942264280733041
+    },
+    "s3": {
+      "a0": 0.0071886267573579,
+      "a1": 0.0086263489247492,
+      "a2": 0.0143092470501609,
+      "a3": 0.0276043841546576,
+      "a4": 0.0848675809583298
+    }
+  },
+  "outer_shell_s0_to_s2_reductions": {
+    "a3": {
+      "relative_reduction": 0.9891571375888257,
+      "s0_mean_final_error": 0.6917766805297254,
+      "s2_mean_final_error": 0.0075008393662427
+    },
+    "a4": {
+      "relative_reduction": 0.9926761799167219,
+      "s0_mean_final_error": 1.5875540260859995,
+      "s2_mean_final_error": 0.0116269600595377
+    }
+  },
+  "phase": "3C.4",
+  "principal_conclusion": "Narrow training support produces a robust shell-adjusted reliability knee. Broader support removes catastrophic terminal-error behavior and leaves weaker, target-dependent transient knees. Under the broadest support, degradation is predominantly gradual.",
+  "qualified_thresholds": {
+    "bic_support_fraction": 0.75,
+    "flattening_fraction": 0.9,
+    "interior_fraction": 0.75,
+    "maximum_boundary_contact": 0.1
+  },
+  "status": "complete",
+  "strong_thresholds": {
+    "bic_support_fraction": 0.9,
+    "flattening_fraction": 0.95,
+    "interior_fraction": 0.8,
+    "maximum_boundary_contact": 0.05
+  },
+  "uncertainty_scope": "Trajectory bootstrap intervals are conditional on the three trained model seeds after seed averaging."
+}
