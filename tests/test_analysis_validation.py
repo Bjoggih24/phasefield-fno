@@ -8,16 +8,30 @@ import pytest
 from phaseops.analysis._validation import require_columns, require_unique_keys
 
 
-def test_required_columns_preserve_order_and_table_name() -> None:
+def test_required_columns_sort_missing_names_and_preserve_table_name() -> None:
     table = pd.DataFrame({"present": [1]})
 
     with pytest.raises(
         ValueError,
-        match=r"^rollouts is missing columns: second, first$",
+        match=r"^rollouts is missing columns: first, second$",
     ):
         require_columns(
             table,
             ("second", "present", "first"),
+            table_name="rollouts",
+        )
+
+
+def test_required_columns_sort_missing_names_from_a_set() -> None:
+    table = pd.DataFrame({"present": [1]})
+
+    with pytest.raises(
+        ValueError,
+        match=r"^rollouts is missing columns: alpha, middle, zeta$",
+    ):
+        require_columns(
+            table,
+            {"zeta", "present", "alpha", "middle"},
             table_name="rollouts",
         )
 

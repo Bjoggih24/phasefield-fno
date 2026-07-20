@@ -19,7 +19,7 @@ def require_columns(
     if table.empty and not allow_empty:
         raise ValueError(f"{table_name} must be non-empty.")
 
-    missing = [column for column in columns if column not in table.columns]
+    missing = sorted(column for column in columns if column not in table.columns)
     if missing:
         raise ValueError(
             f"{table_name} is missing {missing_phrase}: " + ", ".join(missing)
