@@ -595,6 +595,8 @@ def paired_support_bootstrap(
                         "fraction_error_decreased_ci_low": fraction_ci_low,
                         "fraction_error_decreased_ci_high": fraction_ci_high,
                         "fraction_interval_method": "clopper_pearson_exact",
+                        "n_bootstrap": n_bootstrap,
+                        "confidence_level": confidence_level,
                     }
                 )
 
