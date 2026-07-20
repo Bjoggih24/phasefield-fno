@@ -10,6 +10,7 @@ from phaseops.analysis.formal_ladder_inference import (
     bootstrap_shell_controlled_correlations,
     build_design_matrix,
     compare_reliability_models,
+    exact_binomial_interval,
     paired_support_bootstrap,
 )
 
@@ -154,3 +155,21 @@ def test_shell_controlled_correlation_is_positive() -> None:
     )
 
     assert (result["shell_controlled_spearman"] > 0.5).all()
+
+
+def test_exact_binomial_interval_handles_boundaries() -> None:
+    zero_low, zero_high = exact_binomial_interval(
+        0,
+        128,
+    )
+
+    full_low, full_high = exact_binomial_interval(
+        128,
+        128,
+    )
+
+    assert zero_low == 0.0
+    assert 0.0 < zero_high < 0.05
+
+    assert 0.95 < full_low < 1.0
+    assert full_high == 1.0

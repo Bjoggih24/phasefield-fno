@@ -8,7 +8,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from scipy.stats import rankdata
+from scipy.stats import beta, rankdata
 
 SUPPORT_LEVELS: tuple[str, ...] = (
     "s0",
@@ -59,6 +59,51 @@ def _stable_seed(
     )
 
     return int((base_seed + offset) % (2**32))
+
+
+def exact_binomial_interval(
+    successes: int,
+    trials: int,
+    *,
+    confidence_level: float = 0.95,
+) -> tuple[float, float]:
+    """Return a two-sided Clopper--Pearson binomial interval."""
+    if trials <= 0:
+        raise ValueError("trials must be positive.")
+
+    if successes < 0 or successes > trials:
+        raise ValueError("successes must lie between zero and trials.")
+
+    if not 0.0 < confidence_level < 1.0:
+        raise ValueError("confidence_level must lie strictly between zero and one.")
+
+    alpha = 1.0 - confidence_level
+
+    lower = (
+        0.0
+        if successes == 0
+        else float(
+            beta.ppf(
+                alpha / 2.0,
+                successes,
+                trials - successes + 1,
+            )
+        )
+    )
+
+    upper = (
+        1.0
+        if successes == trials
+        else float(
+            beta.ppf(
+                1.0 - alpha / 2.0,
+                successes + 1,
+                trials - successes,
+            )
+        )
+    )
+
+    return lower, upper
 
 
 def _require_columns(
@@ -484,7 +529,7 @@ def paired_support_bootstrap(
                 estimates = np.empty(
                     (
                         n_bootstrap,
-                        3,
+                        2,
                     ),
                     dtype=np.float64,
                 )
@@ -507,7 +552,6 @@ def paired_support_bootstrap(
                     estimates[bootstrap_index] = (
                         np.mean(current_sample) / np.mean(previous_sample),
                         np.median(sample_ratios),
-                        np.mean(current_sample < previous_sample),
                     )
 
                 lower = np.quantile(
@@ -520,6 +564,14 @@ def paired_support_bootstrap(
                     estimates,
                     1.0 - alpha,
                     axis=0,
+                )
+
+                n_decreased = int(np.count_nonzero(current_values < previous_values))
+
+                fraction_ci_low, fraction_ci_high = exact_binomial_interval(
+                    n_decreased,
+                    n,
+                    confidence_level=confidence_level,
                 )
 
                 rows.append(
@@ -540,9 +592,9 @@ def paired_support_bootstrap(
                         "fraction_error_decreased": float(
                             np.mean(current_values < previous_values)
                         ),
-                        "fraction_error_decreased_ci_low": float(lower[2]),
-                        "fraction_error_decreased_ci_high": float(upper[2]),
-                        "n_bootstrap": (n_bootstrap),
+                        "fraction_error_decreased_ci_low": fraction_ci_low,
+                        "fraction_error_decreased_ci_high": fraction_ci_high,
+                        "fraction_interval_method": "clopper_pearson_exact",
                     }
                 )
 

@@ -147,6 +147,12 @@ def main() -> None:
             "Inferential reliability analysis complete; "
             "formal breakpoint analysis remains separate."
         ),
+        "uncertainty_scope": (
+            "Paired intervals resample shell trajectories after "
+            "averaging the three trained model seeds. They quantify "
+            "trajectory-sampling uncertainty conditional on the trained "
+            "three-seed ensemble."
+        ),
     }
 
     summary_path = OUTPUT_DIR / "formal_ladder_inference_summary.json"
