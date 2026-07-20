@@ -454,7 +454,8 @@ def aggregate_rollouts_by_trajectory(
         column
         for column in joined.columns
         if (
-            column.startswith(
+            column != "model_seed"
+            and column.startswith(
                 (
                     "model_",
                     "prediction_",

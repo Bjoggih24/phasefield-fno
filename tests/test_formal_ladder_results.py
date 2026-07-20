@@ -129,6 +129,9 @@ def test_join_and_seed_aggregation() -> None:
 
     assert trajectories.columns.tolist().count("trajectory_index") == 1
 
+    assert "model_seed_seed_mean" not in trajectories.columns
+    assert "model_seed_seed_std" not in trajectories.columns
+
 
 def test_support_shell_summary_has_expected_rows() -> None:
     joined = join_rollouts_with_distances(
