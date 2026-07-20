@@ -97,6 +97,11 @@ def parse_args() -> argparse.Namespace:
         default=20,
         help="Number of worst trajectories to save per rollout.",
     )
+    parser.add_argument(
+        "--show-table",
+        action="store_true",
+        help="Print per-run subgroup and correlation tables.",
+    )
 
     return parser.parse_args()
 
@@ -330,6 +335,7 @@ def analyze_one_rollout(
     metric_column: str,
     high_frequency_cutoff: int,
     top_k: int,
+    show_table: bool = False,
 ) -> dict[str, Path | pd.DataFrame | dict[str, Any]]:
     """Analyze one rollout directory and write CSV outputs."""
     metrics_path = rollout_dir / "rollout_metrics.csv"
@@ -432,31 +438,27 @@ def analyze_one_rollout(
 
     summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
-    print()
-    print("=" * 100)
-    print(f"Rollout: {rollout_dir}")
-    print(f"Dataset: {dataset_path}")
-    print(f"Wrote: {output_dir}")
-    print()
-    print("By IC kind:")
-    display_columns = [
-        "ic_kind",
-        f"{metric_column}_count",
-        f"{metric_column}_mean",
-        f"{metric_column}_median",
-        f"{metric_column}_max",
-    ]
-    display_columns = [col for col in display_columns if col in by_ic_kind.columns]
-    print(by_ic_kind[display_columns].to_string(index=False))
+    print(f"Analyzed rollout: {rollout_dir}")
+    print(f"Output: {output_dir}")
+    if show_table:
+        display_columns = [
+            "ic_kind",
+            f"{metric_column}_count",
+            f"{metric_column}_mean",
+            f"{metric_column}_median",
+            f"{metric_column}_max",
+        ]
+        display_columns = [col for col in display_columns if col in by_ic_kind.columns]
+        print("By IC kind:")
+        print(by_ic_kind[display_columns].to_string(index=False))
 
-    if not correlations.empty:
-        print()
-        print("Top correlations:")
-        print(
-            correlations[["feature", "pearson", "spearman", "n"]]
-            .head(10)
-            .to_string(index=False)
-        )
+        if not correlations.empty:
+            print("Top correlations:")
+            print(
+                correlations[["feature", "pearson", "spearman", "n"]]
+                .head(10)
+                .to_string(index=False)
+            )
 
     return {
         "enriched": enriched,
@@ -519,6 +521,7 @@ def analyze_all(args: argparse.Namespace) -> None:
             metric_column=args.metric_column,
             high_frequency_cutoff=args.high_frequency_cutoff,
             top_k=args.top_k,
+            show_table=args.show_table,
         )
 
         enriched = result["enriched"].copy()
@@ -580,13 +583,8 @@ def analyze_all(args: argparse.Namespace) -> None:
         encoding="utf-8",
     )
 
-    print()
-    print("=" * 100)
-    print(f"Combined outputs written to: {output_root}")
-    print(f"- {combined_output_dir / 'trajectory_failure_features.csv'}")
-    print(f"- {combined_output_dir / 'by_ic_kind.csv'}")
-    print(f"- {combined_output_dir / 'numeric_correlations.csv'}")
-    print(f"- {summary_path}")
+    print(f"Completed combined failure-mode analysis: {len(run_summaries)} runs.")
+    print(f"Summary: {summary_path}")
 
 
 def main() -> None:
@@ -618,6 +616,7 @@ def main() -> None:
         metric_column=args.metric_column,
         high_frequency_cutoff=args.high_frequency_cutoff,
         top_k=args.top_k,
+        show_table=args.show_table,
     )
 
 

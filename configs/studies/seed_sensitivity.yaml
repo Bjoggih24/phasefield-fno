@@ -30,6 +30,9 @@ config_sets:
   evaluation:
     - configs/evaluation/seed_sensitivity/allen_cahn/**/*.yaml
     - configs/evaluation/seed_sensitivity/cahn_hilliard/**/*.yaml
+runners:
+  training: scripts/train_fno.py
+  evaluation: scripts/evaluate_fno_rollout.py
 methods:
   allen_cahn_residual:
     rollout_root: results/evaluations/rollouts/seed_sensitivity/allen_cahn

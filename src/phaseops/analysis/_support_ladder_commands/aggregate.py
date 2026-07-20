@@ -8,6 +8,7 @@ from typing import Any
 
 import pandas as pd
 
+from phaseops.analysis._support_ladder_commands import emit as _emit
 from phaseops.analysis.formal_ladder_results import (
     DEFAULT_SHELLS,
     DEFAULT_SUPPORT_LEVELS,
@@ -65,15 +66,15 @@ def main() -> None:
         exist_ok=True,
     )
 
-    print("Loading 60 formal-ladder rollout evaluations...")
+    _emit("Loading 60 formal-ladder rollout evaluations...")
 
     rollouts = load_formal_ladder_rollouts(ROLLOUT_ROOT)
 
-    print("Loading frozen shell-to-support distances...")
+    _emit("Loading frozen shell-to-support distances...")
 
     distances = load_formal_ladder_distances(DISTANCE_PATH)
 
-    print("Joining model errors with frozen geometry...")
+    _emit("Joining model errors with frozen geometry...")
 
     joined = join_rollouts_with_distances(
         rollouts,
@@ -85,7 +86,7 @@ def main() -> None:
         "formal_ladder_rollouts_by_seed.csv",
     )
 
-    print("Averaging trajectory metrics across model seeds...")
+    _emit("Averaging trajectory metrics across model seeds...")
 
     trajectories = aggregate_rollouts_by_trajectory(joined)
 
@@ -238,38 +239,38 @@ def main() -> None:
         encoding="utf-8",
     )
 
-    print()
-    print("=" * 88)
-    print("Allen--Cahn formal-ladder rollout " "aggregation complete")
-    print("=" * 88)
-    print(f"Per-seed trajectory rows:   {len(joined)}")
-    print("Seed-averaged trajectories: " f"{len(trajectories)}")
-    print(f"Support-shell cells:        " f"{len(support_shell_summary)}")
-    print()
-    print("Mean final relative error:")
-    print(
+    _emit()
+    _emit("=" * 88)
+    _emit("Allen--Cahn formal-ladder rollout " "aggregation complete")
+    _emit("=" * 88)
+    _emit(f"Per-seed trajectory rows:   {len(joined)}")
+    _emit("Seed-averaged trajectories: " f"{len(trajectories)}")
+    _emit(f"Support-shell cells:        " f"{len(support_shell_summary)}")
+    _emit()
+    _emit("Mean final relative error:")
+    _emit(
         matrices["final_error_mean"].to_string(
             float_format=lambda value: (f"{value:.6g}")
         )
     )
-    print()
-    print("Mean maximum-over-time relative error:")
-    print(
+    _emit()
+    _emit("Mean maximum-over-time relative error:")
+    _emit(
         matrices["max_over_time_error_mean"].to_string(
             float_format=lambda value: (f"{value:.6g}")
         )
     )
-    print()
-    print("Frozen-distance Spearman correlations:")
-    print(
+    _emit()
+    _emit("Frozen-distance Spearman correlations:")
+    _emit(
         correlations_by_support.to_string(
             index=False,
             float_format=lambda value: (f"{value:.4f}"),
         )
     )
-    print()
-    print(f"Output directory: {OUTPUT_DIR}")
-    print(f"Summary:          {summary_path}")
+    _emit()
+    _emit(f"Output directory: {OUTPUT_DIR}")
+    _emit(f"Summary:          {summary_path}")
 
 
 if __name__ == "__main__":

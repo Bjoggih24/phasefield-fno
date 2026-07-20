@@ -9,6 +9,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from phaseops.analysis._support_ladder_commands import emit as _emit
 from phaseops.analysis.formal_ladder import (
     RandomFourierDomain,
     load_frozen_support_metric,
@@ -536,18 +537,18 @@ def main() -> None:
         encoding="utf-8",
     )
 
-    print()
-    print("=" * 88)
-    print("Allen--Cahn formal shell and " "frozen-distance audit complete")
-    print("=" * 88)
-    print(f"Shell trajectories: {len(shell_features)}")
-    print(f"Scored rows:        {len(distance_table)}")
-    print()
-    print("Median frozen support distance:")
-    print(median_matrix.to_string(float_format=lambda value: (f"{value:.6f}")))
-    print()
-    print("All shell medians monotone: " f"{audit['all_shell_medians_monotone']}")
-    print(f"Audit: {output_path}")
+    _emit()
+    _emit("=" * 88)
+    _emit("Allen--Cahn formal shell and " "frozen-distance audit complete")
+    _emit("=" * 88)
+    _emit(f"Shell trajectories: {len(shell_features)}")
+    _emit(f"Scored rows:        {len(distance_table)}")
+    _emit()
+    _emit("Median frozen support distance:")
+    _emit(median_matrix.to_string(float_format=lambda value: (f"{value:.6f}")))
+    _emit()
+    _emit("All shell medians monotone: " f"{audit['all_shell_medians_monotone']}")
+    _emit(f"Audit: {output_path}")
 
 
 if __name__ == "__main__":

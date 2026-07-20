@@ -480,26 +480,11 @@ def main() -> None:
         encoding="utf-8",
     )
 
-    print()
-    print("=" * 88)
-    print("Allen--Cahn support-metric comparison complete")
-    print("=" * 88)
-
-    print("Trajectory candidates:       " f"{len(trajectory_candidates)}")
-
-    print("Primary diagnostic rows:     " f"{len(primary)}")
-
-    print("Primary bootstrap groups:    " f"{len(correlations_primary)}")
-
-    print("Within-family groups:        " f"{len(correlations_by_family)}")
-
-    print("Seed-correlation groups:     " f"{len(seed_correlations)}")
-
-    print("Overall ranked candidates:   " f"{len(ranking_overall)}")
-
-    print("Output directory:            " f"{output_dir}")
-
-    print("Summary:                     " f"{summary_path}")
+    print(
+        "Completed Allen--Cahn support-metric comparison: "
+        f"{len(ranking_overall)} ranked candidates."
+    )
+    print(f"Summary: {summary_path}")
 
 
 if __name__ == "__main__":

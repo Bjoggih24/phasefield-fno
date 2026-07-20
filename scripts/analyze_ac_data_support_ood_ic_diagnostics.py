@@ -45,7 +45,7 @@ def main() -> None:
 
     methods = [parse_diagnostic_method_spec(spec) for spec in args.method]
 
-    outputs = save_ic_diagnostic_outputs(
+    save_ic_diagnostic_outputs(
         methods=methods,
         equation="allen_cahn",
         eval_dataset=args.eval_dataset,
@@ -53,9 +53,8 @@ def main() -> None:
         reference_method=args.reference_method,
     )
 
-    print("Saved AC OOD-IC diagnostics:")
-    for name, path in outputs.items():
-        print(f"  {name}: {path}")
+    print("Completed Allen--Cahn OOD-IC support diagnostics.")
+    print(f"Output: {args.output_dir}")
 
 
 if __name__ == "__main__":

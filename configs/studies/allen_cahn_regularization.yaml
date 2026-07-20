@@ -22,6 +22,9 @@ config_sets:
   evaluation:
     - configs/evaluation/ablations/gradient_loss/allen_cahn/**/*.yaml
     - configs/evaluation/ablations/pde_residual/allen_cahn/pde_1e-*/**/*.yaml
+runners:
+  training: scripts/train_fno.py
+  evaluation: scripts/evaluate_fno_rollout.py
 components:
   gradient_loss:
     weights: [0.1, 1.0, 10.0]

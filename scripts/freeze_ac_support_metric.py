@@ -327,14 +327,8 @@ def main() -> None:
         encoding="utf-8",
     )
 
-    print()
-    print("=" * 88)
-    print("Allen--Cahn support metric frozen")
-    print("=" * 88)
-    print(f"Primary candidate: {PRIMARY_CANDIDATE_KEY}")
-    print(f"Feature count:     {len(PRIMARY_FEATURE_COLUMNS)}")
-    print(f"Neighbors:         {k_neighbors}")
-    print(f"Output:            {output_path}")
+    print(f"Frozen Allen--Cahn support metric: {PRIMARY_CANDIDATE_KEY}")
+    print(f"Output: {output_path}")
 
 
 if __name__ == "__main__":

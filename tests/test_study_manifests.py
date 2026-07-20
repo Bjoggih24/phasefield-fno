@@ -87,6 +87,18 @@ def test_config_paths_and_globs_exist() -> None:
                     ).is_file(), f"{path}: missing config: {value}"
 
 
+def test_declared_runners_cover_config_sets_and_exist() -> None:
+    for path in _manifest_paths():
+        manifest = _load_yaml(path)
+        config_sets = manifest.get("config_sets", {})
+        runners = manifest.get("runners", {})
+        assert set(config_sets) <= set(runners), f"{path}: missing runner metadata"
+        for section, runner in runners.items():
+            assert section in {"generation", "training", "evaluation"}
+            assert isinstance(runner, str) and runner.endswith(".py")
+            assert (REPO_ROOT / runner).is_file(), f"{path}: missing runner {runner}"
+
+
 def test_declared_datasets_and_canonical_roots_exist() -> None:
     for path in _manifest_paths():
         manifest = _load_yaml(path)
@@ -110,9 +122,19 @@ def test_comparison_membership_and_outputs() -> None:
             assert set(methods) <= declared_methods
             assert reference in methods
             assert (REPO_ROOT / comparison["output_dir"]).is_dir()
+            assert (REPO_ROOT / comparison["command"]).is_file()
 
         for output in manifest.get("canonical_outputs", []):
             assert (REPO_ROOT / output).exists(), f"{path}: missing {output}"
+
+
+def test_analysis_commands_exist() -> None:
+    for path in _manifest_paths():
+        manifest = _load_yaml(path)
+        for item in manifest.get("analysis_workflow", []):
+            command = item["command"]
+            assert command[0] == "python"
+            assert (REPO_ROOT / command[1]).is_file(), f"{path}: missing {command[1]}"
 
 
 def test_legacy_path_groups_are_narrowly_scoped() -> None:

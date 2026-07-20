@@ -18,9 +18,13 @@ config_sets:
     - configs/training/ablations/short_rollout/allen_cahn/short_rollout_k*/**/*.yaml
   evaluation:
     - configs/evaluation/ablations/short_rollout/allen_cahn/short_rollout_k*/**/*.yaml
+noncanonical_config_sets:
   smoke_noncanonical:
     - configs/training/ablations/short_rollout/allen_cahn/smoke/*.yaml
     - configs/evaluation/ablations/short_rollout/allen_cahn/smoke/**/*.yaml
+runners:
+  training: scripts/train_short_rollout_fno.py
+  evaluation: scripts/evaluate_fno_rollout.py
 methods:
   baseline_original_512:
     rollout_root: results/evaluations/rollouts/seed_sensitivity/allen_cahn

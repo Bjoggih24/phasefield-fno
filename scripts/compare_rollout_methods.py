@@ -57,16 +57,15 @@ def main() -> None:
             f"the provided methods: {method_names}."
         )
 
-    outputs = save_comparison_outputs(
+    save_comparison_outputs(
         methods=methods,
         equation=args.equation,
         output_dir=args.output_dir,
         reference_method=args.reference_method,
     )
 
-    print("Saved rollout comparison outputs:")
-    for name, path in outputs.items():
-        print(f"  {name}: {path}")
+    print(f"Completed rollout comparison for {len(methods)} methods.")
+    print(f"Output: {args.output_dir}")
 
 
 if __name__ == "__main__":

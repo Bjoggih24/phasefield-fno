@@ -9,6 +9,7 @@ from typing import Any
 
 import pandas as pd
 
+from phaseops.analysis._support_ladder_commands import emit as _emit
 from phaseops.analysis.formal_ladder_inference import (
     bootstrap_shell_controlled_correlations,
     compare_reliability_models,
@@ -78,7 +79,7 @@ def main() -> None:
         low_memory=False,
     )
 
-    print("Cross-validating formal reliability models...")
+    _emit("Cross-validating formal reliability models...")
 
     model_summary, coefficients = compare_reliability_models(
         trajectories,
@@ -96,7 +97,7 @@ def main() -> None:
         index=False,
     )
 
-    print("Bootstrapping paired support transitions...")
+    _emit("Bootstrapping paired support transitions...")
 
     paired = paired_support_bootstrap(
         trajectories,
@@ -109,7 +110,7 @@ def main() -> None:
         index=False,
     )
 
-    print("Bootstrapping shell-controlled correlations...")
+    _emit("Bootstrapping shell-controlled correlations...")
 
     correlations = bootstrap_shell_controlled_correlations(
         trajectories,
@@ -166,16 +167,16 @@ def main() -> None:
         encoding="utf-8",
     )
 
-    print()
-    print("=" * 88)
-    print("Allen--Cahn formal-ladder inference complete")
-    print("=" * 88)
+    _emit()
+    _emit("=" * 88)
+    _emit("Allen--Cahn formal-ladder inference complete")
+    _emit("=" * 88)
 
     for target in sorted(model_summary["target"].unique()):
-        print()
-        print(target)
+        _emit()
+        _emit(target)
 
-        print(
+        _emit(
             model_summary.loc[model_summary["target"] == target]
             .sort_values("cv_rmse_log10")
             .head(5)
@@ -185,10 +186,10 @@ def main() -> None:
             )
         )
 
-    print()
-    print(f"Output directory: {OUTPUT_DIR}")
+    _emit()
+    _emit(f"Output directory: {OUTPUT_DIR}")
 
-    print(f"Summary:          {summary_path}")
+    _emit(f"Summary:          {summary_path}")
 
 
 if __name__ == "__main__":

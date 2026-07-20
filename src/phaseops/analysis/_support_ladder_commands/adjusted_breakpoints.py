@@ -9,6 +9,7 @@ from typing import Any
 
 import pandas as pd
 
+from phaseops.analysis._support_ladder_commands import emit as _emit
 from phaseops.analysis.formal_ladder_adjusted_breakpoints import (
     summarize_shell_adjusted_breakpoints,
 )
@@ -75,7 +76,7 @@ def main() -> None:
         low_memory=False,
     )
 
-    print("Comparing shell-adjusted reliability curves...")
+    _emit("Comparing shell-adjusted reliability curves...")
 
     comparison = summarize_shell_adjusted_breakpoints(
         trajectories,
@@ -170,22 +171,22 @@ def main() -> None:
         "primary_curve_shape",
     ]
 
-    print()
-    print("=" * 100)
-    print("Shell-adjusted breakpoint comparison complete")
-    print("=" * 100)
+    _emit()
+    _emit("=" * 100)
+    _emit("Shell-adjusted breakpoint comparison complete")
+    _emit("=" * 100)
 
-    print(
+    _emit(
         comparison[display_columns].to_string(
             index=False,
             float_format=lambda value: (f"{value:.6f}"),
         )
     )
 
-    print()
-    print(f"Comparison: {comparison_path}")
+    _emit()
+    _emit(f"Comparison: {comparison_path}")
 
-    print(f"Summary:    {summary_path}")
+    _emit(f"Summary:    {summary_path}")
 
 
 if __name__ == "__main__":

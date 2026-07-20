@@ -575,16 +575,11 @@ def main() -> None:
         encoding="utf-8",
     )
 
-    print()
-    print("=" * 88)
-    print("Allen--Cahn support-metric candidate construction complete")
-    print("=" * 88)
-    print("Feature sets:               " f"{len(IC_FEATURE_SETS)}")
-    print("Candidate support rows:     " f"{len(candidate_scores)}")
-    print("Joined rollout rows:        " f"{len(joined)}")
-    print("Aggregated trajectory rows: " f"{len(aggregated)}")
-    print("Output directory:           " f"{output_dir}")
-    print("Specification:              " f"{specification_path}")
+    print(
+        "Completed support-metric candidate construction: "
+        f"{len(aggregated)} trajectory rows."
+    )
+    print(f"Specification: {specification_path}")
 
 
 if __name__ == "__main__":

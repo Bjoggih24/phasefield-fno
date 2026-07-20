@@ -446,6 +446,11 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Optional path for saving results as CSV.",
     )
+    parser.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Print the full split-level metric table.",
+    )
 
     return parser.parse_args()
 
@@ -463,10 +468,7 @@ def main() -> None:
     else:
         splits = [args.split]
 
-    print(f"Device: {device}")
-    print(f"Dataset: {args.dataset}")
-    print(f"Checkpoint: {args.checkpoint}")
-    print(f"Checkpoint epoch: {int(checkpoint.get('epoch', -1))}")
+    print(f"Evaluating one-step checkpoint on {len(splits)} split(s)...")
 
     rows = [
         evaluate_checkpoint_on_split(
@@ -481,13 +483,19 @@ def main() -> None:
         for split in splits
     ]
 
-    print_results(rows)
+    if args.verbose:
+        print_results(rows)
 
     if args.output_json is not None:
         save_json(args.output_json, rows)
 
     if args.output_csv is not None:
         save_csv(args.output_csv, rows)
+
+    outputs = [path for path in (args.output_json, args.output_csv) if path]
+    print(f"Completed one-step checkpoint evaluation: {len(rows)} result row(s).")
+    if outputs:
+        print(f"Outputs: {', '.join(outputs)}")
 
 
 if __name__ == "__main__":

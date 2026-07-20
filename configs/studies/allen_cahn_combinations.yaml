@@ -23,6 +23,9 @@ config_sets:
   evaluation:
     - configs/evaluation/ablations/combined/allen_cahn/tier_a/**/*.yaml
     - configs/evaluation/ablations/combined/allen_cahn/tier_b/**/*.yaml
+runners:
+  training: scripts/train_short_rollout_fno.py
+  evaluation: scripts/evaluate_fno_rollout.py
 groups:
   primary_combination_candidates:
     legacy_path_group: tier_a

@@ -25,6 +25,9 @@ config_sets:
     - configs/evaluation/ablations/mass_projection/cahn_hilliard/**/*.yaml
     - configs/evaluation/ablations/mass_penalty/cahn_hilliard/**/*.yaml
     - configs/evaluation/ablations/mean_free_residual/cahn_hilliard/**/*.yaml
+runners:
+  training: scripts/train_fno.py
+  evaluation: scripts/evaluate_fno_rollout.py
 methods:
   baseline:
     rollout_root: results/evaluations/rollouts/seed_sensitivity/cahn_hilliard

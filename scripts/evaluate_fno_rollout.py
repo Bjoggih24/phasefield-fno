@@ -95,6 +95,11 @@ def parse_args() -> argparse.Namespace:
         required=True,
         help="Path to rollout evaluation YAML config.",
     )
+    parser.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Print selected indices and the full rollout summary.",
+    )
     return parser.parse_args()
 
 
@@ -251,14 +256,12 @@ def main() -> None:
 
     rows: list[dict[str, Any]] = []
 
-    print(f"Device: {device}")
-    print(f"Dataset: {config.dataset_path}")
-    print(f"Prediction mode: {prediction_mode}")
-    print(f"Mass projection: {config.mass_projection}")
-    print(f"Checkpoint: {config.checkpoint_path}")
-    print(f"Output directory: {output_dir}")
-    print(f"Split: {config.split}")
-    print(f"Evaluating trajectory indices: {[int(i) for i in selected_indices]}")
+    print(
+        f"Evaluating {len(selected_indices)} rollout trajectories "
+        f"from split {config.split}..."
+    )
+    if args.verbose:
+        print(f"Trajectory indices: {[int(i) for i in selected_indices]}")
 
     for plot_index, trajectory_index in enumerate(selected_indices):
         result = rollout_on_trajectory(
@@ -380,10 +383,10 @@ def main() -> None:
     with (output_dir / "rollout_summary.json").open("w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2, sort_keys=True)
 
-    print("\n=== Rollout summary ===")
-    print(json.dumps(summary, indent=2, sort_keys=True))
-    print(f"\nSaved rollout metrics to: {metrics_csv_path}")
-    print(f"Saved figures to: {figures_dir}")
+    if args.verbose:
+        print(json.dumps(summary, indent=2, sort_keys=True))
+    print(f"Completed rollout evaluation: {len(rows)} trajectories.")
+    print(f"Output: {output_dir}")
 
 
 if __name__ == "__main__":

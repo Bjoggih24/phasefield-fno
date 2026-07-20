@@ -23,32 +23,25 @@ config_sets:
   evaluation:
     - configs/evaluation/seed_sensitivity/allen_cahn/**/*.yaml
     - configs/evaluation/ablations/data_support/allen_cahn/wide_ic_512/**/*.yaml
-workflow:
+runners:
+  training: scripts/train_fno.py
+  evaluation: scripts/evaluate_fno_rollout.py
+analysis_workflow:
   - name: feature_extraction
-    scripts:
-      - scripts/analyze_ac_support_geometry.py
-    outputs:
-      - results/analysis/support_geometry/allen_cahn/features
+    command: [python, scripts/analyze_ac_support_geometry.py]
+    output: results/analysis/support_geometry/allen_cahn/features
   - name: support_geometry_analysis
-    scripts:
-      - scripts/analyze_ac_support_geometry.py
-    outputs:
-      - results/analysis/support_geometry/allen_cahn/support_geometry_summary.json
+    command: [python, scripts/analyze_ac_support_geometry.py]
+    output: results/analysis/support_geometry/allen_cahn/support_geometry_summary.json
   - name: candidate_metric_construction
-    scripts:
-      - scripts/build_ac_support_metric_candidates.py
-    outputs:
-      - results/analysis/support_geometry/allen_cahn/metric_candidates/metric_candidate_specifications.json
+    command: [python, scripts/build_ac_support_metric_candidates.py]
+    output: results/analysis/support_geometry/allen_cahn/metric_candidates/metric_candidate_specifications.json
   - name: candidate_comparison
-    scripts:
-      - scripts/analyze_ac_metric_candidates.py
-    outputs:
-      - results/analysis/support_geometry/allen_cahn/metric_comparison/metric_comparison_summary.json
+    command: [python, scripts/analyze_ac_metric_candidates.py]
+    output: results/analysis/support_geometry/allen_cahn/metric_comparison/metric_comparison_summary.json
   - name: metric_freezing
-    scripts:
-      - scripts/freeze_ac_support_metric.py
-    outputs:
-      - results/analysis/support_geometry/allen_cahn/frozen_metric_spec.json
+    command: [python, scripts/freeze_ac_support_metric.py]
+    output: results/analysis/support_geometry/allen_cahn/frozen_metric_spec.json
 methods:
   original_support:
     rollout_root: results/evaluations/rollouts/seed_sensitivity/allen_cahn

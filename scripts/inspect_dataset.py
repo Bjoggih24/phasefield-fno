@@ -48,6 +48,11 @@ def parse_args() -> argparse.Namespace:
         default=3,
         help="Number of example trajectories to plot.",
     )
+    parser.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Print metadata, array shapes, ranges, and split indices.",
+    )
 
     return parser.parse_args()
 
@@ -65,32 +70,35 @@ def main() -> None:
 
     summary = summarize_dataset(dataset)
 
-    print("\n=== Dataset summary ===")
-    print(json.dumps(summary, indent=2, sort_keys=True))
+    print(
+        f"Dataset: {dataset_path} ({dataset.equation}; "
+        f"trajectories={dataset.n_trajectories}, grid={dataset.n_grid}, "
+        f"time={dataset.n_saved})"
+    )
+    print(
+        "Splits: "
+        f"train={len(dataset.splits.train)}, val={len(dataset.splits.val)}, "
+        f"test={len(dataset.splits.test)}"
+    )
 
-    print("\n=== Array shapes ===")
-    print(f"trajectories: {dataset.trajectories.shape}")
-    print(f"x:            {dataset.x.shape}")
-    print(f"t:            {dataset.t.shape}")
-    print(f"epsilons:     {dataset.epsilons.shape}")
-    print(f"mobilities:   {dataset.mobilities.shape}")
-    print(f"seeds:        {dataset.seeds.shape}")
-
-    print("\n=== Splits ===")
-    print(f"train: {_format_indices(dataset.splits.train)}")
-    print(f"val:   {_format_indices(dataset.splits.val)}")
-    print(f"test:  {_format_indices(dataset.splits.test)}")
-
-    print("\n=== Time stepping ===")
-    print(f"t[0]:      {dataset.t[0]}")
-    print(f"t[-1]:     {dataset.t[-1]}")
-    if dataset.t.size > 1:
-        dt_saved = np.diff(dataset.t)
-        print(f"saved dt min/max: {dt_saved.min()} / {dt_saved.max()}")
-
-    print("\n=== Parameter ranges ===")
-    print(f"epsilon min/max:  {dataset.epsilons.min()} / {dataset.epsilons.max()}")
-    print(f"mobility min/max: {dataset.mobilities.min()} / {dataset.mobilities.max()}")
+    if args.verbose:
+        print(json.dumps(summary, indent=2, sort_keys=True))
+        print(f"trajectories: {dataset.trajectories.shape}")
+        print(f"x: {dataset.x.shape}; t: {dataset.t.shape}")
+        print(f"epsilons: {dataset.epsilons.shape}")
+        print(f"mobilities: {dataset.mobilities.shape}")
+        print(f"seeds: {dataset.seeds.shape}")
+        print(f"train indices: {_format_indices(dataset.splits.train)}")
+        print(f"val indices: {_format_indices(dataset.splits.val)}")
+        print(f"test indices: {_format_indices(dataset.splits.test)}")
+        if dataset.t.size > 1:
+            dt_saved = np.diff(dataset.t)
+            print(f"saved dt min/max: {dt_saved.min()} / {dt_saved.max()}")
+        print(f"epsilon min/max: {dataset.epsilons.min()} / {dataset.epsilons.max()}")
+        print(
+            f"mobility min/max: {dataset.mobilities.min()} / "
+            f"{dataset.mobilities.max()}"
+        )
 
     if args.figures_dir is None:
         return
@@ -132,7 +140,7 @@ def main() -> None:
             title=f"{title_prefix}: diagnostics",
         )
 
-    print(f"\nSaved inspection figures to: {figures_dir}")
+    print(f"Figures: {figures_dir}")
 
 
 if __name__ == "__main__":

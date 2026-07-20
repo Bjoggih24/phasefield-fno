@@ -9,6 +9,7 @@ from typing import Any
 
 import pandas as pd
 
+from phaseops.analysis._support_ladder_commands import emit as _emit
 from phaseops.analysis.formal_ladder_adjusted_breakpoint_bootstrap import (
     bootstrap_selected_adjusted_breakpoints,
 )
@@ -89,7 +90,7 @@ def main() -> None:
         low_memory=False,
     )
 
-    print("Bootstrapping selected shell-adjusted breakpoints...")
+    _emit("Bootstrapping selected shell-adjusted breakpoints...")
 
     samples, summary = bootstrap_selected_adjusted_breakpoints(
         trajectories,
@@ -165,22 +166,22 @@ def main() -> None:
         "interior_fifteen_percent_fraction",
     ]
 
-    print()
-    print("=" * 105)
-    print("Shell-adjusted breakpoint bootstrap complete")
-    print("=" * 105)
+    _emit()
+    _emit("=" * 105)
+    _emit("Shell-adjusted breakpoint bootstrap complete")
+    _emit("=" * 105)
 
-    print(
+    _emit(
         summary[display_columns].to_string(
             index=False,
             float_format=lambda value: (f"{value:.6f}"),
         )
     )
 
-    print()
-    print(f"Samples: {samples_path}")
-    print(f"Summary: {summary_path}")
-    print(f"Metadata: {metadata_path}")
+    _emit()
+    _emit(f"Samples: {samples_path}")
+    _emit(f"Summary: {summary_path}")
+    _emit(f"Metadata: {metadata_path}")
 
 
 if __name__ == "__main__":

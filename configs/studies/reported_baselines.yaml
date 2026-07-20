@@ -34,6 +34,10 @@ config_sets:
   evaluation:
     - configs/evaluation/allen_cahn/reported/*.yaml
     - configs/evaluation/cahn_hilliard/reported/*.yaml
+runners:
+  generation: scripts/generate_data.py
+  training: scripts/train_fno.py
+  evaluation: scripts/evaluate_fno_rollout.py
 methods:
   persistence:
     one_step_root: results/evaluations/one_step/reported

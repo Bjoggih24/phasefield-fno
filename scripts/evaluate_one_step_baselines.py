@@ -268,6 +268,11 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Optional path for saving results as CSV.",
     )
+    parser.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Print dataset details and the full baseline table.",
+    )
 
     return parser.parse_args()
 
@@ -279,14 +284,21 @@ def main() -> None:
     dataset = load_trajectory_dataset(args.dataset)
     rows = evaluate_one_step_baselines(dataset)
 
-    print_dataset_summary(dataset)
-    print_results(rows)
+    print(f"Evaluating one-step baselines: {args.dataset}")
+    if args.verbose:
+        print_dataset_summary(dataset)
+        print_results(rows)
 
     if args.output_json is not None:
         save_json(args.output_json, rows)
 
     if args.output_csv is not None:
         save_csv(args.output_csv, rows)
+
+    outputs = [path for path in (args.output_json, args.output_csv) if path]
+    print(f"Completed one-step baseline evaluation: {len(rows)} result row(s).")
+    if outputs:
+        print(f"Outputs: {', '.join(outputs)}")
 
 
 if __name__ == "__main__":

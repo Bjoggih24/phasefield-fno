@@ -3,13 +3,21 @@
 These YAML files preserve experiment-level provenance. Ordinary generation,
 training, and evaluation configs remain the source of truth for individual
 runs; a study manifest defines relationships between runs. In particular, it
-records method membership, comparison references, rollout roots, and canonical
-outputs that do not belong to one run config.
+records runner metadata, method membership, comparison references, rollout
+roots, explicit analysis commands, and canonical outputs that do not belong to
+one run config.
 
 The manifests use `schema_version: 1` and a controlled status vocabulary:
-`complete`, `supporting`, `development`, or `archived`. They are documentation
-and do not currently launch jobs. A later orchestration cleanup may use them to
-replace the historical shell wrappers.
+`complete`, `supporting`, `development`, or `archived`. They do not launch jobs
+themselves. The read-only planner displays command order and completion state:
+
+```bash
+python scripts/study.py show support_ladder
+python scripts/study.py plan support_ladder --section analysis
+python scripts/study.py plan support_ladder --format json
+```
+
+There is deliberately no execution option.
 
 ## Manifest index
 

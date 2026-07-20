@@ -342,16 +342,11 @@ def main() -> None:
         encoding="utf-8",
     )
 
-    print()
-    print("=" * 88)
-    print("Allen--Cahn support-distance failure-boundary analysis complete")
-    print("=" * 88)
-    print("Selected boundary rows:      " f"{len(selected)}")
-    print("Boundary comparison groups:  " f"{len(comparison)}")
-    print("Primary bootstrap groups:    " f"{len(primary_bootstrap)}")
-    print("Seed boundary groups:        " f"{len(seed_summary)}")
-    print("Output directory:            " f"{output_dir}")
-    print("Summary:                     " f"{summary_path}")
+    print(
+        "Completed Allen--Cahn failure-boundary analysis: "
+        f"{len(comparison)} comparison groups."
+    )
+    print(f"Summary: {summary_path}")
 
 
 if __name__ == "__main__":

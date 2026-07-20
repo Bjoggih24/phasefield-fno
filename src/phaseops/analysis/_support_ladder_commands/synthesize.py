@@ -8,6 +8,7 @@ from typing import Any
 
 import pandas as pd
 
+from phaseops.analysis._support_ladder_commands import emit as _emit
 from phaseops.analysis.formal_ladder_synthesis import (
     QUALIFIED_THRESHOLDS,
     STRONG_THRESHOLDS,
@@ -197,21 +198,21 @@ def main() -> None:
         "flattening_fraction",
     ]
 
-    print()
-    print("=" * 100)
-    print("Formal support-geometry synthesis complete")
-    print("=" * 100)
+    _emit()
+    _emit("=" * 100)
+    _emit("Formal support-geometry synthesis complete")
+    _emit("=" * 100)
 
-    print(
+    _emit(
         evidence[display_columns].to_string(
             index=False,
             float_format=lambda value: (f"{value:.6f}"),
         )
     )
 
-    print()
-    print(f"Evidence: {evidence_path}")
-    print(f"Summary:  {summary_path}")
+    _emit()
+    _emit(f"Evidence: {evidence_path}")
+    _emit(f"Summary:  {summary_path}")
 
 
 if __name__ == "__main__":

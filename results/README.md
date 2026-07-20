@@ -1,5 +1,9 @@
 # Results guide
 
+Canonical result relationships are declared in `configs/studies/`. Use
+`python scripts/study.py plan <study-id>` to inspect expected outputs and their
+current completion state without loading datasets or checkpoints.
+
 ## Purpose and current artifact policy
 
 `results/` contains the tracked evidence for completed numerical experiments:
@@ -105,6 +109,7 @@ artifact rather than assuming that every tracked figure belongs in the report.
 | Gradient loss | `evaluations/comparisons/ablations/gradient_loss/allen_cahn/gradient_sweep_0p1_1_10/comparison_report_table.md` |
 | PDE residual | `evaluations/comparisons/ablations/pde_residual/allen_cahn/pde_weight_sweep_1e-8_1e-7_1e-6/comparison_report_table.md` |
 | Short rollout | `evaluations/comparisons/ablations/short_rollout/allen_cahn/short_rollout_k3_k5/comparison_report_table.md` |
+| Cahn--Hilliard mass penalty | `evaluations/comparisons/ablations/mass_penalty/cahn_hilliard/lambda_sweep_1_10_100/comparison_report_table.md` |
 | Cahn--Hilliard structure | `evaluations/comparisons/ablations/mean_free_residual/cahn_hilliard/mean_free_vs_projection_and_penalty/comparison_report_table.md` |
 | Primary combinations | `evaluations/comparisons/ablations/combined/allen_cahn/tier_a/tier_a_combinations/comparison_report_table.md` |
 | Interaction combinations | `evaluations/comparisons/ablations/combined/allen_cahn/tier_b/tier_b_combinations/comparison_report_table.md` |

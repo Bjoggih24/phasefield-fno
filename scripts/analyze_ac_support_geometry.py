@@ -593,16 +593,11 @@ def main() -> None:
         encoding="utf-8",
     )
 
-    print()
-    print("=" * 88)
-    print("Allen--Cahn support-geometry analysis complete")
-    print("=" * 88)
-    print(f"Original training ICs: {len(original_train)}")
-    print(f"Wide training ICs:     {len(wide_train)}")
-    print(f"Scored evaluation ICs: {len(support_scores)}")
-    print(f"Joined rollout rows:   {len(joined)}")
-    print(f"Output directory:      {output_dir}")
-    print(f"Summary:               {summary_path}")
+    print(
+        "Completed Allen--Cahn support-geometry analysis: "
+        f"{len(support_scores)} evaluation ICs scored."
+    )
+    print(f"Summary: {summary_path}")
 
 
 if __name__ == "__main__":

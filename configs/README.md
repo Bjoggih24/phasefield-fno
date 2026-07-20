@@ -18,12 +18,13 @@ configs/
 
 Generation configs define the equation, output dataset, random seed, periodic
 grid, time discretization, physical parameters, initial-condition distribution,
-and train/validation/test split. Use the equation-specific generator:
+and train/validation/test split. The generic generator validates the equation
+declared by each config:
 
 ```bash
-python scripts/generate_allen_cahn_data.py \
+python scripts/generate_data.py \
   --config configs/data/allen_cahn/reported/mixture_large.yaml
-python scripts/generate_cahn_hilliard_data.py \
+python scripts/generate_data.py \
   --config configs/data/cahn_hilliard/reported/mixture_large.yaml
 ```
 
@@ -86,10 +87,18 @@ not be substituted into report comparisons.
 ## Study manifests
 
 The [study manifests](studies/README.md) record questions, seeds, config sets,
-datasets, methods, comparison references, and canonical outputs. They do not
-currently run experiments. Historical shell wrappers may be consulted for
-orchestration provenance, but Python config entry points are the primary
-interface and the wrappers are scheduled for replacement.
+runner metadata, datasets, methods, comparison references, analysis commands,
+and canonical outputs. The read-only planner expands these relationships but
+never launches an experiment:
+
+```bash
+python scripts/study.py list
+python scripts/study.py plan allen_cahn_short_rollout
+```
+
+Historical shell wrappers have been removed. Their orchestration meaning and
+replacement commands are preserved in the
+[retirement record](../docs/script_retirement.md).
 
 | Scientific area | Manifest |
 |---|---|

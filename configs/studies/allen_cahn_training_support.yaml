@@ -27,6 +27,10 @@ config_sets:
     - configs/training/ablations/data_support/allen_cahn/**/*.yaml
   evaluation:
     - configs/evaluation/ablations/data_support/allen_cahn/**/*.yaml
+runners:
+  generation: scripts/generate_data.py
+  training: scripts/train_fno.py
+  evaluation: scripts/evaluate_fno_rollout.py
 methods:
   baseline_original_512:
     rollout_root: results/evaluations/rollouts/seed_sensitivity/allen_cahn

@@ -187,7 +187,8 @@ def main() -> None:
     with output_path.open("w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2, sort_keys=True)
 
-    print(json.dumps(summary, indent=2, sort_keys=True))
+    print(f"Completed Allen--Cahn PDE-loss-scale probe: {len(rows)} batches.")
+    print(f"Output: {output_path}")
 
 
 if __name__ == "__main__":

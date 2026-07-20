@@ -9,6 +9,7 @@ from typing import Any
 
 import numpy as np
 
+from phaseops.analysis._support_ladder_commands import emit as _emit
 from phaseops.data.generate import (
     TrajectoryDataset,
 )
@@ -320,14 +321,14 @@ def main() -> None:
         encoding="utf-8",
     )
 
-    print()
-    print("=" * 88)
-    print("Allen--Cahn formal support-level " "structural audit passed")
-    print("=" * 88)
-    print(f"Support levels: {len(datasets)}")
-    print("Matched trajectories per level: " f"{reference.n_trajectories}")
-    print("Unchanged non-Fourier trajectories: " f"{int(np.sum(non_fourier_mask))}")
-    print(f"Audit: {OUTPUT_PATH}")
+    _emit()
+    _emit("=" * 88)
+    _emit("Allen--Cahn formal support-level " "structural audit passed")
+    _emit("=" * 88)
+    _emit(f"Support levels: {len(datasets)}")
+    _emit("Matched trajectories per level: " f"{reference.n_trajectories}")
+    _emit("Unchanged non-Fourier trajectories: " f"{int(np.sum(non_fourier_mask))}")
+    _emit(f"Audit: {OUTPUT_PATH}")
 
 
 if __name__ == "__main__":
