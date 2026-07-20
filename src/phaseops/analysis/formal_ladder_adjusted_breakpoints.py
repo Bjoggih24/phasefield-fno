@@ -263,9 +263,13 @@ def _candidate_breakpoints(
     transformed_distance: Array,
     *,
     min_segment_size: int,
+    max_candidates: int | None = None,
 ) -> Array:
     if min_segment_size < 2:
         raise ValueError("min_segment_size must be at least two.")
+
+    if max_candidates is not None and max_candidates <= 0:
+        raise ValueError("max_candidates must be positive.")
 
     unique_values = np.unique(transformed_distance)
 
@@ -275,21 +279,33 @@ def _candidate_breakpoints(
             dtype=np.float64,
         )
 
-    candidates = 0.5 * (unique_values[:-1] + unique_values[1:])
+    candidate_values = 0.5 * (unique_values[:-1] + unique_values[1:])
 
-    valid = [
-        breakpoint
-        for breakpoint in candidates
-        if (
-            np.count_nonzero(transformed_distance <= breakpoint) >= min_segment_size
-            and np.count_nonzero(transformed_distance > breakpoint) >= min_segment_size
-        )
-    ]
-
-    return np.asarray(
-        valid,
+    candidate_values = np.asarray(
+        [
+            breakpoint
+            for breakpoint in candidate_values
+            if (
+                np.count_nonzero(transformed_distance <= breakpoint) >= min_segment_size
+                and np.count_nonzero(transformed_distance > breakpoint)
+                >= min_segment_size
+            )
+        ],
         dtype=np.float64,
     )
+
+    if max_candidates is not None and candidate_values.size > max_candidates:
+        candidate_indices = np.rint(
+            np.linspace(
+                0,
+                candidate_values.size - 1,
+                num=max_candidates,
+            )
+        ).astype(np.int64)
+
+        candidate_values = candidate_values[np.unique(candidate_indices)]
+
+    return candidate_values
 
 
 def _least_squares(
@@ -320,6 +336,7 @@ def fit_shell_adjusted_model(
     model_name: ModelName,
     error_floor: float = 1.0e-12,
     min_segment_size: int = 64,
+    max_breakpoint_candidates: int | None = None,
 ) -> AdjustedFit:
     """Fit one shell-adjusted reliability model."""
     transformed_distance, transformed_error = _prepare_values(
@@ -356,6 +373,7 @@ def fit_shell_adjusted_model(
     candidates = _candidate_breakpoints(
         transformed_distance,
         min_segment_size=min_segment_size,
+        max_candidates=max_breakpoint_candidates,
     )
 
     if candidates.size == 0:
