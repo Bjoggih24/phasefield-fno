@@ -1,0 +1,128 @@
+"""F3: fixed-budget support breadth redistributes error across shells."""
+
+from __future__ import annotations
+
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.colors import LogNorm
+
+from phaseops.plotting.report.labels import (
+    SHELL_LABELS,
+    SHELLS,
+    SUPPORT_LABELS,
+    SUPPORT_LEVELS,
+    TARGET_LABELS,
+)
+from phaseops.plotting.report.sources import matrix_argmins
+from phaseops.plotting.report.style import PAGE_WIDTH_IN, report_style
+from phaseops.plotting.report.types import FigureBuild, SupportMatrices
+
+
+def build(inputs: SupportMatrices, *, variant: str = "selected") -> FigureBuild:
+    """Build the selected labelled heatmaps or reduced-text review variant."""
+    if variant not in {"selected", "reduced_text"}:
+        raise ValueError("F3 variant must be 'selected' or 'reduced_text'.")
+    matrices = (
+        ("final_error", inputs.final),
+        ("time_mean_error", inputs.time_mean),
+        ("max_over_time_error", inputs.maximum),
+    )
+    values = np.concatenate(
+        [matrix.to_numpy(dtype=float).ravel() for _, matrix in matrices]
+    )
+    norm = LogNorm(vmin=float(values.min()), vmax=float(values.max()))
+    best = matrix_argmins(inputs)
+    with report_style():
+        figure, axes = plt.subplots(
+            1,
+            3,
+            figsize=(PAGE_WIDTH_IN, 2.55),
+            sharex=True,
+            sharey=True,
+            constrained_layout=True,
+        )
+        image = None
+        for panel, (axis, (target, matrix)) in enumerate(
+            zip(axes, matrices, strict=True)
+        ):
+            image = axis.imshow(
+                matrix.to_numpy(dtype=float),
+                cmap="viridis",
+                norm=norm,
+                aspect="auto",
+                interpolation="nearest",
+            )
+            axis.set_title(
+                f"{chr(97 + panel)}  {TARGET_LABELS[target]}",
+                loc="left",
+            )
+            axis.set_xticks(range(len(SHELLS)), [SHELL_LABELS[name] for name in SHELLS])
+            axis.set_yticks(
+                range(len(SUPPORT_LEVELS)),
+                [SUPPORT_LABELS[name] for name in SUPPORT_LEVELS],
+            )
+            axis.set_xlabel("evaluation shell")
+            if panel == 0:
+                axis.set_ylabel("training support")
+            for column, shell in enumerate(SHELLS):
+                row = SUPPORT_LEVELS.index(best[target][shell])
+                axis.scatter(
+                    column - 0.27,
+                    row - 0.27,
+                    marker="*",
+                    s=36,
+                    facecolor="white",
+                    edgecolor="black",
+                    linewidth=0.55,
+                )
+            if variant == "selected":
+                for row in range(4):
+                    for column in range(5):
+                        value = float(matrix.iloc[row, column])
+                        axis.text(
+                            column,
+                            row,
+                            f"{value:.2g}",
+                            ha="center",
+                            va="center",
+                            fontsize=5.6,
+                            color="white" if norm(value) > 0.45 else "black",
+                        )
+        if image is None:
+            raise RuntimeError("F3 did not render a heatmap.")
+        figure.colorbar(
+            image,
+            ax=axes,
+            label="relative error (common logarithmic scale)",
+            fraction=0.025,
+        )
+        figure.suptitle(
+            "Fixed-budget breadth changes near- and outer-shell accuracy",
+            fontsize=10,
+            x=0.01,
+            ha="left",
+        )
+    return FigureBuild(
+        figure_id="f3_support_ladder",
+        figure=figure,
+        sources=inputs.source_paths,
+        selectors={
+            "supports": list(SUPPORT_LEVELS),
+            "shells": list(SHELLS),
+            "targets": [name for name, _ in matrices],
+            "training_budget_per_support": 512,
+            "trajectories_per_cell": 128,
+            "trained_model_seeds": 3,
+            "intervention": "random_fourier_support_only",
+        },
+        aggregation="stored mean across trajectories after averaging three model seeds",
+        uncertainty="not shown; each cell is a frozen mean",
+        scale="one shared LogNorm across all three heatmaps",
+        variant=variant,
+        qualifications=(
+            "Cells are trajectory means after averaging three fixed model "
+            "seeds; no cell CI is shown.",
+            "Best support is target- and shell-specific; shell labels are "
+            "not equal distance intervals.",
+        ),
+    )

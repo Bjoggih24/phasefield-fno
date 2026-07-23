@@ -249,6 +249,42 @@ def discover_artifacts(paths: ProjectPaths = DEFAULT_PATHS) -> list[dict[str, st
         row["notes"] = f"completion_marker_sha256={sha256_file(marker)}"
         rows.append(row)
 
+    for path in sorted(
+        (paths.artifacts_root / "rollouts" / "report_exports").rglob("*.npz")
+    ):
+        marker = path.with_suffix(".json")
+        row = _base_row("rollout", path, paths, config_index)
+        index = int(path.stem.removeprefix("trajectory_"))
+        row.update(
+            {
+                "artifact_id": (
+                    "rollout-report-export-allen-cahn-" f"trajectory-{index:03d}"
+                ),
+                "study_id": "reported_baselines",
+                "method": "residual_fno",
+                "seed": "5101",
+                "evaluation_set": "ood_initial_conditions",
+                "role": "report_rendering_source",
+                "canonical_status": "derived",
+                "source_config": (
+                    "configs/evaluation/seed_sensitivity/allen_cahn/"
+                    "seed5101/ood_initial_conditions.yaml"
+                ),
+                "resolved_config": (
+                    "artifacts/checkpoints/reported/allen_cahn/residual_fno/"
+                    "training_config_resolved.json"
+                ),
+                "completion_marker": _relative(marker, paths.repo_root),
+                "report_relevance": "report_rendering_source",
+                "notes": (
+                    "Deterministic report-only export; scalar rollout metrics "
+                    "validated against artifacts/rollouts/reported/allen_cahn/"
+                    "ood_initial_conditions/rollout_metrics.csv."
+                ),
+            }
+        )
+        rows.append(row)
+
     return sorted(rows, key=lambda row: (row["artifact_type"], row["path"]))
 
 

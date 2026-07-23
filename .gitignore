@@ -47,13 +47,21 @@ report/sections/support_geometry_and_predictable_ood_failure.qmd
 
 # Scientific artifacts are explicitly versioned in their stable locations.
 !artifacts/datasets/**/*.npz
+!artifacts/rollouts/report_exports/**/*.npz
 !artifacts/checkpoints/**/*.pt
+
+# The report workflow source is versioned; local diagnostic figures stay ignored.
+!report/figures/
+report/figures/*
+!report/figures/source/
+report/figures/source/*
+!report/figures/source/f0_workflow.tex
+report/oldreport.qmd
 
 # Private / large notes
 extra.py
 notebooks/
 notes/
-l.md
 
 # Local one-off shell wrappers
 scripts/resume_*.sh

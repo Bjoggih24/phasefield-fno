@@ -7,7 +7,10 @@ can be consumed by training and evaluation workflows:
 - `checkpoints/` contains best and last neural-model checkpoints (`.pt`) plus
   their training histories, metrics, and resolved configurations;
 - `rollouts/` contains raw per-run rollout diagnostics, with each completed run
-  identified by `rollout_summary.json`.
+  identified by `rollout_summary.json`. The narrowly scoped
+  `rollouts/report_exports/` subtree contains derived arrays used only to
+  reconstruct approved report figures; those arrays do not replace canonical
+  scalar rollout evidence.
 
 All material remains tracked in ordinary Git. Git LFS is not active, and no Git
 history rewrite has been performed. Storage optimization is deferred to a later

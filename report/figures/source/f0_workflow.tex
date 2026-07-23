@@ -1,0 +1,54 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\ifdefined\pdfinfoomitdate
+  \pdfinfoomitdate=1
+\fi
+\ifdefined\pdftrailerid
+  \pdftrailerid{}
+\fi
+\ifdefined\pdfsuppressptexinfo
+  \pdfsuppressptexinfo=15
+\fi
+\definecolor{ink}{HTML}{202124}
+\definecolor{blue}{HTML}{DCEAF7}
+\definecolor{orange}{HTML}{F9E6CC}
+\definecolor{green}{HTML}{DDEFE7}
+\definecolor{purple}{HTML}{EAE1F0}
+\tikzset{
+  font=\sffamily\small,
+  box/.style={
+    draw=ink,
+    rounded corners=2pt,
+    line width=0.55pt,
+    minimum height=9mm,
+    text width=25mm,
+    align=center,
+    inner sep=2.5pt
+  },
+  main/.style={box,fill=blue},
+  learn/.style={box,fill=orange,text width=29mm},
+  eval/.style={box,fill=green,text width=30mm},
+  branch/.style={box,fill=purple,text width=31mm},
+  arrow/.style={-{Stealth[length=2.3mm]},draw=ink,line width=0.65pt}
+}
+\begin{document}
+\begin{tikzpicture}[node distance=7mm and 9mm]
+  \node[main] (solver) {Phase-field PDE solver};
+  \node[main,right=of solver] (pairs) {Saved state pairs\\$(u_n,u_{n+1})$};
+  \node[learn,right=of pairs] (learn) {Direct or residual\\one-step learning};
+  \node[eval,right=of learn] (rollout) {Autoregressive\\model rollout};
+
+  \node[branch,below left=10mm and -1mm of rollout] (state) {State error\\$e_T,\ e_{\mathrm{mean}},\ e_{\max}$};
+  \node[branch,below=10mm of rollout] (physics) {Physical and structural\\diagnostics};
+  \node[branch,below right=10mm and -1mm of rollout] (support) {Fixed support\\geometry and reliability};
+
+  \draw[arrow] (solver) -- (pairs);
+  \draw[arrow] (pairs) -- (learn);
+  \draw[arrow] (learn) -- (rollout);
+  \draw[arrow] (rollout.south) -- ++(0,-4mm) -| (state.north);
+  \draw[arrow] (rollout.south) -- (physics.north);
+  \draw[arrow] (rollout.south) -- ++(0,-4mm) -| (support.north);
+\end{tikzpicture}
+\end{document}
