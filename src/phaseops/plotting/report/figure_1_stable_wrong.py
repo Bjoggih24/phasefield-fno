@@ -132,18 +132,20 @@ def build(inputs: F1Inputs) -> FigureBuild:
         axes[3].set_ylabel("relative L2 error")
         axes[3].grid(axis="y", color=COLORS["grid"], linewidth=0.5)
 
+        # Free-energy history. Direct line labels are cleaner than an
+        # in-panel legend for this compact report figure.
         axes[4].plot(
             arrays["t"],
             arrays["reference_energy"],
             color=COLORS["ink"],
-            label="reference",
+            linewidth=1.4,
         )
         axes[4].plot(
             arrays["t"],
             arrays["prediction_energy"],
             color=COLORS["orange"],
             linestyle="--",
-            label="prediction",
+            linewidth=1.4,
         )
         axes[4].set_title(
             panel_title("e", "Free-energy history"),
@@ -152,36 +154,73 @@ def build(inputs: F1Inputs) -> FigureBuild:
         )
         axes[4].set_xlabel(r"$t$")
         axes[4].set_ylabel(r"$E_\varepsilon[u]$")
-        axes[4].legend(
-            loc="center right",
-            bbox_to_anchor=(0.98, 0.48),
-            frameon=True,
-            facecolor="white",
-            edgecolor="none",
-            framealpha=0.9,
-            borderpad=0.25,
-            handlelength=1.8,
-        )
         axes[4].grid(axis="y", color=COLORS["grid"], linewidth=0.5)
+
+        # Label the curves directly at their final saved values. The negative
+        # horizontal offset keeps both labels inside the right-hand boundary.
+        direct_label_box = {
+            "facecolor": "white",
+            "edgecolor": "none",
+            "alpha": 0.82,
+            "pad": 0.5,
+        }
+        axes[4].annotate(
+            "prediction",
+            xy=(
+                float(arrays["t"][-1]),
+                float(arrays["prediction_energy"][-1]),
+            ),
+            xytext=(-5, 4),
+            textcoords="offset points",
+            ha="right",
+            va="bottom",
+            fontsize=6.4,
+            color=COLORS["orange"],
+            bbox=direct_label_box,
+            zorder=4,
+        )
+        axes[4].annotate(
+            "reference",
+            xy=(
+                float(arrays["t"][-1]),
+                float(arrays["reference_energy"][-1]),
+            ),
+            xytext=(-5, 5),
+            textcoords="offset points",
+            ha="right",
+            va="bottom",
+            fontsize=6.4,
+            color=COLORS["ink"],
+            bbox=direct_label_box,
+            zorder=4,
+        )
+
         positive_increment = max(
             0.0,
             float(np.max(np.diff(arrays["prediction_energy"]))),
         )
+        energy_note = (
+            "no positive\nsaved-step\nincrement"
+            if positive_increment == 0.0
+            else ("max positive\nsaved-step\n" f"increment: {positive_increment:.1g}")
+        )
         axes[4].text(
-            0.04,
-            0.04,
-            (
-                "no positive\nsaved-step\nincrement"
-                if positive_increment == 0.0
-                else (
-                    "max positive\nsaved-step\n" f"increment: {positive_increment:.1g}"
-                )
-            ),
+            0.4,
+            0.4,
+            energy_note,
             transform=axes[4].transAxes,
             ha="left",
             va="bottom",
-            fontsize=6.0,
+            fontsize=5,
             linespacing=1.05,
+            color=COLORS["red"],
+            bbox={
+                "facecolor": "white",
+                "edgecolor": "none",
+                "alpha": 0.82,
+                "pad": 0.7,
+            },
+            zorder=4,
         )
 
         kinds = list(IC_FAMILIES)
@@ -192,7 +231,7 @@ def build(inputs: F1Inputs) -> FigureBuild:
             axes[5].scatter(
                 frame["model_relative_l2_final"],
                 y + jitter,
-                s=12,
+                s=10,
                 color=COLORS["muted"],
                 alpha=0.72,
                 linewidths=0,
@@ -205,7 +244,7 @@ def build(inputs: F1Inputs) -> FigureBuild:
             axes[5].scatter(
                 row["model_relative_l2_final"],
                 y_positions[str(row["ic_kind"])],
-                s=65 if index == 1 else 35,
+                s=30 if index == 0 else 45,
                 color=color,
                 marker=marker,
                 edgecolor="white",
@@ -218,7 +257,7 @@ def build(inputs: F1Inputs) -> FigureBuild:
                     float(row["model_relative_l2_final"]),
                     y_positions[str(row["ic_kind"])],
                 ),
-                xytext=(4, 7) if index == 1 else (-4, 7),
+                xytext=(2, 6) if index == 1 else (-2, 6),
                 textcoords="offset points",
                 ha="left" if index == 1 else "right",
                 fontsize=6.5,
@@ -228,10 +267,8 @@ def build(inputs: F1Inputs) -> FigureBuild:
         axes[5].scatter(
             worst["model_relative_l2_final"],
             y_positions[str(worst["ic_kind"])],
-            s=35,
-            facecolors="none",
-            edgecolors=COLORS["ink"],
-            linewidth=0.8,
+            s=20,
+            marker="D"
         )
         axes[5].annotate(
             f"max {int(worst['trajectory_index'])}",
@@ -239,11 +276,11 @@ def build(inputs: F1Inputs) -> FigureBuild:
                 float(worst["model_relative_l2_final"]),
                 y_positions[str(worst["ic_kind"])],
             ),
-            xytext=(-3, -9),
+            xytext=(8.9, -9),
             textcoords="offset points",
             ha="right",
-            fontsize=6.5,
-            color=COLORS["ink"],
+            fontsize=4.5,
+            color=COLORS["blue"],
         )
         axes[5].set_xscale("log")
         axes[5].set_yticks(
@@ -255,17 +292,6 @@ def build(inputs: F1Inputs) -> FigureBuild:
             panel_title("f", "OOD-IC bundle context"),
             loc="left",
             fontsize=8,
-        )
-        axes[5].text(
-            0.98,
-            0.38,
-            "one trained model\n· 64 trajectories",
-            transform=axes[5].transAxes,
-            ha="right",
-            va="center",
-            fontsize=6.0,
-            linespacing=1.05,
-            color=COLORS["muted"],
         )
         axes[5].grid(axis="x", color=COLORS["grid"], linewidth=0.5)
         figure.suptitle(

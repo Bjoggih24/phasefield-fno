@@ -96,7 +96,7 @@
       "aggregation": "trajectory panels plus all 64 canonical terminal errors",
       "asset_id": "f1_stable_wrong",
       "asset_version": "1",
-      "command": ".venv/bin/python scripts/build_report_assets.py --asset all --variant selected --strict-f0",
+      "command": ".venv/bin/python scripts/build_report_assets.py --asset f1 --variant selected",
       "dimensions_inches": [
         6.5,
         5.25
@@ -106,15 +106,15 @@
       "outputs": [
         {
           "path": "results/figures/report/f1_stable_wrong.pdf",
-          "sha256": "0236ea339bc5b652efb29a4f138e49c1e91c773909493b38cd3ea6a4972e6f8a"
+          "sha256": "4e30696388bc1868fbe850aebf12a33d43ab0e5794306929bc7b965cd435ecfd"
         },
         {
           "path": "results/figures/report/f1_stable_wrong.png",
-          "sha256": "cbd1ee437884b554997c31df5dc0fea8de6279d1e86261944582c1c3a2e9db7c"
+          "sha256": "5fe4d76c45ea36df6e406a2d209e5b7f78d14513132d15e46cbc9c716aaa4306"
         },
         {
           "path": "results/figures/report/f1_stable_wrong.svg",
-          "sha256": "38a14256649e7e2a695803948cdc6d876854de18286b487e3ccf649d5571bf9c"
+          "sha256": "ad5431639c42d8a250aa19506d08cdb48bb769b0d1a4f51a91743aa82ec85324"
         }
       ],
       "qualifications": [
@@ -439,7 +439,7 @@
     "pdflatex": "pdfTeX 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian)",
     "pdftocairo": "pdftocairo version 24.02.0"
   },
-  "git_commit": "b20a94b8490bd472f585bf1cade03cf82490c80e",
+  "git_commit": "2602859a0e7c646d4f7de6d0c07bb17dcc4b0726",
   "schema_version": "1.0",
   "versions": {
     "matplotlib": "3.10.9",

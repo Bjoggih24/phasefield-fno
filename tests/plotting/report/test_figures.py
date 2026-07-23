@@ -107,8 +107,9 @@ def test_f1_bundles_load_without_inference_and_share_state_norm() -> None:
     assert build.figure.axes[3].get_yscale() == "log"
     assert build.figure.axes[6].get_ylabel() == r"state $u$"
     assert build.figure.axes[7].get_ylabel() == r"$|\widehat u-u|$"
-    assert build.figure.axes[4].texts[-1].get_text().replace("\n", " ") == (
-        "no positive saved-step increment"
+    assert any(
+        text.get_text().replace("\n", " ") == "no positive saved-step increment"
+        for text in build.figure.axes[4].texts
     )
     assert all(axis.collections[0].get_rasterized() for axis in build.figure.axes[:3])
     assert [axis.get_title(loc="left") for axis in build.figure.axes[:6]] == [
@@ -126,20 +127,33 @@ def test_f1_bundles_load_without_inference_and_share_state_norm() -> None:
     renderer = build.figure.canvas.get_renderer()
     energy = build.figure.axes[4]
     context = build.figure.axes[5]
-    legend_extent = (
-        energy.get_legend()
-        .get_window_extent(renderer)
-        .transformed(energy.transAxes.inverted())
-    )
-    assert legend_extent.x0 >= 0.0
-    assert legend_extent.x1 <= 1.0
-    for axis, text in (
-        (energy, energy.texts[-1]),
-        (context, context.texts[-1]),
-    ):
-        extent = text.get_window_extent(renderer).transformed(axis.transAxes.inverted())
+
+    # F1 uses direct energy-curve labels rather than a conventional legend.
+    assert energy.get_legend() is None
+
+    energy_text = {text.get_text(): text for text in energy.texts}
+    expected_energy_text = {
+        "reference",
+        "prediction",
+        "no positive\nsaved-step\nincrement",
+    }
+    assert expected_energy_text <= set(energy_text)
+
+    # Every direct label and the saved-step note must remain within panel (e).
+    for label in expected_energy_text:
+        extent = (
+            energy_text[label]
+            .get_window_extent(renderer)
+            .transformed(energy.transAxes.inverted())
+        )
         assert extent.x0 >= 0.0
         assert extent.x1 <= 1.0
+        assert extent.y0 >= 0.0
+        assert extent.y1 <= 1.0
+
+    # Single-model scope belongs in the report caption, not as floating panel text.
+    context_text = {text.get_text() for text in context.texts}
+    assert "one trained model\n· 64 trajectories" not in context_text
     number = build.figure.number
     plt.close(build.figure)
     assert not plt.fignum_exists(number)
