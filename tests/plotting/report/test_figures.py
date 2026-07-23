@@ -11,7 +11,12 @@ import numpy as np
 import pandas as pd
 
 from phaseops.plotting.report.export import save_figure
-from phaseops.plotting.report.figure_1_stable_wrong import build as build_f1
+from phaseops.plotting.report.figure_1_stable_wrong import (
+    build as build_f1,
+)
+from phaseops.plotting.report.figure_1_stable_wrong import (
+    build_appendix as build_f1_appendix,
+)
 from phaseops.plotting.report.figure_2_support_intervention import build as build_f2
 from phaseops.plotting.report.figure_3_support_ladder import build as build_f3
 from phaseops.plotting.report.figure_4_reliability import build as build_f4
@@ -22,6 +27,7 @@ from phaseops.plotting.report.figure_5_cahn_hilliard import (
 from phaseops.plotting.report.figure_5_cahn_hilliard import (
     build as build_f5,
 )
+from phaseops.plotting.report.labels import BREAKPOINT_EVIDENCE_LABELS
 from phaseops.plotting.report.manifest import (
     build_manifest_entry,
     write_figure_manifest,
@@ -35,6 +41,7 @@ from phaseops.plotting.report.sources import (
     load_f5_inputs,
     load_rollout_bundle,
 )
+from phaseops.plotting.report.style import SHELL_MARKERS, STYLE_VERSION
 from phaseops.plotting.report.types import SeedComparison
 
 SELECTED_ASSETS = {
@@ -75,29 +82,108 @@ def test_f1_bundles_load_without_inference_and_share_state_norm() -> None:
         for name, description in bundle.metadata["arrays"].items():
             assert list(arrays[name].shape) == description["shape"]
             assert str(arrays[name].dtype) == description["dtype"]
+            assert np.all(np.isfinite(arrays[name]))
         assert all(
             check["absolute_difference"] <= check["allowed_difference"]
             and check["rounded_6_significant_equal"]
             for check in bundle.metadata["metric_comparison"].values()
         )
+        assert {
+            check["validation_category"]
+            for check in bundle.metadata["metric_comparison"].values()
+        } == {"error", "physical"}
+        for name in (
+            "reference_max_energy_increase",
+            "prediction_max_energy_increase",
+        ):
+            check = bundle.metadata["metric_comparison"][name]
+            assert check["canonical"] == 0.0
+            assert check["computed"] == 0.0
+            assert check["absolute_difference"] <= check["allowed_difference"]
     build = build_f1(load_f1_inputs(paths, 1))
     state_axes = build.figure.axes[:2]
     assert state_axes[0].collections[0].norm is state_axes[1].collections[0].norm
     assert build.figure.axes[2].collections[0].norm.vmin == 0.0
     assert build.figure.axes[3].get_yscale() == "log"
+    assert build.figure.axes[6].get_ylabel() == r"state $u$"
+    assert build.figure.axes[7].get_ylabel() == r"$|\widehat u-u|$"
+    assert build.figure.axes[4].texts[-1].get_text().replace("\n", " ") == (
+        "no positive saved-step increment"
+    )
+    assert all(axis.collections[0].get_rasterized() for axis in build.figure.axes[:3])
+    assert [axis.get_title(loc="left") for axis in build.figure.axes[:6]] == [
+        "(a) Reference",
+        "(b) Prediction — Residual FNO",
+        "(c) Absolute state error",
+        "(d) Relative state error",
+        "(e) Free-energy history",
+        "(f) OOD-IC bundle context",
+    ]
+    assert build.figure._suptitle.get_text() == (
+        "Allen–Cahn OOD-IC rollout (trajectory 1)"
+    )
+    build.figure.canvas.draw()
+    renderer = build.figure.canvas.get_renderer()
+    energy = build.figure.axes[4]
+    context = build.figure.axes[5]
+    legend_extent = (
+        energy.get_legend()
+        .get_window_extent(renderer)
+        .transformed(energy.transAxes.inverted())
+    )
+    assert legend_extent.x0 >= 0.0
+    assert legend_extent.x1 <= 1.0
+    for axis, text in (
+        (energy, energy.texts[-1]),
+        (context, context.texts[-1]),
+    ):
+        extent = text.get_window_extent(renderer).transformed(axis.transAxes.inverted())
+        assert extent.x0 >= 0.0
+        assert extent.x1 <= 1.0
     number = build.figure.number
     plt.close(build.figure)
     assert not plt.fignum_exists(number)
 
+    appendix = build_f1_appendix(load_rollout_bundle(paths, 0))
+    assert len(appendix.figure.axes) == 7
+    assert all(
+        axis.collections[0].get_rasterized() for axis in appendix.figure.axes[:3]
+    )
+    assert appendix.figure.axes[0].collections[0].norm is (
+        appendix.figure.axes[1].collections[0].norm
+    )
+    assert appendix.figure.axes[2].collections[0].norm.vmin == 0.0
+    assert appendix.figure.axes[5].get_xlabel() == r"state $u$"
+    assert appendix.figure.axes[6].get_xlabel() == r"$|\widehat u-u|$"
+    assert appendix.figure._suptitle.get_text() == (
+        "Milder random-Fourier OOD-IC failure (trajectory 0)"
+    )
+    plt.close(appendix.figure)
 
-def test_f4_draws_no_candidate_lines_for_s2_or_s3() -> None:
+
+def test_f4_draws_only_the_frozen_selected_relations() -> None:
     build = build_f4(load_f4_inputs(ReportPaths.discover()))
     build.figure.canvas.draw()
     panels = build.figure.axes[:4]
     assert len(panels[0].lines) > 0
     assert len(panels[1].lines) > 0
     assert len(panels[2].lines) == 0
-    assert len(panels[3].lines) == 0
+    assert len(panels[3].lines) == 5
+    assert all(
+        line.get_gid().startswith("f4-s0-segmented-") for line in panels[0].lines[:-1]
+    )
+    assert panels[0].lines[-1].get_gid() == "f4-s0-breakpoint"
+    assert any(
+        patch.get_gid() == "f4-s0-breakpoint-band" for patch in panels[0].patches
+    )
+    assert all(
+        line.get_gid().startswith("f4-s1-segmented-") for line in panels[1].lines[:-1]
+    )
+    assert panels[1].lines[-1].get_gid() == "f4-s1-breakpoint"
+    assert any(
+        patch.get_gid() == "f4-s1-breakpoint-band" for patch in panels[1].patches
+    )
+    assert all(line.get_gid().startswith("f4-s3-linear-") for line in panels[3].lines)
     gaps = [
         right.get_position().x0 - left.get_position().x1
         for left, right in zip(panels[:-1], panels[1:], strict=True)
@@ -107,6 +193,11 @@ def test_f4_draws_no_candidate_lines_for_s2_or_s3() -> None:
     assert len(build.figure.legends) == 1
     assert build.figure.legends[0].get_title().get_text() == "Evaluation shell"
     assert build.figure.legends[0].get_frame().get_visible()
+    assert {
+        handle.get_marker() for handle in build.figure.legends[0].legend_handles
+    } == set(SHELL_MARKERS.values())
+    evidence = [axis.texts[0].get_text() for axis in panels]
+    assert evidence == list(BREAKPOINT_EVIDENCE_LABELS.values())
     plt.close(build.figure)
 
 
@@ -181,7 +272,12 @@ def test_synthetic_f2_figure_builds_and_exports(tmp_path) -> None:
     annotations = build.figure.axes[3].texts
     assert len(annotations) == 1
     assert annotations[0].get_position() == (0.02, 0.72)
-    assert "Original/wider" in annotations[0].get_text()
+    assert "Original/widened error ratio" in annotations[0].get_text()
+    assert len(build.figure.legends) == 1
+    assert [text.get_text() for text in build.figure.legends[0].get_texts()] == [
+        "colored marker: trained-model seed",
+        "black diamond and whisker: mean ± SD, n=3",
+    ]
     outputs = save_figure(build.figure, tmp_path, build.figure_id)
     assert {path.suffix for path in outputs} == {".pdf", ".svg", ".png"}
     number = build.figure.number
@@ -225,6 +321,36 @@ def test_multi_format_export_and_manifest_are_deterministic(tmp_path) -> None:
     assert payload["assets"][0]["asset_id"] == "smoke"
     assert all(len(item["sha256"]) == 64 for item in payload["assets"][0]["outputs"])
     plt.close(figure)
+
+
+def test_panel_titles_and_f3_f5_explanatory_contracts() -> None:
+    paths = ReportPaths.discover()
+    f2 = build_f2(load_f2_inputs(paths))
+    f3 = build_f3(load_f3_inputs(paths))
+    f5 = build_f5(load_f5_inputs(paths))
+    for build, count in ((f2, 4), (f3, 3), (f5, 4)):
+        assert all(
+            axis.get_title(loc="left").startswith(f"({chr(97 + index)})")
+            for index, axis in enumerate(build.figure.axes[:count])
+        )
+    assert any(
+        text.get_text() == "★ lowest mean error within each shell and target"
+        for text in f3.figure.texts
+    )
+    assert all(not axis.lines for axis in f5.figure.axes[:4])
+    assert any(axis.lines for axis in f5.figure.axes[4:8])
+    assert all(
+        any(
+            collection.get_gid()
+            and collection.get_gid().startswith("f5-drift-")
+            and collection.get_gid().endswith("-mean")
+            for collection in axis.collections
+        )
+        for axis in f5.figure.axes[:4]
+    )
+    assert STYLE_VERSION == "phaseops-report-v1.1"
+    for build in (f2, f3, f5):
+        plt.close(build.figure)
 
 
 def test_selected_canonical_assets_match_their_manifest() -> None:

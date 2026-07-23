@@ -104,56 +104,160 @@
       "allowed_difference": 2.4324277479794e-08,
       "canonical": 0.002162138739897,
       "computed": 0.0021621387398970864,
-      "rounded_6_significant_equal": true
+      "rounded_6_significant_equal": true,
+      "validation_category": "error"
     },
     "model_mse_initial": {
       "absolute_difference": 0.0,
       "allowed_difference": 2e-08,
       "canonical": 0.0,
       "computed": 0.0,
-      "rounded_6_significant_equal": true
+      "rounded_6_significant_equal": true,
+      "validation_category": "error"
     },
     "model_mse_max": {
       "absolute_difference": 4.9873299934333204e-17,
       "allowed_difference": 2.45239336476556e-08,
       "canonical": 0.0022619668238278,
       "computed": 0.00226196682382785,
-      "rounded_6_significant_equal": true
+      "rounded_6_significant_equal": true,
+      "validation_category": "error"
     },
     "model_mse_mean": {
       "absolute_difference": 7.37257477290143e-18,
       "allowed_difference": 2.35107384865142e-08,
       "canonical": 0.0017553692432571,
       "computed": 0.0017553692432571073,
-      "rounded_6_significant_equal": true
+      "rounded_6_significant_equal": true,
+      "validation_category": "error"
     },
     "model_relative_l2_final": {
       "absolute_difference": 0.0,
       "allowed_difference": 5.216656361295366e-07,
       "canonical": 0.2508328180647683,
       "computed": 0.2508328180647683,
-      "rounded_6_significant_equal": true
+      "rounded_6_significant_equal": true,
+      "validation_category": "error"
     },
     "model_relative_l2_initial": {
       "absolute_difference": 0.0,
       "allowed_difference": 2e-08,
       "canonical": 0.0,
       "computed": 0.0,
-      "rounded_6_significant_equal": true
+      "rounded_6_significant_equal": true,
+      "validation_category": "error"
     },
     "model_relative_l2_max": {
       "absolute_difference": 5.551115123125783e-17,
       "allowed_difference": 5.40064321880832e-07,
       "canonical": 0.260032160940416,
       "computed": 0.26003216094041604,
-      "rounded_6_significant_equal": true
+      "rounded_6_significant_equal": true,
+      "validation_category": "error"
     },
     "model_relative_l2_mean": {
       "absolute_difference": 2.7755575615628914e-17,
       "allowed_difference": 4.590938318720462e-07,
       "canonical": 0.2195469159360231,
       "computed": 0.21954691593602313,
-      "rounded_6_significant_equal": true
+      "rounded_6_significant_equal": true,
+      "validation_category": "error"
+    },
+    "prediction_energy_final": {
+      "absolute_difference": 5.551115123125783e-17,
+      "allowed_difference": 7.302317202358271e-07,
+      "canonical": 0.3551158601179136,
+      "computed": 0.35511586011791363,
+      "rounded_6_significant_equal": true,
+      "validation_category": "physical"
+    },
+    "prediction_energy_initial": {
+      "absolute_difference": 0.0,
+      "allowed_difference": 1.0295389808370263e-06,
+      "canonical": 0.5047694904185132,
+      "computed": 0.5047694904185132,
+      "rounded_6_significant_equal": true,
+      "validation_category": "physical"
+    },
+    "prediction_mass_final": {
+      "absolute_difference": 0.0,
+      "allowed_difference": 3.891316052461508e-07,
+      "canonical": -0.1845658026230754,
+      "computed": -0.1845658026230754,
+      "rounded_6_significant_equal": true,
+      "validation_category": "physical"
+    },
+    "prediction_mass_initial": {
+      "absolute_difference": 0.0,
+      "allowed_difference": 3.7313169889901755e-07,
+      "canonical": -0.1765658494495088,
+      "computed": -0.1765658494495088,
+      "rounded_6_significant_equal": true,
+      "validation_category": "physical"
+    },
+    "prediction_max_abs_mass_drift": {
+      "absolute_difference": 1.0408340855860843e-17,
+      "allowed_difference": 3.5999906347133194e-08,
+      "canonical": 0.0079999531735666,
+      "computed": 0.00799995317356661,
+      "rounded_6_significant_equal": true,
+      "validation_category": "physical"
+    },
+    "prediction_max_energy_increase": {
+      "absolute_difference": 0.0,
+      "allowed_difference": 2e-08,
+      "canonical": 0.0,
+      "computed": 0.0,
+      "rounded_6_significant_equal": true,
+      "validation_category": "physical"
+    },
+    "reference_energy_final": {
+      "absolute_difference": 5.551115123125783e-17,
+      "allowed_difference": 4.878896390321147e-07,
+      "canonical": 0.2339448195160574,
+      "computed": 0.23394481951605745,
+      "rounded_6_significant_equal": true,
+      "validation_category": "physical"
+    },
+    "reference_energy_initial": {
+      "absolute_difference": 0.0,
+      "allowed_difference": 1.0295389808370263e-06,
+      "canonical": 0.5047694904185132,
+      "computed": 0.5047694904185132,
+      "rounded_6_significant_equal": true,
+      "validation_category": "physical"
+    },
+    "reference_mass_final": {
+      "absolute_difference": 2.7755575615628914e-17,
+      "allowed_difference": 3.905659755599398e-07,
+      "canonical": -0.1852829877799699,
+      "computed": -0.18528298777996993,
+      "rounded_6_significant_equal": true,
+      "validation_category": "physical"
+    },
+    "reference_mass_initial": {
+      "absolute_difference": 0.0,
+      "allowed_difference": 3.7313169889901755e-07,
+      "canonical": -0.1765658494495088,
+      "computed": -0.1765658494495088,
+      "rounded_6_significant_equal": true,
+      "validation_category": "physical"
+    },
+    "reference_max_abs_mass_drift": {
+      "absolute_difference": 4.336808689942018e-17,
+      "allowed_difference": 3.7434276660922205e-08,
+      "canonical": 0.0087171383304611,
+      "computed": 0.008717138330461144,
+      "rounded_6_significant_equal": true,
+      "validation_category": "physical"
+    },
+    "reference_max_energy_increase": {
+      "absolute_difference": 0.0,
+      "allowed_difference": 2e-08,
+      "canonical": 0.0,
+      "computed": 0.0,
+      "rounded_6_significant_equal": true,
+      "validation_category": "physical"
     }
   },
   "metric_tolerance": {

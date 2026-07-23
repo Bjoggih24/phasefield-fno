@@ -11,6 +11,7 @@ from phaseops.plotting.report.style import (
     COLORS,
     ERROR_CMAP,
     PAGE_WIDTH_IN,
+    panel_title,
     report_style,
 )
 from phaseops.plotting.report.types import F1Inputs, FigureBuild, RolloutBundle
@@ -25,9 +26,18 @@ def _heatmap(
     title: str,
     cmap: str | object,
     norm: Normalize,
+    title_fontsize: float | None = None,
 ) -> object:
-    image = axis.pcolormesh(x, t, values, shading="auto", cmap=cmap, norm=norm)
-    axis.set_title(title, loc="left")
+    image = axis.pcolormesh(
+        x,
+        t,
+        values,
+        shading="auto",
+        cmap=cmap,
+        norm=norm,
+        rasterized=True,
+    )
+    axis.set_title(title, loc="left", fontsize=title_fontsize)
     axis.set_xlabel(r"$x$")
     axis.set_ylabel(r"$t$")
     return image
@@ -67,7 +77,7 @@ def build(inputs: F1Inputs) -> FigureBuild:
             reference,
             x=arrays["x"],
             t=arrays["t"],
-            title="a  Reference",
+            title=panel_title("a", "Reference"),
             cmap="RdBu_r",
             norm=state_norm,
         )
@@ -76,7 +86,7 @@ def build(inputs: F1Inputs) -> FigureBuild:
             prediction,
             x=arrays["x"],
             t=arrays["t"],
-            title="b  Residual FNO",
+            title=panel_title("b", "Prediction — Residual FNO"),
             cmap="RdBu_r",
             norm=state_norm,
         )
@@ -85,7 +95,7 @@ def build(inputs: F1Inputs) -> FigureBuild:
             absolute_error,
             x=arrays["x"],
             t=arrays["t"],
-            title="c  Absolute state error",
+            title=panel_title("c", "Absolute state error"),
             cmap=ERROR_CMAP,
             norm=error_norm,
         )
@@ -113,7 +123,11 @@ def build(inputs: F1Inputs) -> FigureBuild:
             zorder=3,
         )
         axes[3].set_yscale("log")
-        axes[3].set_title(r"d  Error growth $e(t)$", loc="left", fontsize=8)
+        axes[3].set_title(
+            panel_title("d", "Relative state error"),
+            loc="left",
+            fontsize=8,
+        )
         axes[3].set_xlabel(r"$t$")
         axes[3].set_ylabel("relative L2 error")
         axes[3].grid(axis="y", color=COLORS["grid"], linewidth=0.5)
@@ -131,23 +145,43 @@ def build(inputs: F1Inputs) -> FigureBuild:
             linestyle="--",
             label="prediction",
         )
-        axes[4].set_title("e  Energy history", loc="left", fontsize=8)
+        axes[4].set_title(
+            panel_title("e", "Free-energy history"),
+            loc="left",
+            fontsize=8,
+        )
         axes[4].set_xlabel(r"$t$")
-        axes[4].set_ylabel(r"$E[u]$")
-        axes[4].legend(frameon=False)
+        axes[4].set_ylabel(r"$E_\varepsilon[u]$")
+        axes[4].legend(
+            loc="center right",
+            bbox_to_anchor=(0.98, 0.48),
+            frameon=True,
+            facecolor="white",
+            edgecolor="none",
+            framealpha=0.9,
+            borderpad=0.25,
+            handlelength=1.8,
+        )
         axes[4].grid(axis="y", color=COLORS["grid"], linewidth=0.5)
         positive_increment = max(
             0.0,
             float(np.max(np.diff(arrays["prediction_energy"]))),
         )
         axes[4].text(
-            0.98,
             0.04,
-            f"max positive increment: {positive_increment:.1g}",
+            0.04,
+            (
+                "no positive\nsaved-step\nincrement"
+                if positive_increment == 0.0
+                else (
+                    "max positive\nsaved-step\n" f"increment: {positive_increment:.1g}"
+                )
+            ),
             transform=axes[4].transAxes,
-            ha="right",
+            ha="left",
             va="bottom",
-            fontsize=6.2,
+            fontsize=6.0,
+            linespacing=1.05,
         )
 
         kinds = list(IC_FAMILIES)
@@ -218,14 +252,24 @@ def build(inputs: F1Inputs) -> FigureBuild:
         )
         axes[5].set_xlabel(r"terminal relative error $e_T$")
         axes[5].set_title(
-            "f  One trained model · 64 trajectories",
+            panel_title("f", "OOD-IC bundle context"),
             loc="left",
             fontsize=8,
         )
+        axes[5].text(
+            0.98,
+            0.38,
+            "one trained model\n· 64 trajectories",
+            transform=axes[5].transAxes,
+            ha="right",
+            va="center",
+            fontsize=6.0,
+            linespacing=1.05,
+            color=COLORS["muted"],
+        )
         axes[5].grid(axis="x", color=COLORS["grid"], linewidth=0.5)
         figure.suptitle(
-            f"Stable-looking dynamics do not guarantee the correct state "
-            f"(trajectory {trajectory_index})",
+            f"Allen–Cahn OOD-IC rollout (trajectory {trajectory_index})",
             fontsize=10,
             x=0.01,
             ha="left",
@@ -284,27 +328,41 @@ def build_appendix(bundle: RolloutBundle) -> FigureBuild:
     )
     state_norm = TwoSlopeNorm(vmin=-extent, vcenter=0.0, vmax=extent)
     with report_style():
-        figure = plt.figure(figsize=(PAGE_WIDTH_IN, 4.4), constrained_layout=True)
-        grid = figure.add_gridspec(2, 6)
+        figure = plt.figure(figsize=(PAGE_WIDTH_IN, 4.7), constrained_layout=True)
+        grid = figure.add_gridspec(
+            3,
+            6,
+            height_ratios=(1.0, 0.075, 0.92),
+        )
         axes = [
             figure.add_subplot(grid[0, 0:2]),
             figure.add_subplot(grid[0, 2:4]),
             figure.add_subplot(grid[0, 4:6]),
-            figure.add_subplot(grid[1, 0:3]),
-            figure.add_subplot(grid[1, 3:6]),
+            figure.add_subplot(grid[2, 0:3]),
+            figure.add_subplot(grid[2, 3:6]),
         ]
+        state_colorbar_axis = figure.add_subplot(grid[1, 0:4])
+        error_colorbar_axis = figure.add_subplot(grid[1, 4:6])
+        state_image = None
+        error_image = None
         for axis, key, title, cmap, norm in (
-            (axes[0], "reference", "a  Reference", "RdBu_r", state_norm),
-            (axes[1], "prediction", "b  Residual FNO", "RdBu_r", state_norm),
+            (axes[0], "reference", panel_title("a", "Reference"), "RdBu_r", state_norm),
+            (
+                axes[1],
+                "prediction",
+                panel_title("b", "Prediction — Residual FNO"),
+                "RdBu_r",
+                state_norm,
+            ),
             (
                 axes[2],
                 "absolute_error",
-                "c  Absolute error",
+                panel_title("c", "Absolute state error"),
                 ERROR_CMAP,
                 Normalize(0.0, float(arrays["absolute_error"].max())),
             ),
         ):
-            _heatmap(
+            image = _heatmap(
                 axis,
                 arrays[key],
                 x=arrays["x"],
@@ -312,10 +370,29 @@ def build_appendix(bundle: RolloutBundle) -> FigureBuild:
                 title=title,
                 cmap=cmap,
                 norm=norm,
+                title_fontsize=7.5,
             )
+            if key == "reference":
+                state_image = image
+            elif key == "absolute_error":
+                error_image = image
+        if state_image is None or error_image is None:
+            raise RuntimeError("Appendix heatmaps did not render.")
+        figure.colorbar(
+            state_image,
+            cax=state_colorbar_axis,
+            label=r"state $u$",
+            orientation="horizontal",
+        )
+        figure.colorbar(
+            error_image,
+            cax=error_colorbar_axis,
+            label=r"$|\widehat u-u|$",
+            orientation="horizontal",
+        )
         axes[3].plot(arrays["t"], arrays["relative_l2"], color=COLORS["red"])
         axes[3].set_yscale("log")
-        axes[3].set_title("d  Relative state error", loc="left")
+        axes[3].set_title(panel_title("d", "Relative state error"), loc="left")
         axes[3].set_xlabel(r"$t$")
         axes[3].set_ylabel("relative L2 error")
         axes[4].plot(
@@ -331,13 +408,12 @@ def build_appendix(bundle: RolloutBundle) -> FigureBuild:
             linestyle="--",
             label="prediction",
         )
-        axes[4].set_title("e  Energy history", loc="left")
+        axes[4].set_title(panel_title("e", "Free-energy history"), loc="left")
         axes[4].set_xlabel(r"$t$")
-        axes[4].set_ylabel(r"$E[u]$")
+        axes[4].set_ylabel(r"$E_\varepsilon[u]$")
         axes[4].legend(frameon=False)
         figure.suptitle(
-            "Appendix: a milder same-mechanism random-Fourier failure "
-            f"(trajectory {trajectory_index})",
+            "Milder random-Fourier OOD-IC failure " f"(trajectory {trajectory_index})",
             fontsize=10,
             x=0.01,
             ha="left",

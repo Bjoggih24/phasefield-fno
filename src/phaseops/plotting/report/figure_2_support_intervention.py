@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.lines import Line2D
 
 from phaseops.plotting.report.labels import (
     AC_SUPPORT_LABELS,
@@ -17,6 +18,7 @@ from phaseops.plotting.report.style import (
     METHOD_COLORS,
     METHOD_MARKERS,
     PAGE_WIDTH_IN,
+    panel_title,
     report_style,
 )
 from phaseops.plotting.report.types import FigureBuild, SeedComparison
@@ -115,7 +117,7 @@ def build(
                 ha="right",
             )
             axis.set_title(
-                f"{chr(97 + panel)}  {EVALUATION_LABELS[evaluation]}",
+                panel_title(chr(97 + panel), EVALUATION_LABELS[evaluation]),
                 loc="left",
             )
             axis.grid(axis="y", color=COLORS["grid"], linewidth=0.5)
@@ -126,10 +128,11 @@ def build(
             0.02,
             0.72,
             (
-                f"Same-support gain: {annotations['same_ood_reduction_percent']:.2f}%\n"
-                "Wider-support gain: "
+                "Same-support OOD-IC error reduction: "
+                f"{annotations['same_ood_reduction_percent']:.2f}%\n"
+                "Widened-support OOD-IC error reduction: "
                 f"{annotations['wide_ood_reduction_percent']:.2f}%\n"
-                "Original/wider: "
+                "Original/widened error ratio: "
                 f"{annotations['wide_ood_improvement_factor']:.2f}×"
             ),
             transform=axes[1, 1].transAxes,
@@ -138,8 +141,38 @@ def build(
             fontsize=7,
             bbox={"facecolor": "white", "edgecolor": COLORS["grid"], "pad": 2.5},
         )
+        seed_handle = Line2D(
+            [],
+            [],
+            linestyle="none",
+            marker="o",
+            markersize=4.5,
+            markerfacecolor=METHOD_COLORS["baseline_original_512"],
+            markeredgewidth=0,
+            label="colored marker: trained-model seed",
+        )
+        summary_handle = axes[0, 0].errorbar(
+            [np.nan],
+            [np.nan],
+            yerr=[1.0],
+            fmt="D",
+            markersize=4,
+            color=COLORS["ink"],
+            capsize=2.5,
+            linewidth=0.9,
+            label="black diamond and whisker: mean ± SD, n=3",
+        )
+        figure.legend(
+            handles=[seed_handle, summary_handle],
+            loc="outside upper right",
+            ncol=2,
+            frameon=False,
+            fontsize=5.8,
+            handletextpad=0.35,
+            columnspacing=0.9,
+        )
         figure.suptitle(
-            "Support breadth, not sample count alone, changes OOD behavior",
+            "Training-support intervention",
             fontsize=10,
             x=0.01,
             ha="left",

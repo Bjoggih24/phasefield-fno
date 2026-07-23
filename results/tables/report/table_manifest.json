@@ -1,6 +1,6 @@
 {
   "command": ".venv/bin/python scripts/build_report_assets.py --asset all --variant selected",
-  "git_commit": "32b9e5edc7578add6d075bb4b822396e31e726cb",
+  "git_commit": "b20a94b8490bd472f585bf1cade03cf82490c80e",
   "schema_version": "1.0",
   "tables": [
     {

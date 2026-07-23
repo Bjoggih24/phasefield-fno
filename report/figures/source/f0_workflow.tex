@@ -41,8 +41,8 @@
   \node[eval,right=of learn] (rollout) {Autoregressive\\model rollout};
 
   \node[branch,below left=10mm and -1mm of rollout] (state) {State error\\$e_T,\ e_{\mathrm{mean}},\ e_{\max}$};
-  \node[branch,below=10mm of rollout] (physics) {Physical and structural\\diagnostics};
-  \node[branch,below right=10mm and -1mm of rollout] (support) {Fixed support\\geometry and reliability};
+  \node[branch,below=10mm of rollout] (physics) {Energy and invariant\\diagnostics};
+  \node[branch,below right=10mm and -1mm of rollout] (support) {Frozen support\\coordinate and reliability};
 
   \draw[arrow] (solver) -- (pairs);
   \draw[arrow] (pairs) -- (learn);

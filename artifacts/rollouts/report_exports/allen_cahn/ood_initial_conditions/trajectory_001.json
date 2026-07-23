@@ -104,56 +104,160 @@
       "allowed_difference": 3.23545159410584e-08,
       "canonical": 0.0061772579705292,
       "computed": 0.006177257970529207,
-      "rounded_6_significant_equal": true
+      "rounded_6_significant_equal": true,
+      "validation_category": "error"
     },
     "model_mse_initial": {
       "absolute_difference": 0.0,
       "allowed_difference": 2e-08,
       "canonical": 0.0,
       "computed": 0.0,
-      "rounded_6_significant_equal": true
+      "rounded_6_significant_equal": true,
+      "validation_category": "error"
     },
     "model_mse_max": {
       "absolute_difference": 6.938893903907228e-18,
       "allowed_difference": 3.23545159410584e-08,
       "canonical": 0.0061772579705292,
       "computed": 0.006177257970529207,
-      "rounded_6_significant_equal": true
+      "rounded_6_significant_equal": true,
+      "validation_category": "error"
     },
     "model_mse_mean": {
       "absolute_difference": 9.71445146547012e-17,
       "allowed_difference": 2.57712567328102e-08,
       "canonical": 0.0028856283664051,
       "computed": 0.0028856283664051973,
-      "rounded_6_significant_equal": true
+      "rounded_6_significant_equal": true,
+      "validation_category": "error"
     },
     "model_relative_l2_final": {
       "absolute_difference": 0.0,
       "allowed_difference": 1.4947533142532433e-06,
       "canonical": 0.7373766571266217,
       "computed": 0.7373766571266217,
-      "rounded_6_significant_equal": true
+      "rounded_6_significant_equal": true,
+      "validation_category": "error"
     },
     "model_relative_l2_initial": {
       "absolute_difference": 0.0,
       "allowed_difference": 2e-08,
       "canonical": 0.0,
       "computed": 0.0,
-      "rounded_6_significant_equal": true
+      "rounded_6_significant_equal": true,
+      "validation_category": "error"
     },
     "model_relative_l2_max": {
       "absolute_difference": 0.0,
       "allowed_difference": 1.4947533142532433e-06,
       "canonical": 0.7373766571266217,
       "computed": 0.7373766571266217,
-      "rounded_6_significant_equal": true
+      "rounded_6_significant_equal": true,
+      "validation_category": "error"
     },
     "model_relative_l2_mean": {
       "absolute_difference": 5.551115123125783e-17,
       "allowed_difference": 8.329462582297641e-07,
       "canonical": 0.4064731291148821,
       "computed": 0.40647312911488215,
-      "rounded_6_significant_equal": true
+      "rounded_6_significant_equal": true,
+      "validation_category": "error"
+    },
+    "prediction_energy_final": {
+      "absolute_difference": 0.0,
+      "allowed_difference": 8.491073309323747e-07,
+      "canonical": 0.4145536654661873,
+      "computed": 0.4145536654661873,
+      "rounded_6_significant_equal": true,
+      "validation_category": "physical"
+    },
+    "prediction_energy_initial": {
+      "absolute_difference": 5.551115123125783e-17,
+      "allowed_difference": 1.0192077254233605e-06,
+      "canonical": 0.4996038627116803,
+      "computed": 0.49960386271168034,
+      "rounded_6_significant_equal": true,
+      "validation_category": "physical"
+    },
+    "prediction_mass_final": {
+      "absolute_difference": 5.551115123125783e-17,
+      "allowed_difference": 2.0820828347024419e-07,
+      "canonical": 0.0941041417351221,
+      "computed": 0.09410414173512216,
+      "rounded_6_significant_equal": true,
+      "validation_category": "physical"
+    },
+    "prediction_mass_initial": {
+      "absolute_difference": 5.551115123125783e-17,
+      "allowed_difference": 1.9747248094319276e-07,
+      "canonical": 0.0887362404715964,
+      "computed": 0.08873624047159645,
+      "rounded_6_significant_equal": true,
+      "validation_category": "physical"
+    },
+    "prediction_max_abs_mass_drift": {
+      "absolute_difference": 9.540979117872439e-18,
+      "allowed_difference": 3.07358025270514e-08,
+      "canonical": 0.0053679012635257,
+      "computed": 0.0053679012635257095,
+      "rounded_6_significant_equal": true,
+      "validation_category": "physical"
+    },
+    "prediction_max_energy_increase": {
+      "absolute_difference": 0.0,
+      "allowed_difference": 2e-08,
+      "canonical": 0.0,
+      "computed": 0.0,
+      "rounded_6_significant_equal": true,
+      "validation_category": "physical"
+    },
+    "reference_energy_final": {
+      "absolute_difference": 5.551115123125783e-17,
+      "allowed_difference": 5.63314072259291e-07,
+      "canonical": 0.2716570361296455,
+      "computed": 0.27165703612964553,
+      "rounded_6_significant_equal": true,
+      "validation_category": "physical"
+    },
+    "reference_energy_initial": {
+      "absolute_difference": 5.551115123125783e-17,
+      "allowed_difference": 1.0192077254233605e-06,
+      "canonical": 0.4996038627116803,
+      "computed": 0.49960386271168034,
+      "rounded_6_significant_equal": true,
+      "validation_category": "physical"
+    },
+    "reference_mass_final": {
+      "absolute_difference": 1.3877787807814457e-17,
+      "allowed_difference": 2.062437633336594e-07,
+      "canonical": 0.0931218816668297,
+      "computed": 0.09312188166682972,
+      "rounded_6_significant_equal": true,
+      "validation_category": "physical"
+    },
+    "reference_mass_initial": {
+      "absolute_difference": 5.551115123125783e-17,
+      "allowed_difference": 1.9747248094319276e-07,
+      "canonical": 0.0887362404715964,
+      "computed": 0.08873624047159645,
+      "rounded_6_significant_equal": true,
+      "validation_category": "physical"
+    },
+    "reference_max_abs_mass_drift": {
+      "absolute_difference": 6.938893903907228e-17,
+      "allowed_difference": 2.87712823904664e-08,
+      "canonical": 0.0043856411952332,
+      "computed": 0.00438564119523327,
+      "rounded_6_significant_equal": true,
+      "validation_category": "physical"
+    },
+    "reference_max_energy_increase": {
+      "absolute_difference": 0.0,
+      "allowed_difference": 2e-08,
+      "canonical": 0.0,
+      "computed": 0.0,
+      "rounded_6_significant_equal": true,
+      "validation_category": "physical"
     }
   },
   "metric_tolerance": {

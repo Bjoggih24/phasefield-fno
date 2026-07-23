@@ -29,6 +29,12 @@ SHELL_LABELS = {
     "a3": r"$\mathsf{A}_3$",
     "a4": r"$\mathsf{A}_4$",
 }
+BREAKPOINT_EVIDENCE_LABELS = {
+    "strong_flattening_knee": "Reportable flattening knee",
+    "qualified_flattening_knee": "Qualified flattening knee",
+    "unstable_steepening_tail": "No reportable breakpoint",
+    "linear_preferred": "Linear relation preferred",
+}
 EVALUATION_LABELS = {
     "id": "ID",
     "ood_epsilon_high": r"high $\epsilon$",

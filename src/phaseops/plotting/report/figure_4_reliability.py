@@ -7,6 +7,7 @@ import numpy as np
 from matplotlib.lines import Line2D
 
 from phaseops.plotting.report.labels import (
+    BREAKPOINT_EVIDENCE_LABELS,
     SHELL_LABELS,
     SHELLS,
     SUPPORT_LABELS,
@@ -14,19 +15,22 @@ from phaseops.plotting.report.labels import (
 )
 from phaseops.plotting.report.sources import (
     evaluate_shell_adjusted_continuous,
+    evaluate_shell_adjusted_linear,
     select_unique,
 )
 from phaseops.plotting.report.style import (
     COLORS,
     PAGE_WIDTH_IN,
     SHELL_COLORS,
+    SHELL_MARKERS,
+    panel_title,
     report_style,
 )
 from phaseops.plotting.report.types import FigureBuild, ReliabilityInputs
 
 
 def build(inputs: ReliabilityInputs, *, variant: str = "selected") -> FigureBuild:
-    """Build reliability panels with only frozen reportable knees."""
+    """Build reliability panels from frozen selected relations."""
     if variant not in {"selected", "evidence_strip"}:
         raise ValueError("F4 variant must be 'selected' or 'evidence_strip'.")
     review_strip = variant == "evidence_strip"
@@ -62,37 +66,49 @@ def build(inputs: ReliabilityInputs, *, variant: str = "selected") -> FigureBuil
                     s=6,
                     alpha=0.42,
                     color=SHELL_COLORS[shell],
+                    marker=SHELL_MARKERS[shell],
                     linewidths=0,
                     rasterized=True,
+                    gid=f"f4-{support}-points-{shell}",
                 )
+            low = float(frame["support_distance_knn_mean"].min())
+            high = float(frame["support_distance_knn_mean"].max())
+            distance = np.geomspace(max(low, 1.0e-10), high, 180)
             reportable = bool(fit["breakpoint_reportable"])
             if reportable:
-                low = float(frame["support_distance_knn_mean"].min())
-                high = float(frame["support_distance_knn_mean"].max())
-                distance = np.geomspace(max(low, 1.0e-10), high, 180)
                 for shell in SHELLS:
-                    axis.plot(
+                    (line,) = axis.plot(
                         distance,
                         evaluate_shell_adjusted_continuous(fit, distance, shell),
                         color=SHELL_COLORS[shell],
                         linewidth=1.05,
                     )
-                axis.axvspan(
+                    line.set_gid(f"f4-{support}-segmented-{shell}")
+                breakpoint_band = axis.axvspan(
                     float(fit["breakpoint_distance_ci_low"]),
                     float(fit["breakpoint_distance_ci_high"]),
                     color=COLORS["muted"],
                     alpha=0.13,
                     linewidth=0,
                 )
-                axis.axvline(
+                breakpoint_band.set_gid(f"f4-{support}-breakpoint-band")
+                breakpoint_line = axis.axvline(
                     float(fit["continuous_breakpoint_distance"]),
                     color=COLORS["ink"],
                     linestyle="-" if support == "s0" else "--",
                     linewidth=0.8,
                 )
-                evidence = str(fit["breakpoint_evidence_class"]).replace("_", " ")
-            else:
-                evidence = str(fit["breakpoint_evidence_class"]).replace("_", " ")
+                breakpoint_line.set_gid(f"f4-{support}-breakpoint")
+            elif support == "s3":
+                for shell in SHELLS:
+                    (line,) = axis.plot(
+                        distance,
+                        evaluate_shell_adjusted_linear(fit, distance, shell),
+                        color=SHELL_COLORS[shell],
+                        linewidth=1.05,
+                    )
+                    line.set_gid(f"f4-{support}-linear-{shell}")
+            evidence = BREAKPOINT_EVIDENCE_LABELS[str(fit["breakpoint_evidence_class"])]
             if variant == "selected":
                 axis.text(
                     0.03,
@@ -102,15 +118,14 @@ def build(inputs: ReliabilityInputs, *, variant: str = "selected") -> FigureBuil
                     ha="left",
                     va="top",
                     fontsize=6.4,
+                    bbox={
+                        "facecolor": "white",
+                        "edgecolor": "none",
+                        "alpha": 0.86,
+                        "pad": 1.0,
+                    },
                 )
             else:
-                evidence = evidence.replace(
-                    " flattening ",
-                    " flattening\n",
-                ).replace(
-                    " steepening ",
-                    " steepening\n",
-                )
                 axis.text(
                     0.5,
                     -0.25,
@@ -124,7 +139,7 @@ def build(inputs: ReliabilityInputs, *, variant: str = "selected") -> FigureBuil
             axis.set_xscale("log")
             axis.set_yscale("log")
             axis.set_title(
-                f"{chr(97 + panel)}  {SUPPORT_LABELS[support]}",
+                panel_title(chr(97 + panel), SUPPORT_LABELS[support]),
                 loc="left",
             )
             axis.grid(color=COLORS["grid"], linewidth=0.45)
@@ -134,7 +149,7 @@ def build(inputs: ReliabilityInputs, *, variant: str = "selected") -> FigureBuil
                 [],
                 [],
                 linestyle="none",
-                marker="o",
+                marker=SHELL_MARKERS[shell],
                 markersize=4.2,
                 markerfacecolor=SHELL_COLORS[shell],
                 markeredgewidth=0,
@@ -167,7 +182,7 @@ def build(inputs: ReliabilityInputs, *, variant: str = "selected") -> FigureBuil
             y=0.04,
         )
         figure.suptitle(
-            "Frozen support distance organizes narrow-support error",
+            "Support distance and terminal rollout error",
             fontsize=10,
             x=0.01,
             y=0.96,
@@ -180,16 +195,31 @@ def build(inputs: ReliabilityInputs, *, variant: str = "selected") -> FigureBuil
         selectors={
             "target": "final_error",
             "distance": "support_distance_knn_mean",
-            "fits": {"s0": True, "s1": True, "s2": False, "s3": False},
+            "selected_relations": {
+                "s0": "continuous_segmented",
+                "s1": "continuous_segmented",
+                "s2": "raw_points_only",
+                "s3": "linear",
+            },
+            "evidence_classes": {
+                str(row.support_level): str(row.breakpoint_evidence_class)
+                for row in inputs.synthesis.itertuples()
+            },
         },
         aggregation="raw trajectory points after averaging three model seeds",
         uncertainty="95% shell-stratified bootstrap interval for breakpoint location",
-        scale="log-log panels; no fitted relations for non-reportable supports",
+        scale=(
+            "log-log panels; stored segmented relations for S0/S1, raw points "
+            "only for S2, and the stored selected linear relation for S3"
+        ),
         variant=variant,
         qualifications=(
             "Breakpoint intervals are shell-stratified trajectory-bootstrap "
             "intervals conditional on three fixed trained models.",
-            "S2 and S3 terminal candidates are non-reportable and receive "
-            "no breakpoint line.",
+            "S2 receives no fitted relation; S3 receives its frozen selected "
+            "shell-adjusted linear relation and no breakpoint line.",
+            "Frozen evidence classes: S0=strong_flattening_knee, "
+            "S1=qualified_flattening_knee, S2=unstable_steepening_tail, "
+            "S3=linear_preferred.",
         ),
     )

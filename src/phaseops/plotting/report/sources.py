@@ -306,6 +306,13 @@ def load_f4_inputs(paths: ReportPaths) -> ReliabilityInputs:
             "continuous_breakpoint_distance",
             "breakpoint_distance_ci_low",
             "breakpoint_distance_ci_high",
+            "linear_intercept",
+            "linear_log1p_distance",
+            "linear_shell_a1_offset",
+            "linear_shell_a2_offset",
+            "linear_shell_a3_offset",
+            "linear_shell_a4_offset",
+            "primary_curve_shape",
             "breakpoint_evidence_class",
             "breakpoint_reportable",
         ],
@@ -319,6 +326,25 @@ def load_f4_inputs(paths: ReportPaths) -> ReliabilityInputs:
     }
     if reportable != {"s0": True, "s1": True, "s2": False, "s3": False}:
         raise ValueError(f"Unexpected frozen F4 reportability: {reportable!r}.")
+    s3 = select_unique(
+        final,
+        {"support_level": "s3"},
+        source="F4 final-error synthesis",
+    )
+    if str(s3["primary_curve_shape"]) != "linear":
+        raise ValueError("Frozen S3 final-error primary curve must be linear.")
+    if bool(s3["breakpoint_reportable"]):
+        raise ValueError("Frozen S3 final-error breakpoint must be non-reportable.")
+    linear_columns = [
+        "linear_intercept",
+        "linear_log1p_distance",
+        "linear_shell_a1_offset",
+        "linear_shell_a2_offset",
+        "linear_shell_a3_offset",
+        "linear_shell_a4_offset",
+    ]
+    if not np.all(np.isfinite(s3[linear_columns].to_numpy(dtype=np.float64))):
+        raise ValueError("Frozen S3 final-error linear coefficients must be finite.")
     return ReliabilityInputs(
         trajectories, final.copy(), (trajectory_path, synthesis_path)
     )
@@ -341,6 +367,21 @@ def evaluate_shell_adjusted_continuous(
     )
     if shell != "a0":
         value = value + float(fit[f"continuous_shell_{shell}_offset"])
+    return np.power(10.0, value)
+
+
+def evaluate_shell_adjusted_linear(
+    fit: pd.Series,
+    distance: np.ndarray,
+    shell: str,
+) -> np.ndarray:
+    """Evaluate a stored shell-adjusted linear relation without refitting."""
+    if shell not in SHELLS:
+        raise ValueError(f"Unknown shell: {shell!r}.")
+    x = np.log1p(np.asarray(distance, dtype=np.float64))
+    value = float(fit["linear_intercept"]) + float(fit["linear_log1p_distance"]) * x
+    if shell != "a0":
+        value = value + float(fit[f"linear_shell_{shell}_offset"])
     return np.power(10.0, value)
 
 

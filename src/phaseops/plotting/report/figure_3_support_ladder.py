@@ -14,7 +14,7 @@ from phaseops.plotting.report.labels import (
     TARGET_LABELS,
 )
 from phaseops.plotting.report.sources import matrix_argmins
-from phaseops.plotting.report.style import PAGE_WIDTH_IN, report_style
+from phaseops.plotting.report.style import PAGE_WIDTH_IN, panel_title, report_style
 from phaseops.plotting.report.types import FigureBuild, SupportMatrices
 
 
@@ -53,7 +53,7 @@ def build(inputs: SupportMatrices, *, variant: str = "selected") -> FigureBuild:
                 interpolation="nearest",
             )
             axis.set_title(
-                f"{chr(97 + panel)}  {TARGET_LABELS[target]}",
+                panel_title(chr(97 + panel), TARGET_LABELS[target]),
                 loc="left",
             )
             axis.set_xticks(range(len(SHELLS)), [SHELL_LABELS[name] for name in SHELLS])
@@ -96,8 +96,16 @@ def build(inputs: SupportMatrices, *, variant: str = "selected") -> FigureBuild:
             label="relative error (common logarithmic scale)",
             fraction=0.025,
         )
+        figure.text(
+            0.99,
+            0.975,
+            "★ lowest mean error within each shell and target",
+            ha="right",
+            va="top",
+            fontsize=6.5,
+        )
         figure.suptitle(
-            "Fixed-budget breadth changes near- and outer-shell accuracy",
+            "Matched-budget support ladder",
             fontsize=10,
             x=0.01,
             ha="left",

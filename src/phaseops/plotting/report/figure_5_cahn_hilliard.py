@@ -16,6 +16,7 @@ from phaseops.plotting.report.style import (
     METHOD_COLORS,
     METHOD_MARKERS,
     PAGE_WIDTH_IN,
+    panel_title,
     report_style,
 )
 from phaseops.plotting.report.types import FigureBuild, SeedComparison
@@ -57,7 +58,7 @@ def build(inputs: SeedComparison) -> FigureBuild:
                     )
                     rendered = display_mass_drift(values) if row == 0 else values
                     jitter = np.linspace(-0.08, 0.08, len(rendered))
-                    axis.scatter(
+                    seed_points = axis.scatter(
                         x_position + jitter,
                         rendered,
                         s=15,
@@ -66,28 +67,45 @@ def build(inputs: SeedComparison) -> FigureBuild:
                         alpha=0.68,
                         linewidths=0,
                     )
+                    seed_points.set_gid(f"f5-{row}-{evaluation}-{method}-seed-points")
                     mean = float(np.mean(values))
-                    standard_deviation = float(np.std(values, ddof=1))
                     mean_rendered = (
                         float(display_mass_drift(np.asarray([mean]))[0])
                         if row == 0
                         else mean
                     )
-                    axis.errorbar(
-                        x_position,
-                        mean_rendered,
-                        yerr=standard_deviation,
-                        fmt="D",
-                        markersize=3.3,
-                        color=COLORS["ink"],
-                        capsize=2,
-                        linewidth=0.75,
-                    )
+                    if row == 0:
+                        mean_point = axis.scatter(
+                            x_position,
+                            mean_rendered,
+                            marker="D",
+                            s=18,
+                            color=COLORS["ink"],
+                            zorder=3,
+                        )
+                        mean_point.set_gid(f"f5-drift-{evaluation}-{method}-mean")
+                    else:
+                        errorbar = axis.errorbar(
+                            x_position,
+                            mean_rendered,
+                            yerr=float(np.std(values, ddof=1)),
+                            fmt="D",
+                            markersize=3.3,
+                            color=COLORS["ink"],
+                            capsize=2,
+                            linewidth=0.75,
+                        )
+                        errorbar.lines[0].set_gid(
+                            f"f5-error-{evaluation}-{method}-mean-sd"
+                        )
                 axis.set_yscale("log")
                 axis.grid(axis="y", color=COLORS["grid"], linewidth=0.45)
                 if row == 0:
                     axis.set_title(
-                        f"{chr(97 + column)}  {EVALUATION_LABELS[evaluation]}",
+                        panel_title(
+                            chr(97 + column),
+                            EVALUATION_LABELS[evaluation],
+                        ),
                         loc="left",
                     )
                 if column == 0:
@@ -119,8 +137,7 @@ def build(inputs: SeedComparison) -> FigureBuild:
             bbox={"facecolor": "white", "edgecolor": COLORS["grid"], "pad": 2.0},
         )
         figure.suptitle(
-            "Exact mean enforcement removes drift, but state-error rankings "
-            "depend on evaluation",
+            "Cahn–Hilliard mean enforcement",
             fontsize=10,
             x=0.01,
             ha="left",
@@ -134,15 +151,22 @@ def build(inputs: SeedComparison) -> FigureBuild:
             "evaluations": list(EVALUATIONS),
             "metrics": ["pred_mass_drift_mean", "model_final_relL2"],
         },
-        aggregation="three seed points; arithmetic mean and sample SD",
-        uncertainty="sample SD across three independently trained model seeds",
+        aggregation=(
+            "three seed points and arithmetic mean in both rows; bottom-row "
+            "state error also shows sample SD"
+        ),
+        uncertainty=(
+            "Drift panels show three trained-seed values and their arithmetic "
+            "mean; state-error panels additionally show sample SD across the "
+            "three trained models."
+        ),
         scale=(
             f"log axes; display-only mass-drift floor at {DISPLAY_FLOOR:.0e} "
             "without source mutation"
         ),
         qualifications=(
-            "Whiskers are sample SD across three trained seeds, not "
-            "confidence intervals.",
+            "Bottom-row whiskers are sample SD across three trained seeds, not "
+            "confidence intervals; top-row black diamonds are arithmetic means.",
             "Floating-point-scale drift does not imply lower state error; "
             "low-epsilon mean-free error is worse than baseline.",
         ),

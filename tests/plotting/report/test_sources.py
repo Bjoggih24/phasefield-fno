@@ -20,6 +20,7 @@ from phaseops.plotting.report.sources import (
     ReportPaths,
     _require_finite,
     _validate_seed_groups,
+    evaluate_shell_adjusted_linear,
     load_f2_inputs,
     load_f3_inputs,
     load_f4_inputs,
@@ -170,6 +171,30 @@ def test_f4_reportability_is_loaded_before_rendering() -> None:
     }
     counts = inputs.trajectories.groupby(["support_level", "shell"]).size()
     assert (counts == 128).all()
+    s3 = final.loc["s3"]
+    assert s3["primary_curve_shape"] == "linear"
+    assert not bool(s3["breakpoint_reportable"])
+    coefficients = s3[
+        [
+            "linear_intercept",
+            "linear_log1p_distance",
+            "linear_shell_a1_offset",
+            "linear_shell_a2_offset",
+            "linear_shell_a3_offset",
+            "linear_shell_a4_offset",
+        ]
+    ].to_numpy(dtype=float)
+    assert np.all(np.isfinite(coefficients))
+    distance = np.asarray([0.5, 2.0, 8.0])
+    expected = np.power(
+        10.0,
+        float(s3["linear_intercept"])
+        + float(s3["linear_log1p_distance"]) * np.log1p(distance),
+    )
+    np.testing.assert_allclose(
+        evaluate_shell_adjusted_linear(s3, distance, "a0"),
+        expected,
+    )
 
 
 def test_f5_has_three_seeds_in_every_method_evaluation_cell() -> None:

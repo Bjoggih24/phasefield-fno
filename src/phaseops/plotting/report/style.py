@@ -11,7 +11,7 @@ from matplotlib.colors import LinearSegmentedColormap
 PAGE_WIDTH_IN = 6.5
 HALF_WIDTH_IN = 3.2
 DPI = 180
-STYLE_VERSION = "phaseops-report-v1"
+STYLE_VERSION = "phaseops-report-v1.1"
 
 COLORS = {
     "ink": "#202124",
@@ -54,10 +54,22 @@ SHELL_COLORS = {
     "a3": "#F9C74F",
     "a4": "#F3722C",
 }
+SHELL_MARKERS = {
+    "a0": "o",
+    "a1": "s",
+    "a2": "^",
+    "a3": "D",
+    "a4": "P",
+}
 ERROR_CMAP = LinearSegmentedColormap.from_list(
     "phaseops_report_error",
     ("#F7FBFF", "#6BAED6", "#08306B"),
 )
+
+
+def panel_title(letter: str, title: str) -> str:
+    """Return the shared parenthesized report-panel title."""
+    return f"({letter}) {title}"
 
 
 @contextmanager

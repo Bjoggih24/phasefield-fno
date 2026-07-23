@@ -64,34 +64,36 @@ ASSET_TEXT = {
         "and three distinct diagnostic branches.",
     ),
     "f1_stable_wrong": (
-        "Stable-looking but state-inaccurate",
-        "A smooth-looking dissipative diagnostic does not guarantee the "
-        "correct Allen–Cahn state.",
+        "Allen–Cahn OOD-IC rollout (trajectory 1)",
+        "A smooth, energy-dissipative Allen–Cahn rollout can still be strongly "
+        "state-inaccurate under an initial-condition support shift.",
     ),
     "f1_appendix_trajectory_000": (
-        "Milder same-mechanism Allen–Cahn failure",
-        "Trajectory 0 provides an appendix backup from the same "
-        "random-Fourier support mechanism.",
+        "Milder random-Fourier OOD-IC failure (trajectory 0)",
+        "Trajectory 0 provides a milder failure from the same random-Fourier "
+        "OOD-IC mechanism.",
     ),
     "f2_support_intervention": (
-        "Density versus support breadth",
-        "Unchanged-support density barely affects OOD-IC error, whereas "
-        "widened support changes it substantially.",
+        "Training-support intervention",
+        "Increasing sample count inside unchanged support barely changes "
+        "difficult OOD-IC error, whereas widening represented support produces "
+        "a much larger improvement with near-support tradeoffs.",
     ),
     "f3_support_ladder": (
         "Matched-budget support ladder",
-        "The best training breadth depends on evaluation shell and "
-        "rollout-error target.",
+        "Under a matched training budget, the best support breadth depends on "
+        "both the evaluation shell and the rollout-error target.",
     ),
     "f4_reliability": (
-        "Frozen support distance and reliability",
-        "Distance organizes narrow-support error, while broader support "
-        "weakens or removes a reportable knee.",
+        "Support distance and terminal rollout error",
+        "Frozen empirical support distance strongly organizes narrow-support "
+        "error, while broader support produces weaker or more gradual "
+        "terminal-error relationships.",
     ),
     "f5_cahn_hilliard": (
-        "Cahn–Hilliard structure and state error",
-        "Hard mean enforcement reaches floating-point drift, but state-error "
-        "rankings remain evaluation dependent.",
+        "Cahn–Hilliard mean enforcement",
+        "Hard Cahn–Hilliard mean enforcement suppresses discrete drift to "
+        "floating-point scale without guaranteeing lower state error.",
     ),
 }
 
@@ -316,7 +318,7 @@ def main() -> None:
     paths = ReportPaths.discover()
     review = args.variant == "review"
     output_dir = (
-        paths.root / "report-work/figure-review/part3b"
+        paths.root / "report-work/figure-review/part3b-refinement"
         if review
         else paths.report_figures
     )

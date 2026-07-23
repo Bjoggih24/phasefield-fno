@@ -28,7 +28,7 @@ from phaseops.artifacts import (
     write_manifest,
 )
 from phaseops.data.storage import load_trajectory_dataset
-from phaseops.equations.energy import mass, phase_field_energy
+from phaseops.equations.energy import mass, max_energy_increase, phase_field_energy
 from phaseops.equations.parameters import PhaseFieldParams
 from phaseops.grids import PeriodicGrid1D
 from phaseops.metrics.errors import (
@@ -137,23 +137,14 @@ def _atomic_json(path: Path, payload: dict[str, Any]) -> None:
         temporary.unlink(missing_ok=True)
 
 
-def _validate_scalar_metrics(
+def _validate_computed_metrics(
     canonical: pd.Series,
     *,
-    relative_l2: np.ndarray,
-    mse: np.ndarray,
-) -> dict[str, dict[str, float]]:
-    computed = {
-        "model_relative_l2_initial": float(relative_l2[0]),
-        "model_relative_l2_final": float(relative_l2[-1]),
-        "model_relative_l2_mean": float(np.mean(relative_l2)),
-        "model_relative_l2_max": float(np.max(relative_l2)),
-        "model_mse_initial": float(mse[0]),
-        "model_mse_final": float(mse[-1]),
-        "model_mse_mean": float(np.mean(mse)),
-        "model_mse_max": float(np.max(mse)),
-    }
-    comparison: dict[str, dict[str, float]] = {}
+    computed: dict[str, float],
+    validation_category: str,
+) -> dict[str, dict[str, Any]]:
+    """Validate computed values and return audit-ready comparisons."""
+    comparison: dict[str, dict[str, Any]] = {}
     for name, value in computed.items():
         expected = float(canonical[name])
         difference = abs(value - expected)
@@ -165,17 +156,74 @@ def _validate_scalar_metrics(
                 f"canonical={expected:.17g}, abs_diff={difference:.3g}, "
                 f"allowed={allowed:.3g}."
             )
+        rounded_equal = format(value, ".6g") == format(expected, ".6g")
         comparison[name] = {
-            "canonical": expected,
-            "computed": value,
             "absolute_difference": difference,
             "allowed_difference": allowed,
-            "rounded_6_significant_equal": format(value, ".6g")
-            == format(expected, ".6g"),
+            "canonical": expected,
+            "computed": value,
+            "rounded_6_significant_equal": rounded_equal,
+            "validation_category": validation_category,
         }
-        if not comparison[name]["rounded_6_significant_equal"]:
+        if not rounded_equal:
             raise ValueError(f"Report-rounded value changed for {name}.")
     return comparison
+
+
+def _validate_error_metrics(
+    canonical: pd.Series,
+    *,
+    relative_l2: np.ndarray,
+    mse: np.ndarray,
+) -> dict[str, dict[str, Any]]:
+    computed = {
+        "model_relative_l2_initial": float(relative_l2[0]),
+        "model_relative_l2_final": float(relative_l2[-1]),
+        "model_relative_l2_mean": float(np.mean(relative_l2)),
+        "model_relative_l2_max": float(np.max(relative_l2)),
+        "model_mse_initial": float(mse[0]),
+        "model_mse_final": float(mse[-1]),
+        "model_mse_mean": float(np.mean(mse)),
+        "model_mse_max": float(np.max(mse)),
+    }
+    return _validate_computed_metrics(
+        canonical,
+        computed=computed,
+        validation_category="error",
+    )
+
+
+def _validate_physical_metrics(
+    canonical: pd.Series,
+    *,
+    reference_energy: np.ndarray,
+    prediction_energy: np.ndarray,
+    reference_mass: np.ndarray,
+    prediction_mass: np.ndarray,
+) -> dict[str, dict[str, Any]]:
+    computed = {
+        "reference_energy_initial": float(reference_energy[0]),
+        "reference_energy_final": float(reference_energy[-1]),
+        "reference_max_energy_increase": max_energy_increase(reference_energy),
+        "prediction_energy_initial": float(prediction_energy[0]),
+        "prediction_energy_final": float(prediction_energy[-1]),
+        "prediction_max_energy_increase": max_energy_increase(prediction_energy),
+        "reference_mass_initial": float(reference_mass[0]),
+        "reference_mass_final": float(reference_mass[-1]),
+        "reference_max_abs_mass_drift": float(
+            np.max(np.abs(reference_mass - reference_mass[0]))
+        ),
+        "prediction_mass_initial": float(prediction_mass[0]),
+        "prediction_mass_final": float(prediction_mass[-1]),
+        "prediction_max_abs_mass_drift": float(
+            np.max(np.abs(prediction_mass - prediction_mass[0]))
+        ),
+    }
+    return _validate_computed_metrics(
+        canonical,
+        computed=computed,
+        validation_category="physical",
+    )
 
 
 def _artifact_row(
@@ -318,11 +366,19 @@ def main() -> None:
         )
         reference_mass = mass(result.reference, grid=grid, axis=-1)
         prediction_mass = mass(result.prediction, grid=grid, axis=-1)
-        comparison = _validate_scalar_metrics(
+        error_comparison = _validate_error_metrics(
             row,
             relative_l2=relative_l2,
             mse=mse,
         )
+        physical_comparison = _validate_physical_metrics(
+            row,
+            reference_energy=reference_energy,
+            prediction_energy=prediction_energy,
+            reference_mass=reference_mass,
+            prediction_mass=prediction_mass,
+        )
+        comparison = {**error_comparison, **physical_comparison}
         signed_error = result.prediction - result.reference
         arrays = {
             "reference": result.reference,
