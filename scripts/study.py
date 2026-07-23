@@ -30,7 +30,7 @@ def _plan_json(commands: tuple[CommandSpec, ...]) -> str:
     return json.dumps(payload, indent=2, sort_keys=True)
 
 
-def _human_plan(
+def _render_text_plan(
     study_id: str,
     manifest: dict[str, object],
     commands: tuple[CommandSpec, ...],
@@ -90,7 +90,7 @@ def render(argv: list[str] | None = None) -> str:
         )
     if args.format == "json":
         return _plan_json(commands)
-    return _human_plan(str(manifest["study_id"]), manifest, commands)
+    return _render_text_plan(str(manifest["study_id"]), manifest, commands)
 
 
 def main() -> None:
