@@ -1,0 +1,245 @@
+"""Rendering-contract tests for report figures."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+from phaseops.plotting.report.export import save_figure
+from phaseops.plotting.report.figure_1_stable_wrong import build as build_f1
+from phaseops.plotting.report.figure_2_support_intervention import build as build_f2
+from phaseops.plotting.report.figure_3_support_ladder import build as build_f3
+from phaseops.plotting.report.figure_4_reliability import build as build_f4
+from phaseops.plotting.report.figure_5_cahn_hilliard import (
+    DISPLAY_FLOOR,
+    display_mass_drift,
+)
+from phaseops.plotting.report.figure_5_cahn_hilliard import (
+    build as build_f5,
+)
+from phaseops.plotting.report.manifest import (
+    build_manifest_entry,
+    write_figure_manifest,
+)
+from phaseops.plotting.report.sources import (
+    ReportPaths,
+    load_f1_inputs,
+    load_f2_inputs,
+    load_f3_inputs,
+    load_f4_inputs,
+    load_f5_inputs,
+    load_rollout_bundle,
+)
+from phaseops.plotting.report.types import SeedComparison
+
+SELECTED_ASSETS = {
+    "f0_workflow",
+    "f1_appendix_trajectory_000",
+    "f1_stable_wrong",
+    "f2_support_intervention",
+    "f3_support_ladder",
+    "f4_reliability",
+    "f5_cahn_hilliard",
+}
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_f1_bundles_load_without_inference_and_share_state_norm() -> None:
+    paths = ReportPaths.discover()
+    for index in (0, 1):
+        bundle = load_rollout_bundle(paths, index)
+        arrays = bundle.arrays
+        assert arrays["reference"].shape == arrays["prediction"].shape
+        np.testing.assert_allclose(
+            arrays["signed_error"],
+            arrays["prediction"] - arrays["reference"],
+        )
+        np.testing.assert_allclose(
+            arrays["absolute_error"],
+            abs(arrays["signed_error"]),
+        )
+        assert arrays["t"].shape == (arrays["reference"].shape[0],)
+        assert arrays["x"].shape == (arrays["reference"].shape[1],)
+        assert bundle.metadata["trajectory_index"] == index
+        assert bundle.metadata["checkpoint_epoch"] == 172
+        assert bundle.metadata["seed"] == 5101
+        assert bundle.metadata["prediction_mode"] == "residual"
+        for name, description in bundle.metadata["arrays"].items():
+            assert list(arrays[name].shape) == description["shape"]
+            assert str(arrays[name].dtype) == description["dtype"]
+        assert all(
+            check["absolute_difference"] <= check["allowed_difference"]
+            and check["rounded_6_significant_equal"]
+            for check in bundle.metadata["metric_comparison"].values()
+        )
+    build = build_f1(load_f1_inputs(paths, 1))
+    state_axes = build.figure.axes[:2]
+    assert state_axes[0].collections[0].norm is state_axes[1].collections[0].norm
+    assert build.figure.axes[2].collections[0].norm.vmin == 0.0
+    assert build.figure.axes[3].get_yscale() == "log"
+    number = build.figure.number
+    plt.close(build.figure)
+    assert not plt.fignum_exists(number)
+
+
+def test_f4_draws_no_candidate_lines_for_s2_or_s3() -> None:
+    build = build_f4(load_f4_inputs(ReportPaths.discover()))
+    build.figure.canvas.draw()
+    panels = build.figure.axes[:4]
+    assert len(panels[0].lines) > 0
+    assert len(panels[1].lines) > 0
+    assert len(panels[2].lines) == 0
+    assert len(panels[3].lines) == 0
+    gaps = [
+        right.get_position().x0 - left.get_position().x1
+        for left, right in zip(panels[:-1], panels[1:], strict=True)
+    ]
+    assert max(gaps) <= 1.1 * min(gaps)
+    assert panels[0].get_legend() is None
+    assert len(build.figure.legends) == 1
+    assert build.figure.legends[0].get_title().get_text() == "Evaluation shell"
+    assert build.figure.legends[0].get_frame().get_visible()
+    plt.close(build.figure)
+
+
+def test_display_mass_floor_does_not_mutate_source() -> None:
+    source = np.asarray([0.0, 1.0e-20, 1.0e-8])
+    original = source.copy()
+    rendered = display_mass_drift(source)
+    np.testing.assert_array_equal(source, original)
+    np.testing.assert_array_equal(
+        rendered,
+        np.asarray([DISPLAY_FLOOR, DISPLAY_FLOOR, 1.0e-8]),
+    )
+
+
+def test_all_selected_figure_builders_smoke() -> None:
+    paths = ReportPaths.discover()
+    builds = (
+        build_f2(load_f2_inputs(paths)),
+        build_f3(load_f3_inputs(paths)),
+        build_f4(load_f4_inputs(paths)),
+        build_f5(load_f5_inputs(paths)),
+    )
+    for build in builds:
+        assert build.figure.axes
+        plt.close(build.figure)
+
+
+def test_synthetic_f2_figure_builds_and_exports(tmp_path) -> None:
+    methods = (
+        "baseline_original_512",
+        "same_ic_1024",
+        "wide_ic_512",
+    )
+    evaluations = (
+        "id",
+        "ood_epsilon_high",
+        "ood_epsilon_low",
+        "ood_initial_conditions",
+    )
+    rows = []
+    for method_index, method in enumerate(methods):
+        for evaluation_index, evaluation in enumerate(evaluations):
+            for seed in (1, 2, 3):
+                rows.append(
+                    {
+                        "method": method,
+                        "eval_dataset": evaluation,
+                        "seed": seed,
+                        "model_final_relL2": (
+                            1.0e-3
+                            * (method_index + 1)
+                            * (evaluation_index + 1)
+                            * (1.0 + 0.05 * seed)
+                        ),
+                    }
+                )
+    by_seed = pd.DataFrame(rows)
+    summary = (
+        by_seed.groupby(["method", "eval_dataset"], sort=False)["model_final_relL2"]
+        .agg(["mean", "std"])
+        .reset_index()
+        .rename(
+            columns={
+                "mean": "model_final_relL2_mean",
+                "std": "model_final_relL2_std",
+            }
+        )
+    )
+    build = build_f2(SeedComparison(by_seed, summary, ()))
+    assert len(build.figure.axes) == 4
+    assert all(axis.get_yscale() == "log" for axis in build.figure.axes)
+    annotations = build.figure.axes[3].texts
+    assert len(annotations) == 1
+    assert annotations[0].get_position() == (0.02, 0.72)
+    assert "Original/wider" in annotations[0].get_text()
+    outputs = save_figure(build.figure, tmp_path, build.figure_id)
+    assert {path.suffix for path in outputs} == {".pdf", ".svg", ".png"}
+    number = build.figure.number
+    plt.close(build.figure)
+    assert not plt.fignum_exists(number)
+
+
+def test_multi_format_export_and_manifest_are_deterministic(tmp_path) -> None:
+    figure, axis = plt.subplots(figsize=(2, 1.5))
+    axis.plot([0, 1], [0, 1])
+    outputs = save_figure(figure, tmp_path, "smoke")
+    assert [path.suffix for path in outputs] == [".pdf", ".svg", ".png"]
+    svg = next(path for path in outputs if path.suffix == ".svg")
+    assert all(line == line.rstrip() for line in svg.read_text().splitlines())
+    root = tmp_path
+    source = root / "source.csv"
+    source.write_text("x,y\n0,0\n", encoding="utf-8")
+    entry = build_manifest_entry(
+        root=root,
+        asset_id="smoke",
+        sources=(source,),
+        outputs=outputs,
+        selectors={"z": 2, "a": 1},
+        aggregation="none",
+        uncertainty="none",
+        scale="linear",
+        variant="selected",
+        command="test",
+        title="Smoke",
+        message="Synthetic manifest smoke test.",
+        dimensions_inches=(2.0, 1.5),
+        dpi=float(figure.dpi),
+    )
+    manifest_path = root / "manifest.json"
+    write_figure_manifest(manifest_path, root=root, entries=[entry])
+    first = manifest_path.read_bytes()
+    write_figure_manifest(manifest_path, root=root, entries=[entry])
+    assert manifest_path.read_bytes() == first
+    payload = json.loads(first)
+    assert payload["schema_version"] == "1.0"
+    assert payload["assets"][0]["asset_id"] == "smoke"
+    assert all(len(item["sha256"]) == 64 for item in payload["assets"][0]["outputs"])
+    plt.close(figure)
+
+
+def test_selected_canonical_assets_match_their_manifest() -> None:
+    paths = ReportPaths.discover()
+    manifest_path = paths.report_figures / "figure_manifest.json"
+    payload = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assert {item["asset_id"] for item in payload["assets"]} == SELECTED_ASSETS
+    for item in payload["assets"]:
+        outputs = item["outputs"]
+        assert {Path(output["path"]).suffix for output in outputs} == {
+            ".pdf",
+            ".svg",
+            ".png",
+        }
+        for output in outputs:
+            path = paths.root / output["path"]
+            assert path.is_file()
+            assert _sha256(path) == output["sha256"]

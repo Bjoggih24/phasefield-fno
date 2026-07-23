@@ -18,7 +18,7 @@ def test_manifest_schema_counts_and_identity_are_stable() -> None:
     assert Counter(row["artifact_type"] for row in rows) == {
         "dataset": 24,
         "checkpoint": 176,
-        "rollout": 366,
+        "rollout": 368,
     }
     assert len({row["artifact_id"] for row in rows}) == len(rows)
     assert len({row["path"] for row in rows}) == len(rows)
@@ -32,14 +32,18 @@ def test_manifest_paths_and_completion_markers_exist() -> None:
             "completion_marker"
         ]
         if row["artifact_type"] == "rollout":
-            assert not row["sha256"]
-            assert "completion_marker_sha256=" in row["notes"]
+            if row["role"] == "report_rendering_source":
+                assert row["sha256"]
+                assert row["path"].endswith(".npz")
+            else:
+                assert not row["sha256"]
+                assert "completion_marker_sha256=" in row["notes"]
 
 
 def test_default_verification_checks_inventory_and_sizes() -> None:
     errors, counts = verify_manifest()
     assert not errors
-    assert counts == {"checkpoint": 176, "dataset": 24, "rollout": 366}
+    assert counts == {"checkpoint": 176, "dataset": 24, "rollout": 368}
 
 
 def test_artifact_cli_lists_manifest_without_numerical_imports() -> None:

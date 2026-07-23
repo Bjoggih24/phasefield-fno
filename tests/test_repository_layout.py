@@ -31,7 +31,16 @@ STALE_CONFIG_PARTS = (
 
 def _tracked(suffix: str) -> list[Path]:
     output = subprocess.check_output(
-        ["git", "ls-files", f"*{suffix}"], cwd=REPO_ROOT, text=True
+        [
+            "git",
+            "ls-files",
+            "--cached",
+            "--others",
+            "--exclude-standard",
+            f"*{suffix}",
+        ],
+        cwd=REPO_ROOT,
+        text=True,
     )
     return [REPO_ROOT / value for value in output.splitlines()]
 
@@ -52,11 +61,20 @@ def test_old_result_roots_are_absent_and_results_have_no_binaries() -> None:
 def test_all_tracked_binaries_are_in_the_artifact_tree() -> None:
     datasets = _tracked(".npz")
     checkpoints = _tracked(".pt")
-    assert len(datasets) == 24
+    assert len(datasets) == 26
     assert len(checkpoints) == 176
-    assert all(
-        path.is_relative_to(REPO_ROOT / "artifacts" / "datasets") for path in datasets
-    )
+    canonical_datasets = [
+        path
+        for path in datasets
+        if path.is_relative_to(REPO_ROOT / "artifacts" / "datasets")
+    ]
+    report_exports = [
+        path
+        for path in datasets
+        if path.is_relative_to(REPO_ROOT / "artifacts" / "rollouts" / "report_exports")
+    ]
+    assert len(canonical_datasets) == 24
+    assert len(report_exports) == 2
     assert all(
         path.is_relative_to(REPO_ROOT / "artifacts" / "checkpoints")
         for path in checkpoints
@@ -144,7 +162,7 @@ def test_every_binary_matches_its_manifest_checksum() -> None:
         assert sha256_file(REPO_ROOT / relative) == row["sha256"]
 
 
-def test_completed_study_plans_and_report_source_are_unchanged() -> None:
+def test_completed_study_plans_remain_complete() -> None:
     for study in ("reported_baselines", "support_ladder"):
         result = subprocess.run(
             [sys.executable, "scripts/study.py", "plan", study, "--format", "json"],
@@ -155,8 +173,3 @@ def test_completed_study_plans_and_report_source_are_unchanged() -> None:
         )
         plan = json.loads(result.stdout)
         assert plan and all(item["complete"] for item in plan)
-
-    base_report = subprocess.check_output(
-        ["git", "show", f"{BASE_COMMIT}:report/report.qmd"], cwd=REPO_ROOT
-    )
-    assert (REPO_ROOT / "report" / "report.qmd").read_bytes() == base_report

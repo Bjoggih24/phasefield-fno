@@ -1,0 +1,443 @@
+{
+  "assets": [
+    {
+      "aggregation": "conceptual workflow; no scientific values",
+      "asset_id": "f0_workflow",
+      "asset_version": "1",
+      "command": ".venv/bin/python scripts/build_report_assets.py --asset all --variant selected --strict-f0",
+      "dimensions_inches": [
+        7.005556,
+        1.333333
+      ],
+      "dpi": 180.0,
+      "message": "Saved PDE states feed one-step learning, autoregressive rollout, and three distinct diagnostic branches.",
+      "outputs": [
+        {
+          "path": "results/figures/report/f0_workflow.pdf",
+          "sha256": "11ca184ab568f8c3648a9dbb2b9b4426a870a9d7502893314c3282eda3451f68"
+        },
+        {
+          "path": "results/figures/report/f0_workflow.png",
+          "sha256": "2acbc3c6e993163bfc786cb09724da903a76ab43717e8799c9ff1721145f0c17"
+        },
+        {
+          "path": "results/figures/report/f0_workflow.svg",
+          "sha256": "d208f9df0cc10e0a1c3930590eb3c28672d20eb7a752f3f930e39bc5842ee7b3"
+        }
+      ],
+      "qualifications": [
+        "Conceptual schematic; it contains no quantitative evidence."
+      ],
+      "scale": "not applicable",
+      "selectors": {
+        "content": "solver-to-reliability workflow"
+      },
+      "sources": [
+        {
+          "path": "report/figures/source/f0_workflow.tex",
+          "sha256": "8c4bef939f6b7ad92d1b8756d054547b760d411f6e73dba55ca24a4c1f79c707"
+        }
+      ],
+      "style_version": "phaseops-report-v1",
+      "title": "Study workflow",
+      "uncertainty": "not applicable",
+      "variant": "selected",
+      "warnings": []
+    },
+    {
+      "aggregation": "single deterministic rollout",
+      "asset_id": "f1_appendix_trajectory_000",
+      "asset_version": "1",
+      "command": ".venv/bin/python scripts/build_report_assets.py --asset all --variant selected --strict-f0",
+      "dimensions_inches": [
+        6.5,
+        4.4
+      ],
+      "dpi": 180.0,
+      "message": "Trajectory 0 provides an appendix backup from the same random-Fourier support mechanism.",
+      "outputs": [
+        {
+          "path": "results/figures/report/f1_appendix_trajectory_000.pdf",
+          "sha256": "a16f6ac045ab801d916e453a2d24bdac0d856635eef69e13b12cc14bdb0b8fb3"
+        },
+        {
+          "path": "results/figures/report/f1_appendix_trajectory_000.png",
+          "sha256": "f618d0a74fc7ba26d05706dbdb9669969c6713a342a921d8508164fddf8c5525"
+        },
+        {
+          "path": "results/figures/report/f1_appendix_trajectory_000.svg",
+          "sha256": "eb4d5170f09d1748670ccd9d0095c881089f19436166cc3ea05bf9a98fefd0a5"
+        }
+      ],
+      "qualifications": [
+        "Milder same-mechanism backup from one model; not an independent replication."
+      ],
+      "scale": "shared symmetric state norm; independent absolute-error norm; log error axis",
+      "selectors": {
+        "trajectory_index": 0
+      },
+      "sources": [
+        {
+          "path": "artifacts/rollouts/report_exports/allen_cahn/ood_initial_conditions/trajectory_000.json",
+          "sha256": "1ea4298d033ecd8ceb8ae74b6ffa0835f46cfe28d5c8c174eeaeb8eeaaa52881"
+        },
+        {
+          "path": "artifacts/rollouts/report_exports/allen_cahn/ood_initial_conditions/trajectory_000.npz",
+          "sha256": "4a57a1e683656605e79f80fb9eedc45e9d8d27f6cd28ae0073c4b435112e2cf8"
+        }
+      ],
+      "style_version": "phaseops-report-v1",
+      "title": "Milder same-mechanism Allen\u2013Cahn failure",
+      "uncertainty": "none",
+      "variant": "selected",
+      "warnings": []
+    },
+    {
+      "aggregation": "trajectory panels plus all 64 canonical terminal errors",
+      "asset_id": "f1_stable_wrong",
+      "asset_version": "1",
+      "command": ".venv/bin/python scripts/build_report_assets.py --asset all --variant selected --strict-f0",
+      "dimensions_inches": [
+        6.5,
+        5.25
+      ],
+      "dpi": 180.0,
+      "message": "A smooth-looking dissipative diagnostic does not guarantee the correct Allen\u2013Cahn state.",
+      "outputs": [
+        {
+          "path": "results/figures/report/f1_stable_wrong.pdf",
+          "sha256": "55c04c402f95fb9db8aa6066bdb817ef84e31fae716fed998566c7aebe3c318c"
+        },
+        {
+          "path": "results/figures/report/f1_stable_wrong.png",
+          "sha256": "58a1d8ec33212fa7e69c177f48aa5a0b1f114f4bf52ed4dd1cbd7fff89414942"
+        },
+        {
+          "path": "results/figures/report/f1_stable_wrong.svg",
+          "sha256": "9fadd3fa7dd07d4378718a490cdc172b2cc0372f75499e6b8cc65a04f28a4b92"
+        }
+      ],
+      "qualifications": [
+        "Illustrative trajectory from one trained model; not a confidence interval.",
+        "Saved-time energy diagnostics do not certify state accuracy."
+      ],
+      "scale": "shared symmetric linear state norm; linear absolute error; log error axes",
+      "selectors": {
+        "checkpoint_epoch": 172,
+        "epsilon": 0.0415978387756518,
+        "equation": "allen_cahn",
+        "evaluation": "ood_initial_conditions",
+        "hf_ratio_k_gt_18": 0.3232112817210483,
+        "ic_family": "random_fourier",
+        "maximum_relative_l2": 0.7373766571266217,
+        "mean_relative_l2": 0.4064731291148821,
+        "model": "reported residual_fno best",
+        "model_seed": 5101,
+        "prediction_max_energy_increase": 0.0,
+        "rf_mode_range": [
+          15,
+          23
+        ],
+        "rollout_horizon": 0.05,
+        "spectral_decay": 0.3032501546005121,
+        "terminal_relative_l2": 0.7373766571266217,
+        "trajectory_index": 1
+      },
+      "sources": [
+        {
+          "path": "artifacts/rollouts/report_exports/allen_cahn/ood_initial_conditions/trajectory_001.json",
+          "sha256": "6f038fd649d50da5d6884f5e932e6b26536efcce663531ed79d91fe5be221869"
+        },
+        {
+          "path": "artifacts/rollouts/report_exports/allen_cahn/ood_initial_conditions/trajectory_001.npz",
+          "sha256": "4fd477a150d2fcdfa6fe2937a94f98ab48c8f03b40afaf1aac3fd60eb6e34490"
+        },
+        {
+          "path": "artifacts/rollouts/reported/allen_cahn/ood_initial_conditions/rollout_metrics.csv",
+          "sha256": "5ffc903ad71fdd1c511a86c3e53aa64b1b67c4bc8c452624b35b591e7d8e5da2"
+        },
+        {
+          "path": "results/failure_analysis/runs/allen_cahn/ood_initial_conditions/trajectory_failure_features.csv",
+          "sha256": "ec8b46d20b35c95aae630bb694877b5485ed13231e3aeab367ed1afc4c016931"
+        }
+      ],
+      "style_version": "phaseops-report-v1",
+      "title": "Stable-looking but state-inaccurate",
+      "uncertainty": "none; single deterministic rollout and individual context points",
+      "variant": "selected",
+      "warnings": []
+    },
+    {
+      "aggregation": "three seed points; stored arithmetic mean and sample SD",
+      "asset_id": "f2_support_intervention",
+      "asset_version": "1",
+      "command": ".venv/bin/python scripts/build_report_assets.py --asset all --variant selected --strict-f0",
+      "dimensions_inches": [
+        6.5,
+        4.5
+      ],
+      "dpi": 180.0,
+      "message": "Unchanged-support density barely affects OOD-IC error, whereas widened support changes it substantially.",
+      "outputs": [
+        {
+          "path": "results/figures/report/f2_support_intervention.pdf",
+          "sha256": "4fa60a428f202e467e3587de8df5b01a39059a169a2744166a7f549d68b8cfdd"
+        },
+        {
+          "path": "results/figures/report/f2_support_intervention.png",
+          "sha256": "4af74eb4ed35465231b2348839e5dd90aa0a403008a88ac9ee0757c80216eaed"
+        },
+        {
+          "path": "results/figures/report/f2_support_intervention.svg",
+          "sha256": "a7416961b20a6d9ab92f905aedd31296d5f3b47a255680f6082eddec05266eb8"
+        }
+      ],
+      "qualifications": [
+        "Whiskers are sample SD across three trained seeds, not confidence intervals.",
+        "Best observed behavior is conditional on the finite tested support interventions."
+      ],
+      "scale": "common log y-axis across facets",
+      "selectors": {
+        "evaluations": [
+          "id",
+          "ood_epsilon_high",
+          "ood_epsilon_low",
+          "ood_initial_conditions"
+        ],
+        "methods": [
+          "baseline_original_512",
+          "same_ic_1024",
+          "wide_ic_512"
+        ],
+        "metric": "model_final_relL2"
+      },
+      "sources": [
+        {
+          "path": "results/ablations/allen_cahn/training_support/support_sweep_original512_same1024_wide512/comparison_by_seed.csv",
+          "sha256": "c22f9aaa09770467edf98aee8e186f0abd012dcb8d837e4465ff9e2e5328ff3a"
+        },
+        {
+          "path": "results/ablations/allen_cahn/training_support/support_sweep_original512_same1024_wide512/comparison_mean_std.csv",
+          "sha256": "a2ebfdd60070d24a671726db59804bacb710e438b8b8d5baad92a4474419b3ba"
+        }
+      ],
+      "style_version": "phaseops-report-v1",
+      "title": "Density versus support breadth",
+      "uncertainty": "sample SD across three independently trained model seeds",
+      "variant": "selected",
+      "warnings": []
+    },
+    {
+      "aggregation": "stored mean across trajectories after averaging three model seeds",
+      "asset_id": "f3_support_ladder",
+      "asset_version": "1",
+      "command": ".venv/bin/python scripts/build_report_assets.py --asset all --variant selected --strict-f0",
+      "dimensions_inches": [
+        6.5,
+        2.55
+      ],
+      "dpi": 180.0,
+      "message": "The best training breadth depends on evaluation shell and rollout-error target.",
+      "outputs": [
+        {
+          "path": "results/figures/report/f3_support_ladder.pdf",
+          "sha256": "a72eb7a702d8004b9d70cffc17e0698f757cd8bdb9a9a48c5f74e6ea444cbdc1"
+        },
+        {
+          "path": "results/figures/report/f3_support_ladder.png",
+          "sha256": "919b8ed866af18fba3b1fa0d028543b457d15c662f8708deb48b44b40b79310c"
+        },
+        {
+          "path": "results/figures/report/f3_support_ladder.svg",
+          "sha256": "018e7495b4af4393249a2fa8f878bfc7152a8ec301fb1341353a847a934aa5cb"
+        }
+      ],
+      "qualifications": [
+        "Cells are trajectory means after averaging three fixed model seeds; no cell CI is shown.",
+        "Best support is target- and shell-specific; shell labels are not equal distance intervals."
+      ],
+      "scale": "one shared LogNorm across all three heatmaps",
+      "selectors": {
+        "intervention": "random_fourier_support_only",
+        "shells": [
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "supports": [
+          "s0",
+          "s1",
+          "s2",
+          "s3"
+        ],
+        "targets": [
+          "final_error",
+          "time_mean_error",
+          "max_over_time_error"
+        ],
+        "trained_model_seeds": 3,
+        "training_budget_per_support": 512,
+        "trajectories_per_cell": 128
+      },
+      "sources": [
+        {
+          "path": "results/support_geometry/allen_cahn/support_ladder/rollouts/final_error_mean_matrix.csv",
+          "sha256": "c68de3af38b4ad29d009794b5d838e254092aa576499e5014921189bc3bcd841"
+        },
+        {
+          "path": "results/support_geometry/allen_cahn/support_ladder/rollouts/max_over_time_error_matrix.csv",
+          "sha256": "46d4f589852f6bac32c0728269a1cf25fe50937455a703302e4e2726d5072587"
+        },
+        {
+          "path": "results/support_geometry/allen_cahn/support_ladder/rollouts/summary_by_support_shell.csv",
+          "sha256": "aa77c05c4d7ea8e440e223b1512b6f544d7da957077e9661d4f7490aeb0b6473"
+        },
+        {
+          "path": "results/support_geometry/allen_cahn/support_ladder/rollouts/time_mean_error_matrix.csv",
+          "sha256": "93cc25f55ad91817a0c4d098f9d1fa3c1fea5073d0204daf17d62a44b0d9d9a3"
+        }
+      ],
+      "style_version": "phaseops-report-v1",
+      "title": "Matched-budget support ladder",
+      "uncertainty": "not shown; each cell is a frozen mean",
+      "variant": "selected",
+      "warnings": []
+    },
+    {
+      "aggregation": "raw trajectory points after averaging three model seeds",
+      "asset_id": "f4_reliability",
+      "asset_version": "1",
+      "command": ".venv/bin/python scripts/build_report_assets.py --asset all --variant selected --strict-f0",
+      "dimensions_inches": [
+        6.5,
+        2.65
+      ],
+      "dpi": 180.0,
+      "message": "Distance organizes narrow-support error, while broader support weakens or removes a reportable knee.",
+      "outputs": [
+        {
+          "path": "results/figures/report/f4_reliability.pdf",
+          "sha256": "e9356d9956e9c0889e3d09f9bc93b91a8bc45bf671e9ee5bd1e1e5f909907a3a"
+        },
+        {
+          "path": "results/figures/report/f4_reliability.png",
+          "sha256": "29a8843164c241e459cadb4efcc78aed8c2c7e833815dae644011b209a49f1c7"
+        },
+        {
+          "path": "results/figures/report/f4_reliability.svg",
+          "sha256": "4eb599846ab91bf303069cb6debf929a9dc60f215ee5f4e2939a27df12246ded"
+        }
+      ],
+      "qualifications": [
+        "Breakpoint intervals are shell-stratified trajectory-bootstrap intervals conditional on three fixed trained models.",
+        "S2 and S3 terminal candidates are non-reportable and receive no breakpoint line."
+      ],
+      "scale": "log-log panels; no fitted relations for non-reportable supports",
+      "selectors": {
+        "distance": "support_distance_knn_mean",
+        "fits": {
+          "s0": true,
+          "s1": true,
+          "s2": false,
+          "s3": false
+        },
+        "target": "final_error"
+      },
+      "sources": [
+        {
+          "path": "results/support_geometry/allen_cahn/support_ladder/rollouts/support_ladder_rollouts_by_trajectory.csv",
+          "sha256": "07193a5943f985f87272056e2558ff692ea33466f9fa26b2a4dde31f1fead220"
+        },
+        {
+          "path": "results/support_geometry/allen_cahn/support_ladder/synthesis/breakpoint_evidence_synthesis.csv",
+          "sha256": "f74c321f75542cfcd134a664af88a8c002741ff6ddbdc717b6e56c1dece49683"
+        }
+      ],
+      "style_version": "phaseops-report-v1",
+      "title": "Frozen support distance and reliability",
+      "uncertainty": "95% shell-stratified bootstrap interval for breakpoint location",
+      "variant": "selected",
+      "warnings": []
+    },
+    {
+      "aggregation": "three seed points; arithmetic mean and sample SD",
+      "asset_id": "f5_cahn_hilliard",
+      "asset_version": "1",
+      "command": ".venv/bin/python scripts/build_report_assets.py --asset all --variant selected --strict-f0",
+      "dimensions_inches": [
+        6.5,
+        4.15
+      ],
+      "dpi": 180.0,
+      "message": "Hard mean enforcement reaches floating-point drift, but state-error rankings remain evaluation dependent.",
+      "outputs": [
+        {
+          "path": "results/figures/report/f5_cahn_hilliard.pdf",
+          "sha256": "24ba545b5ec5a0ebffd56056dc1ee8c5e04af384d0b67b6cce60d6795c5ccc0a"
+        },
+        {
+          "path": "results/figures/report/f5_cahn_hilliard.png",
+          "sha256": "c6582c9b304a1d3865b5f462410f78517522c423debaac4adea7f5e604b8ae11"
+        },
+        {
+          "path": "results/figures/report/f5_cahn_hilliard.svg",
+          "sha256": "c6a06825232b9b125a70e8d9f1a570e8de92860f9104b80741b029a2723ec5e0"
+        }
+      ],
+      "qualifications": [
+        "Whiskers are sample SD across three trained seeds, not confidence intervals.",
+        "Floating-point-scale drift does not imply lower state error; low-epsilon mean-free error is worse than baseline."
+      ],
+      "scale": "log axes; display-only mass-drift floor at 1e-18 without source mutation",
+      "selectors": {
+        "evaluations": [
+          "id",
+          "ood_epsilon_high",
+          "ood_epsilon_low",
+          "ood_initial_conditions"
+        ],
+        "methods": [
+          "baseline",
+          "mass_penalty_l1",
+          "mass_projection",
+          "mean_free_residual"
+        ],
+        "metrics": [
+          "pred_mass_drift_mean",
+          "model_final_relL2"
+        ]
+      },
+      "sources": [
+        {
+          "path": "results/ablations/cahn_hilliard/structure_preservation/mean_free_residual/mean_free_vs_projection_and_penalty/comparison_by_seed.csv",
+          "sha256": "94ad1cfcb3418ce7a78eb3f77403e2569b81e39822005cb6c158e0978c20c361"
+        },
+        {
+          "path": "results/ablations/cahn_hilliard/structure_preservation/mean_free_residual/mean_free_vs_projection_and_penalty/comparison_mean_std.csv",
+          "sha256": "01858fedc5946c31ac884b1b8414e9c1fbd1cce125d390baad46fa1710459dfc"
+        }
+      ],
+      "style_version": "phaseops-report-v1",
+      "title": "Cahn\u2013Hilliard structure and state error",
+      "uncertainty": "sample SD across three independently trained model seeds",
+      "variant": "selected",
+      "warnings": []
+    }
+  ],
+  "command_scope": "rendering only; model inference is a separate explicit CLI",
+  "external_tools": {
+    "latexmk": "Latexmk, John Collins, 31 Jan. 2024. Version 4.83",
+    "pdflatex": "pdfTeX 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian)",
+    "pdftocairo": "pdftocairo version 24.02.0"
+  },
+  "git_commit": "32b9e5edc7578add6d075bb4b822396e31e726cb",
+  "schema_version": "1.0",
+  "versions": {
+    "matplotlib": "3.10.9",
+    "numpy": "2.4.5",
+    "pandas": "3.0.3",
+    "python": "3.12.3"
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "arrays": {
+    "absolute_error": {
+      "dtype": "float64",
+      "shape": [
+        51,
+        128
+      ]
+    },
+    "epsilon": {
+      "dtype": "float64",
+      "shape": []
+    },
+    "mobility": {
+      "dtype": "float64",
+      "shape": []
+    },
+    "mse": {
+      "dtype": "float64",
+      "shape": [
+        51
+      ]
+    },
+    "prediction": {
+      "dtype": "float64",
+      "shape": [
+        51,
+        128
+      ]
+    },
+    "prediction_energy": {
+      "dtype": "float64",
+      "shape": [
+        51
+      ]
+    },
+    "prediction_mass": {
+      "dtype": "float64",
+      "shape": [
+        51
+      ]
+    },
+    "reference": {
+      "dtype": "float64",
+      "shape": [
+        51,
+        128
+      ]
+    },
+    "reference_energy": {
+      "dtype": "float64",
+      "shape": [
+        51
+      ]
+    },
+    "reference_mass": {
+      "dtype": "float64",
+      "shape": [
+        51
+      ]
+    },
+    "relative_l2": {
+      "dtype": "float64",
+      "shape": [
+        51
+      ]
+    },
+    "signed_error": {
+      "dtype": "float64",
+      "shape": [
+        51,
+        128
+      ]
+    },
+    "t": {
+      "dtype": "float64",
+      "shape": [
+        51
+      ]
+    },
+    "trajectory_index": {
+      "dtype": "int64",
+      "shape": []
+    },
+    "x": {
+      "dtype": "float64",
+      "shape": [
+        128
+      ]
+    }
+  },
+  "canonical_metrics_path": "artifacts/rollouts/reported/allen_cahn/ood_initial_conditions/rollout_metrics.csv",
+  "checkpoint_epoch": 172,
+  "checkpoint_path": "artifacts/checkpoints/reported/allen_cahn/residual_fno/best_model.pt",
+  "checkpoint_sha256": "64e977b0d02b6fd0f4f5961a39bbbe9c1728ece8265d2c0bde091585613974ed",
+  "dataset_path": "artifacts/datasets/allen_cahn/ood/initial_conditions.npz",
+  "dataset_sha256": "ebe811df349c3594a2764031e8cede22fc76b6319d67c6407a8cad66940d7952",
+  "device": "cuda",
+  "epsilon": 0.04159783877565181,
+  "mass_projection": false,
+  "metric_comparison": {
+    "model_mse_final": {
+      "absolute_difference": 6.938893903907228e-18,
+      "allowed_difference": 3.23545159410584e-08,
+      "canonical": 0.0061772579705292,
+      "computed": 0.006177257970529207,
+      "rounded_6_significant_equal": true
+    },
+    "model_mse_initial": {
+      "absolute_difference": 0.0,
+      "allowed_difference": 2e-08,
+      "canonical": 0.0,
+      "computed": 0.0,
+      "rounded_6_significant_equal": true
+    },
+    "model_mse_max": {
+      "absolute_difference": 6.938893903907228e-18,
+      "allowed_difference": 3.23545159410584e-08,
+      "canonical": 0.0061772579705292,
+      "computed": 0.006177257970529207,
+      "rounded_6_significant_equal": true
+    },
+    "model_mse_mean": {
+      "absolute_difference": 9.71445146547012e-17,
+      "allowed_difference": 2.57712567328102e-08,
+      "canonical": 0.0028856283664051,
+      "computed": 0.0028856283664051973,
+      "rounded_6_significant_equal": true
+    },
+    "model_relative_l2_final": {
+      "absolute_difference": 0.0,
+      "allowed_difference": 1.4947533142532433e-06,
+      "canonical": 0.7373766571266217,
+      "computed": 0.7373766571266217,
+      "rounded_6_significant_equal": true
+    },
+    "model_relative_l2_initial": {
+      "absolute_difference": 0.0,
+      "allowed_difference": 2e-08,
+      "canonical": 0.0,
+      "computed": 0.0,
+      "rounded_6_significant_equal": true
+    },
+    "model_relative_l2_max": {
+      "absolute_difference": 0.0,
+      "allowed_difference": 1.4947533142532433e-06,
+      "canonical": 0.7373766571266217,
+      "computed": 0.7373766571266217,
+      "rounded_6_significant_equal": true
+    },
+    "model_relative_l2_mean": {
+      "absolute_difference": 5.551115123125783e-17,
+      "allowed_difference": 8.329462582297641e-07,
+      "canonical": 0.4064731291148821,
+      "computed": 0.40647312911488215,
+      "rounded_6_significant_equal": true
+    }
+  },
+  "metric_tolerance": {
+    "absolute": 2e-08,
+    "relative": 2e-06
+  },
+  "mobility": 1.0,
+  "prediction_mode": "residual",
+  "purpose": "deterministic report rendering only",
+  "seed": 5101,
+  "trajectory_index": 1
+}

@@ -1,0 +1,3 @@
+equation,metric,persistence,direct_fno_best,direct_best_epoch,residual_fno_best,residual_best_epoch
+allen_cahn,test mean per-sample relative L2,0.0009451414151903,0.0014390929484479,191,2.7131215947495032e-05,172
+cahn_hilliard,test mean per-sample relative L2,0.0037937342398053,0.0010668346209557,197,0.0001208610949999,191
