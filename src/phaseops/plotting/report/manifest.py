@@ -15,7 +15,7 @@ import pandas
 
 from phaseops.plotting.report.style import STYLE_VERSION
 
-MANIFEST_SCHEMA_VERSION = "1.0"
+MANIFEST_SCHEMA_VERSION = "1.1"
 ASSET_VERSION = "1"
 
 
@@ -48,6 +48,7 @@ def build_manifest_entry(
     root: Path,
     asset_id: str,
     sources: tuple[Path, ...],
+    code_sources: tuple[Path, ...],
     outputs: tuple[Path, ...],
     selectors: dict[str, Any],
     aggregation: str,
@@ -68,6 +69,10 @@ def build_manifest_entry(
         "asset_version": ASSET_VERSION,
         "aggregation": aggregation,
         "command": command,
+        "code_sources": [
+            {"path": str(path.relative_to(root)), "sha256": sha256(path)}
+            for path in sorted(set(code_sources))
+        ],
         "dimensions_inches": (
             [round(value, 6) for value in dimensions_inches]
             if dimensions_inches is not None
@@ -102,10 +107,14 @@ def write_figure_manifest(
     external_tools: dict[str, str] | None = None,
 ) -> None:
     """Write the deterministic top-level figure manifest."""
+    build_head_commit = git_commit(root)
     payload = {
         "schema_version": MANIFEST_SCHEMA_VERSION,
         "command_scope": "rendering only; model inference is a separate explicit CLI",
-        "git_commit": git_commit(root),
+        "build_head_commit": build_head_commit,
+        # Backward-compatible alias. This is the build-time HEAD, not a
+        # self-reference to a future commit containing the generated files.
+        "git_commit": build_head_commit,
         "assets": sorted(entries, key=lambda item: item["asset_id"]),
         "external_tools": dict(sorted((external_tools or {}).items())),
         "versions": {

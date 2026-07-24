@@ -2397,19 +2397,6 @@ z
      <use xlink:href="#m71d67064d6" x="395.641127" y="226.895781" style="fill: #687078; fill-opacity: 0.72"/>
     </g>
    </g>
-   <g id="PathCollection_5">
-    <defs>
-     <path id="md4a54dba6e" d="M -0 3.162278
-L 3.162278 0
-L 0 -3.162278
-L -3.162278 -0
-z
-" style="stroke: #1f77b4"/>
-    </defs>
-    <g clip-path="url(#p343be96c28)">
-     <use xlink:href="#md4a54dba6e" x="412.848366" y="233.604863" style="fill: #1f77b4; stroke: #1f77b4"/>
-    </g>
-   </g>
    <g id="matplotlib.axis_11">
     <g id="xtick_11">
      <g id="line2d_59">
@@ -2770,7 +2757,7 @@ z
      <use xlink:href="#DejaVuSans-74" transform="translate(1259.138672 0)"/>
     </g>
    </g>
-   <g id="PathCollection_6">
+   <g id="f1-trajectory-0">
     <defs>
      <path id="m1b8ae604fb" d="M 0 2.738613
 C 0.726289 2.738613 1.422928 2.450055 1.936492 1.936492
@@ -2788,7 +2775,7 @@ z
      <use xlink:href="#m1b8ae604fb" x="391.721979" y="233.604863" style="fill: #276fbf; stroke: #ffffff; stroke-width: 0.6"/>
     </g>
    </g>
-   <g id="PathCollection_7">
+   <g id="f1-trajectory-1">
     <defs>
      <path id="m47a0b53056" d="M 0 -3.354102
 L -0.753043 -1.036474
@@ -2805,6 +2792,19 @@ z
     </defs>
     <g clip-path="url(#p343be96c28)">
      <use xlink:href="#m47a0b53056" x="399.371009" y="233.604863" style="fill: #b23a48; stroke: #ffffff; stroke-width: 0.6"/>
+    </g>
+   </g>
+   <g id="f1-bundle-maximum">
+    <defs>
+     <path id="mbe13bfc191" d="M -0 3.162278
+L 3.162278 0
+L 0 -3.162278
+L -3.162278 -0
+z
+" style="stroke: #ffffff; stroke-width: 0.5"/>
+    </defs>
+    <g clip-path="url(#p343be96c28)">
+     <use xlink:href="#mbe13bfc191" x="412.848366" y="233.604863" style="fill: #276fbf; stroke: #ffffff; stroke-width: 0.5"/>
     </g>
    </g>
   </g>

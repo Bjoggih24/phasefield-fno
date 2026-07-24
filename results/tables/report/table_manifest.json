@@ -1,9 +1,32 @@
 {
+  "build_head_commit": "b934ba3a1f09585f01d43871f9164795d420b6c1",
   "command": ".venv/bin/python scripts/build_report_assets.py --asset all --variant selected",
-  "git_commit": "b20a94b8490bd472f585bf1cade03cf82490c80e",
-  "schema_version": "1.0",
+  "git_commit": "b934ba3a1f09585f01d43871f9164795d420b6c1",
+  "schema_version": "1.1",
   "tables": [
     {
+      "code_sources": [
+        {
+          "path": "scripts/build_report_assets.py",
+          "sha256": "cdb36f47f3299b4622d0dd67e2a5d41f7caf005a9e943ed7543b056dd88d150f"
+        },
+        {
+          "path": "src/phaseops/plotting/report/labels.py",
+          "sha256": "ce647f0003849dc0d8da40cc115021b7022681cd96e9532430045be5877df1f1"
+        },
+        {
+          "path": "src/phaseops/plotting/report/manifest.py",
+          "sha256": "71cf44d54f6802a510940ffb1bfc9bc8e12f568a433da8b95f943c4bc9e47fc7"
+        },
+        {
+          "path": "src/phaseops/plotting/report/sources.py",
+          "sha256": "d25a22f2c7e948a0c53e3da34fe8a6b61db936303eb48bca31d233b5e7bbe410"
+        },
+        {
+          "path": "src/phaseops/plotting/report/tables.py",
+          "sha256": "fcc118dc047375cacdec477cd6ba88213fcc3f2ecb8afb073a9db799a8b3fced"
+        }
+      ],
       "output": "results/tables/report/appendix_allen_cahn_interventions.csv",
       "output_sha256": "38548a74a083f335e575ae71d6020d792f42bc92de136e77089ec76e108bed26",
       "sources": [
@@ -42,6 +65,28 @@
       ]
     },
     {
+      "code_sources": [
+        {
+          "path": "scripts/build_report_assets.py",
+          "sha256": "cdb36f47f3299b4622d0dd67e2a5d41f7caf005a9e943ed7543b056dd88d150f"
+        },
+        {
+          "path": "src/phaseops/plotting/report/labels.py",
+          "sha256": "ce647f0003849dc0d8da40cc115021b7022681cd96e9532430045be5877df1f1"
+        },
+        {
+          "path": "src/phaseops/plotting/report/manifest.py",
+          "sha256": "71cf44d54f6802a510940ffb1bfc9bc8e12f568a433da8b95f943c4bc9e47fc7"
+        },
+        {
+          "path": "src/phaseops/plotting/report/sources.py",
+          "sha256": "d25a22f2c7e948a0c53e3da34fe8a6b61db936303eb48bca31d233b5e7bbe410"
+        },
+        {
+          "path": "src/phaseops/plotting/report/tables.py",
+          "sha256": "fcc118dc047375cacdec477cd6ba88213fcc3f2ecb8afb073a9db799a8b3fced"
+        }
+      ],
       "output": "results/tables/report/appendix_allen_cahn_interventions_full.csv",
       "output_sha256": "2fd17e90123cf6c808b10691e0875c4e7c3c8f025060ded5d6d88233d7ad5a05",
       "sources": [
@@ -80,6 +125,28 @@
       ]
     },
     {
+      "code_sources": [
+        {
+          "path": "scripts/build_report_assets.py",
+          "sha256": "cdb36f47f3299b4622d0dd67e2a5d41f7caf005a9e943ed7543b056dd88d150f"
+        },
+        {
+          "path": "src/phaseops/plotting/report/labels.py",
+          "sha256": "ce647f0003849dc0d8da40cc115021b7022681cd96e9532430045be5877df1f1"
+        },
+        {
+          "path": "src/phaseops/plotting/report/manifest.py",
+          "sha256": "71cf44d54f6802a510940ffb1bfc9bc8e12f568a433da8b95f943c4bc9e47fc7"
+        },
+        {
+          "path": "src/phaseops/plotting/report/sources.py",
+          "sha256": "d25a22f2c7e948a0c53e3da34fe8a6b61db936303eb48bca31d233b5e7bbe410"
+        },
+        {
+          "path": "src/phaseops/plotting/report/tables.py",
+          "sha256": "fcc118dc047375cacdec477cd6ba88213fcc3f2ecb8afb073a9db799a8b3fced"
+        }
+      ],
       "output": "results/tables/report/appendix_cahn_hilliard_structure.csv",
       "output_sha256": "507b5cd7cc3965c7eeca5503887d1bac208812f87ed0e0cb45e594d21a584d75",
       "sources": [
@@ -94,6 +161,28 @@
       ]
     },
     {
+      "code_sources": [
+        {
+          "path": "scripts/build_report_assets.py",
+          "sha256": "cdb36f47f3299b4622d0dd67e2a5d41f7caf005a9e943ed7543b056dd88d150f"
+        },
+        {
+          "path": "src/phaseops/plotting/report/labels.py",
+          "sha256": "ce647f0003849dc0d8da40cc115021b7022681cd96e9532430045be5877df1f1"
+        },
+        {
+          "path": "src/phaseops/plotting/report/manifest.py",
+          "sha256": "71cf44d54f6802a510940ffb1bfc9bc8e12f568a433da8b95f943c4bc9e47fc7"
+        },
+        {
+          "path": "src/phaseops/plotting/report/sources.py",
+          "sha256": "d25a22f2c7e948a0c53e3da34fe8a6b61db936303eb48bca31d233b5e7bbe410"
+        },
+        {
+          "path": "src/phaseops/plotting/report/tables.py",
+          "sha256": "fcc118dc047375cacdec477cd6ba88213fcc3f2ecb8afb073a9db799a8b3fced"
+        }
+      ],
       "output": "results/tables/report/t1_one_step_baselines.csv",
       "output_sha256": "ea881deb07ff3b9438583965d3e336d4d186d446d788799b957724c1627aca95",
       "sources": [

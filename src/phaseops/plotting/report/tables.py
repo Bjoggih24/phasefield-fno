@@ -10,7 +10,11 @@ import numpy as np
 import pandas as pd
 
 from phaseops.plotting.report.labels import EVALUATIONS
-from phaseops.plotting.report.manifest import git_commit, sha256
+from phaseops.plotting.report.manifest import (
+    MANIFEST_SCHEMA_VERSION,
+    git_commit,
+    sha256,
+)
 from phaseops.plotting.report.sources import ReportPaths, require_columns
 
 AC_INTERVENTION_SOURCES = {
@@ -276,15 +280,34 @@ def write_tables(paths: ReportPaths) -> tuple[Path, ...]:
         "appendix_allen_cahn_interventions_full.csv": ac_sources,
         "appendix_cahn_hilliard_structure.csv": ch_sources,
     }
+    code_sources = tuple(
+        paths.root / relative
+        for relative in (
+            "src/phaseops/plotting/report/tables.py",
+            "src/phaseops/plotting/report/sources.py",
+            "src/phaseops/plotting/report/labels.py",
+            "src/phaseops/plotting/report/manifest.py",
+            "scripts/build_report_assets.py",
+        )
+    )
+    build_head_commit = git_commit(paths.root)
     manifest = {
-        "schema_version": "1.0",
+        "schema_version": MANIFEST_SCHEMA_VERSION,
         "command": (
             ".venv/bin/python scripts/build_report_assets.py "
             "--asset all --variant selected"
         ),
-        "git_commit": git_commit(paths.root),
+        "build_head_commit": build_head_commit,
+        "git_commit": build_head_commit,
         "tables": [
             {
+                "code_sources": [
+                    {
+                        "path": source.relative_to(paths.root).as_posix(),
+                        "sha256": sha256(source),
+                    }
+                    for source in sorted(code_sources)
+                ],
                 "output": path.relative_to(paths.root).as_posix(),
                 "output_sha256": sha256(path),
                 "sources": [

@@ -4,6 +4,40 @@
       "aggregation": "conceptual workflow; no scientific values",
       "asset_id": "f0_workflow",
       "asset_version": "1",
+      "code_sources": [
+        {
+          "path": "report/figures/source/f0_workflow.tex",
+          "sha256": "78539a57a031c58d8b3f4f3e9e1912251e3467e26be8737d7d4d77e3fe182ed7"
+        },
+        {
+          "path": "scripts/build_report_assets.py",
+          "sha256": "cdb36f47f3299b4622d0dd67e2a5d41f7caf005a9e943ed7543b056dd88d150f"
+        },
+        {
+          "path": "src/phaseops/plotting/report/export.py",
+          "sha256": "79ce6ddacbccc9e48557b90a74fc54f03267500cf9f9a6bb8ed3eff01d3cf10c"
+        },
+        {
+          "path": "src/phaseops/plotting/report/labels.py",
+          "sha256": "ce647f0003849dc0d8da40cc115021b7022681cd96e9532430045be5877df1f1"
+        },
+        {
+          "path": "src/phaseops/plotting/report/manifest.py",
+          "sha256": "71cf44d54f6802a510940ffb1bfc9bc8e12f568a433da8b95f943c4bc9e47fc7"
+        },
+        {
+          "path": "src/phaseops/plotting/report/sources.py",
+          "sha256": "d25a22f2c7e948a0c53e3da34fe8a6b61db936303eb48bca31d233b5e7bbe410"
+        },
+        {
+          "path": "src/phaseops/plotting/report/style.py",
+          "sha256": "63d3b1c564b6276e3ffcd179fa74dafce31556b8803eb13411c6a8d26fca90fc"
+        },
+        {
+          "path": "src/phaseops/plotting/report/types.py",
+          "sha256": "321e5030132ea16d9ef9e92b8554155f63fac061c573551f9b6b156689b7970a"
+        }
+      ],
       "command": ".venv/bin/python scripts/build_report_assets.py --asset all --variant selected --strict-f0",
       "dimensions_inches": [
         7.005556,
@@ -32,12 +66,7 @@
       "selectors": {
         "content": "solver-to-reliability workflow"
       },
-      "sources": [
-        {
-          "path": "report/figures/source/f0_workflow.tex",
-          "sha256": "78539a57a031c58d8b3f4f3e9e1912251e3467e26be8737d7d4d77e3fe182ed7"
-        }
-      ],
+      "sources": [],
       "style_version": "phaseops-report-v1.1",
       "title": "Study workflow",
       "uncertainty": "not applicable",
@@ -48,6 +77,40 @@
       "aggregation": "single deterministic rollout",
       "asset_id": "f1_appendix_trajectory_000",
       "asset_version": "1",
+      "code_sources": [
+        {
+          "path": "scripts/build_report_assets.py",
+          "sha256": "cdb36f47f3299b4622d0dd67e2a5d41f7caf005a9e943ed7543b056dd88d150f"
+        },
+        {
+          "path": "src/phaseops/plotting/report/export.py",
+          "sha256": "79ce6ddacbccc9e48557b90a74fc54f03267500cf9f9a6bb8ed3eff01d3cf10c"
+        },
+        {
+          "path": "src/phaseops/plotting/report/figure_1_stable_wrong.py",
+          "sha256": "f7934ff818232ec73879487bfa9995bf262981df3d2b4cbba88a27507a40094a"
+        },
+        {
+          "path": "src/phaseops/plotting/report/labels.py",
+          "sha256": "ce647f0003849dc0d8da40cc115021b7022681cd96e9532430045be5877df1f1"
+        },
+        {
+          "path": "src/phaseops/plotting/report/manifest.py",
+          "sha256": "71cf44d54f6802a510940ffb1bfc9bc8e12f568a433da8b95f943c4bc9e47fc7"
+        },
+        {
+          "path": "src/phaseops/plotting/report/sources.py",
+          "sha256": "d25a22f2c7e948a0c53e3da34fe8a6b61db936303eb48bca31d233b5e7bbe410"
+        },
+        {
+          "path": "src/phaseops/plotting/report/style.py",
+          "sha256": "63d3b1c564b6276e3ffcd179fa74dafce31556b8803eb13411c6a8d26fca90fc"
+        },
+        {
+          "path": "src/phaseops/plotting/report/types.py",
+          "sha256": "321e5030132ea16d9ef9e92b8554155f63fac061c573551f9b6b156689b7970a"
+        }
+      ],
       "command": ".venv/bin/python scripts/build_report_assets.py --asset all --variant selected --strict-f0",
       "dimensions_inches": [
         6.5,
@@ -96,7 +159,41 @@
       "aggregation": "trajectory panels plus all 64 canonical terminal errors",
       "asset_id": "f1_stable_wrong",
       "asset_version": "1",
-      "command": ".venv/bin/python scripts/build_report_assets.py --asset f1 --variant selected",
+      "code_sources": [
+        {
+          "path": "scripts/build_report_assets.py",
+          "sha256": "cdb36f47f3299b4622d0dd67e2a5d41f7caf005a9e943ed7543b056dd88d150f"
+        },
+        {
+          "path": "src/phaseops/plotting/report/export.py",
+          "sha256": "79ce6ddacbccc9e48557b90a74fc54f03267500cf9f9a6bb8ed3eff01d3cf10c"
+        },
+        {
+          "path": "src/phaseops/plotting/report/figure_1_stable_wrong.py",
+          "sha256": "f7934ff818232ec73879487bfa9995bf262981df3d2b4cbba88a27507a40094a"
+        },
+        {
+          "path": "src/phaseops/plotting/report/labels.py",
+          "sha256": "ce647f0003849dc0d8da40cc115021b7022681cd96e9532430045be5877df1f1"
+        },
+        {
+          "path": "src/phaseops/plotting/report/manifest.py",
+          "sha256": "71cf44d54f6802a510940ffb1bfc9bc8e12f568a433da8b95f943c4bc9e47fc7"
+        },
+        {
+          "path": "src/phaseops/plotting/report/sources.py",
+          "sha256": "d25a22f2c7e948a0c53e3da34fe8a6b61db936303eb48bca31d233b5e7bbe410"
+        },
+        {
+          "path": "src/phaseops/plotting/report/style.py",
+          "sha256": "63d3b1c564b6276e3ffcd179fa74dafce31556b8803eb13411c6a8d26fca90fc"
+        },
+        {
+          "path": "src/phaseops/plotting/report/types.py",
+          "sha256": "321e5030132ea16d9ef9e92b8554155f63fac061c573551f9b6b156689b7970a"
+        }
+      ],
+      "command": ".venv/bin/python scripts/build_report_assets.py --asset all --variant selected --strict-f0",
       "dimensions_inches": [
         6.5,
         5.25
@@ -106,15 +203,15 @@
       "outputs": [
         {
           "path": "results/figures/report/f1_stable_wrong.pdf",
-          "sha256": "4e30696388bc1868fbe850aebf12a33d43ab0e5794306929bc7b965cd435ecfd"
+          "sha256": "dadf636bc0e16d13cf169572a503ab216966997e91c00c5d050a2c110aa2a02d"
         },
         {
           "path": "results/figures/report/f1_stable_wrong.png",
-          "sha256": "5fe4d76c45ea36df6e406a2d209e5b7f78d14513132d15e46cbc9c716aaa4306"
+          "sha256": "f1b29ddfa0e5e5e1a3541529f1144c9f5b75f3a795564e1e1528104302ac9676"
         },
         {
           "path": "results/figures/report/f1_stable_wrong.svg",
-          "sha256": "ad5431639c42d8a250aa19506d08cdb48bb769b0d1a4f51a91743aa82ec85324"
+          "sha256": "387e3d8cedbb34ba983fc445784346a51eff82cae3e5cad1c5c9d32a06fb5222"
         }
       ],
       "qualifications": [
@@ -171,6 +268,40 @@
       "aggregation": "three seed points; stored arithmetic mean and sample SD",
       "asset_id": "f2_support_intervention",
       "asset_version": "1",
+      "code_sources": [
+        {
+          "path": "scripts/build_report_assets.py",
+          "sha256": "cdb36f47f3299b4622d0dd67e2a5d41f7caf005a9e943ed7543b056dd88d150f"
+        },
+        {
+          "path": "src/phaseops/plotting/report/export.py",
+          "sha256": "79ce6ddacbccc9e48557b90a74fc54f03267500cf9f9a6bb8ed3eff01d3cf10c"
+        },
+        {
+          "path": "src/phaseops/plotting/report/figure_2_support_intervention.py",
+          "sha256": "fb0cc1ceeb9aab52647760b911e8c8ae292ea6bbf7b36e6a71641924a0d39c4d"
+        },
+        {
+          "path": "src/phaseops/plotting/report/labels.py",
+          "sha256": "ce647f0003849dc0d8da40cc115021b7022681cd96e9532430045be5877df1f1"
+        },
+        {
+          "path": "src/phaseops/plotting/report/manifest.py",
+          "sha256": "71cf44d54f6802a510940ffb1bfc9bc8e12f568a433da8b95f943c4bc9e47fc7"
+        },
+        {
+          "path": "src/phaseops/plotting/report/sources.py",
+          "sha256": "d25a22f2c7e948a0c53e3da34fe8a6b61db936303eb48bca31d233b5e7bbe410"
+        },
+        {
+          "path": "src/phaseops/plotting/report/style.py",
+          "sha256": "63d3b1c564b6276e3ffcd179fa74dafce31556b8803eb13411c6a8d26fca90fc"
+        },
+        {
+          "path": "src/phaseops/plotting/report/types.py",
+          "sha256": "321e5030132ea16d9ef9e92b8554155f63fac061c573551f9b6b156689b7970a"
+        }
+      ],
       "command": ".venv/bin/python scripts/build_report_assets.py --asset all --variant selected --strict-f0",
       "dimensions_inches": [
         6.5,
@@ -231,6 +362,40 @@
       "aggregation": "stored mean across trajectories after averaging three model seeds",
       "asset_id": "f3_support_ladder",
       "asset_version": "1",
+      "code_sources": [
+        {
+          "path": "scripts/build_report_assets.py",
+          "sha256": "cdb36f47f3299b4622d0dd67e2a5d41f7caf005a9e943ed7543b056dd88d150f"
+        },
+        {
+          "path": "src/phaseops/plotting/report/export.py",
+          "sha256": "79ce6ddacbccc9e48557b90a74fc54f03267500cf9f9a6bb8ed3eff01d3cf10c"
+        },
+        {
+          "path": "src/phaseops/plotting/report/figure_3_support_ladder.py",
+          "sha256": "92024aedbfdfac24ce9d7c84bd176f6014c780aef646d588534e83e6a877ea93"
+        },
+        {
+          "path": "src/phaseops/plotting/report/labels.py",
+          "sha256": "ce647f0003849dc0d8da40cc115021b7022681cd96e9532430045be5877df1f1"
+        },
+        {
+          "path": "src/phaseops/plotting/report/manifest.py",
+          "sha256": "71cf44d54f6802a510940ffb1bfc9bc8e12f568a433da8b95f943c4bc9e47fc7"
+        },
+        {
+          "path": "src/phaseops/plotting/report/sources.py",
+          "sha256": "d25a22f2c7e948a0c53e3da34fe8a6b61db936303eb48bca31d233b5e7bbe410"
+        },
+        {
+          "path": "src/phaseops/plotting/report/style.py",
+          "sha256": "63d3b1c564b6276e3ffcd179fa74dafce31556b8803eb13411c6a8d26fca90fc"
+        },
+        {
+          "path": "src/phaseops/plotting/report/types.py",
+          "sha256": "321e5030132ea16d9ef9e92b8554155f63fac061c573551f9b6b156689b7970a"
+        }
+      ],
       "command": ".venv/bin/python scripts/build_report_assets.py --asset all --variant selected --strict-f0",
       "dimensions_inches": [
         6.5,
@@ -309,6 +474,40 @@
       "aggregation": "raw trajectory points after averaging three model seeds",
       "asset_id": "f4_reliability",
       "asset_version": "1",
+      "code_sources": [
+        {
+          "path": "scripts/build_report_assets.py",
+          "sha256": "cdb36f47f3299b4622d0dd67e2a5d41f7caf005a9e943ed7543b056dd88d150f"
+        },
+        {
+          "path": "src/phaseops/plotting/report/export.py",
+          "sha256": "79ce6ddacbccc9e48557b90a74fc54f03267500cf9f9a6bb8ed3eff01d3cf10c"
+        },
+        {
+          "path": "src/phaseops/plotting/report/figure_4_reliability.py",
+          "sha256": "c9f3c8e6785c80b0dd27beb84da68f9c245b33cbdb4c2100239d24f54d5d47be"
+        },
+        {
+          "path": "src/phaseops/plotting/report/labels.py",
+          "sha256": "ce647f0003849dc0d8da40cc115021b7022681cd96e9532430045be5877df1f1"
+        },
+        {
+          "path": "src/phaseops/plotting/report/manifest.py",
+          "sha256": "71cf44d54f6802a510940ffb1bfc9bc8e12f568a433da8b95f943c4bc9e47fc7"
+        },
+        {
+          "path": "src/phaseops/plotting/report/sources.py",
+          "sha256": "d25a22f2c7e948a0c53e3da34fe8a6b61db936303eb48bca31d233b5e7bbe410"
+        },
+        {
+          "path": "src/phaseops/plotting/report/style.py",
+          "sha256": "63d3b1c564b6276e3ffcd179fa74dafce31556b8803eb13411c6a8d26fca90fc"
+        },
+        {
+          "path": "src/phaseops/plotting/report/types.py",
+          "sha256": "321e5030132ea16d9ef9e92b8554155f63fac061c573551f9b6b156689b7970a"
+        }
+      ],
       "command": ".venv/bin/python scripts/build_report_assets.py --asset all --variant selected --strict-f0",
       "dimensions_inches": [
         6.5,
@@ -372,6 +571,40 @@
       "aggregation": "three seed points and arithmetic mean in both rows; bottom-row state error also shows sample SD",
       "asset_id": "f5_cahn_hilliard",
       "asset_version": "1",
+      "code_sources": [
+        {
+          "path": "scripts/build_report_assets.py",
+          "sha256": "cdb36f47f3299b4622d0dd67e2a5d41f7caf005a9e943ed7543b056dd88d150f"
+        },
+        {
+          "path": "src/phaseops/plotting/report/export.py",
+          "sha256": "79ce6ddacbccc9e48557b90a74fc54f03267500cf9f9a6bb8ed3eff01d3cf10c"
+        },
+        {
+          "path": "src/phaseops/plotting/report/figure_5_cahn_hilliard.py",
+          "sha256": "bbf9ddcc6a6eff780fb39882fc56d4ebf526121d468fff63182bccd190f64cad"
+        },
+        {
+          "path": "src/phaseops/plotting/report/labels.py",
+          "sha256": "ce647f0003849dc0d8da40cc115021b7022681cd96e9532430045be5877df1f1"
+        },
+        {
+          "path": "src/phaseops/plotting/report/manifest.py",
+          "sha256": "71cf44d54f6802a510940ffb1bfc9bc8e12f568a433da8b95f943c4bc9e47fc7"
+        },
+        {
+          "path": "src/phaseops/plotting/report/sources.py",
+          "sha256": "d25a22f2c7e948a0c53e3da34fe8a6b61db936303eb48bca31d233b5e7bbe410"
+        },
+        {
+          "path": "src/phaseops/plotting/report/style.py",
+          "sha256": "63d3b1c564b6276e3ffcd179fa74dafce31556b8803eb13411c6a8d26fca90fc"
+        },
+        {
+          "path": "src/phaseops/plotting/report/types.py",
+          "sha256": "321e5030132ea16d9ef9e92b8554155f63fac061c573551f9b6b156689b7970a"
+        }
+      ],
       "command": ".venv/bin/python scripts/build_report_assets.py --asset all --variant selected --strict-f0",
       "dimensions_inches": [
         6.5,
@@ -433,14 +666,15 @@
       "warnings": []
     }
   ],
+  "build_head_commit": "b934ba3a1f09585f01d43871f9164795d420b6c1",
   "command_scope": "rendering only; model inference is a separate explicit CLI",
   "external_tools": {
     "latexmk": "Latexmk, John Collins, 31 Jan. 2024. Version 4.83",
     "pdflatex": "pdfTeX 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian)",
     "pdftocairo": "pdftocairo version 24.02.0"
   },
-  "git_commit": "2602859a0e7c646d4f7de6d0c07bb17dcc4b0726",
-  "schema_version": "1.0",
+  "git_commit": "b934ba3a1f09585f01d43871f9164795d420b6c1",
+  "schema_version": "1.1",
   "versions": {
     "matplotlib": "3.10.9",
     "numpy": "2.4.5",

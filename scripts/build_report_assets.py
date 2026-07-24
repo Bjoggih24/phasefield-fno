@@ -48,6 +48,27 @@ from phaseops.plotting.report.tables import write_tables
 from phaseops.plotting.report.types import FigureBuild
 
 ASSETS = ("f0", "f1", "f1_appendix", "f2", "f3", "f4", "f5", "tables")
+COMMON_CODE_SOURCES = (
+    "src/phaseops/plotting/report/style.py",
+    "src/phaseops/plotting/report/labels.py",
+    "src/phaseops/plotting/report/sources.py",
+    "src/phaseops/plotting/report/export.py",
+    "src/phaseops/plotting/report/manifest.py",
+    "src/phaseops/plotting/report/types.py",
+    "scripts/build_report_assets.py",
+)
+ASSET_BUILDERS = {
+    "f1_stable_wrong": "src/phaseops/plotting/report/figure_1_stable_wrong.py",
+    "f1_appendix_trajectory_000": (
+        "src/phaseops/plotting/report/figure_1_stable_wrong.py"
+    ),
+    "f2_support_intervention": (
+        "src/phaseops/plotting/report/figure_2_support_intervention.py"
+    ),
+    "f3_support_ladder": "src/phaseops/plotting/report/figure_3_support_ladder.py",
+    "f4_reliability": "src/phaseops/plotting/report/figure_4_reliability.py",
+    "f5_cahn_hilliard": ("src/phaseops/plotting/report/figure_5_cahn_hilliard.py"),
+}
 REVIEW_DIRECTORIES = {
     "f0": "f0",
     "f1": "f1",
@@ -96,6 +117,17 @@ ASSET_TEXT = {
         "floating-point scale without guaranteeing lower state error.",
     ),
 }
+
+
+def _code_sources(paths: ReportPaths, asset_id: str) -> tuple[Path, ...]:
+    """Return deterministic rendering-code provenance for one asset."""
+    relative = list(COMMON_CODE_SOURCES)
+    builder = ASSET_BUILDERS.get(asset_id)
+    if builder is not None:
+        relative.append(builder)
+    if asset_id == "f0_workflow":
+        relative.append("report/figures/source/f0_workflow.tex")
+    return tuple(paths.root / path for path in relative)
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -294,6 +326,7 @@ def _review_contact_sheet(
         root=paths.root,
         asset_id=stem.replace("-", "_"),
         sources=sources,
+        code_sources=_code_sources(paths, stem.replace("-", "_")),
         outputs=outputs,
         selectors={"assets": list(stems), "grayscale": grayscale},
         aggregation="visual review composition only",
@@ -349,7 +382,8 @@ def main() -> None:
             build_manifest_entry(
                 root=paths.root,
                 asset_id="f0_workflow",
-                sources=(paths.root / "report/figures/source/f0_workflow.tex",),
+                sources=(),
+                code_sources=_code_sources(paths, "f0_workflow"),
                 outputs=outputs,
                 selectors={"content": "solver-to-reliability workflow"},
                 aggregation="conceptual workflow; no scientific values",
@@ -387,6 +421,7 @@ def main() -> None:
                 root=paths.root,
                 asset_id=build.figure_id,
                 sources=build.sources,
+                code_sources=_code_sources(paths, build.figure_id),
                 outputs=outputs,
                 selectors=build.selectors,
                 aggregation=build.aggregation,

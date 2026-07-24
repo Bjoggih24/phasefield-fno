@@ -1,55 +1,234 @@
-@article{brunton2023mlpde,
-  title   = {Machine Learning for Partial Differential Equations},
-  author  = {Brunton, Steven L. and Kutz, J. Nathan},
-  year    = {2023},
-  journal = {arXiv preprint arXiv:2303.17078}
+% Phase-field foundations
+
+@article{cahn1958freeenergy,
+  title   = {Free Energy of a Nonuniform System. I. Interfacial Free Energy},
+  author  = {Cahn, John W. and Hilliard, John E.},
+  journal = {The Journal of Chemical Physics},
+  year    = {1958},
+  volume  = {28},
+  number  = {2},
+  pages   = {258--267},
+  doi     = {10.1063/1.1744102},
+  url     = {https://doi.org/10.1063/1.1744102}
 }
 
-@article{li2021fno,
-  title   = {Fourier Neural Operator for Parametric Partial Differential Equations},
-  author  = {Li, Zongyi and Kovachki, Nikola and Azizzadenesheli, Kamyar and Liu, Burigede and Bhattacharya, Kaushik and Stuart, Andrew and Anandkumar, Anima},
-  year    = {2021},
-  journal = {International Conference on Learning Representations}
+@article{allen1979antiphase,
+  title   = {A Microscopic Theory for Antiphase Boundary Motion and Its Application to Antiphase Domain Coarsening},
+  author  = {Allen, Samuel M. and Cahn, John W.},
+  journal = {Acta Metallurgica},
+  year    = {1979},
+  volume  = {27},
+  number  = {6},
+  pages   = {1085--1095},
+  doi     = {10.1016/0001-6160(79)90196-2},
+  url     = {https://doi.org/10.1016/0001-6160(79)90196-2}
+}
+
+% Neural operators and scientific machine learning
+
+@article{brunton2023mlpde,
+  title   = {Promising Directions of Machine Learning for Partial Differential Equations},
+  author  = {Brunton, Steven L. and Kutz, J. Nathan},
+  journal = {Nature Computational Science},
+  year    = {2024},
+  volume  = {4},
+  pages   = {483--494},
+  doi     = {10.1038/s43588-024-00643-2},
+  url     = {https://doi.org/10.1038/s43588-024-00643-2}
+}
+
+@inproceedings{li2021fno,
+  title     = {{Fourier} Neural Operator for Parametric Partial Differential Equations},
+  author    = {Li, Zongyi and Kovachki, Nikola and Azizzadenesheli, Kamyar and Liu, Burigede and Bhattacharya, Kaushik and Stuart, Andrew and Anandkumar, Anima},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2021},
+  url       = {https://openreview.net/forum?id=c8P9NQVtmnO}
 }
 
 @article{kovachki2023neuraloperator,
-  title   = {Neural Operator: Learning Maps Between Function Spaces with Applications to PDEs},
+  title   = {Neural Operator: Learning Maps Between Function Spaces with Applications to {PDEs}},
   author  = {Kovachki, Nikola and Li, Zongyi and Liu, Burigede and Azizzadenesheli, Kamyar and Bhattacharya, Kaushik and Stuart, Andrew and Anandkumar, Anima},
+  journal = {Journal of Machine Learning Research},
   year    = {2023},
-  journal = {Journal of Machine Learning Research}
+  volume  = {24},
+  number  = {89},
+  pages   = {1--97},
+  url     = {https://www.jmlr.org/papers/v24/21-1524.html}
 }
 
 @article{li2023pino,
   title   = {Physics-Informed Neural Operator for Learning Partial Differential Equations},
   author  = {Li, Zongyi and Zheng, Hongkai and Kovachki, Nikola and Jin, David and Chen, Haoxuan and Liu, Burigede and Azizzadenesheli, Kamyar and Anandkumar, Anima},
-  year    = {2023},
-  journal = {arXiv preprint arXiv:2111.03794}
+  journal = {{ACM} / {IMS} Journal of Data Science},
+  year    = {2024},
+  volume  = {1},
+  number  = {3},
+  pages   = {1--27},
+  doi     = {10.1145/3648506},
+  url     = {https://doi.org/10.1145/3648506}
 }
 
+@inproceedings{takamoto2022pdebench,
+  title     = {{PDEBench}: An Extensive Benchmark for Scientific Machine Learning},
+  author    = {Takamoto, Makoto and Praditia, Timothy and Leiteritz, Raphael and MacKinlay, Daniel and Alesiani, Francesco and Pfl{\"u}ger, Dirk and Niepert, Mathias},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2022},
+  volume    = {35},
+  pages     = {1596--1611},
+  publisher = {Curran Associates, Inc.},
+  url       = {https://proceedings.neurips.cc/paper_files/paper/2022/hash/0a9747136d411fb83f0cf81820d44afb-Abstract-Datasets_and_Benchmarks.html}
+}
+
+% Autoregressive reliability and distribution shift
+
+@article{mccabe2023stability,
+  title   = {Towards Stability of Autoregressive Neural Operators},
+  author  = {McCabe, Michael and Harrington, Peter and Subramanian, Shashank and Brown, Jed},
+  journal = {Transactions on Machine Learning Research},
+  year    = {2023},
+  issn    = {2835-8856},
+  url     = {https://openreview.net/forum?id=RFfUUtKYOG}
+}
+
+@inproceedings{lippe2023pderefiner,
+  title     = {{PDE-Refiner}: Achieving Accurate Long Rollouts with Neural {PDE} Solvers},
+  author    = {Lippe, Phillip and Veeling, Bas and Perdikaris, Paris and Turner, Richard and Brandstetter, Johannes},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2023},
+  volume    = {36},
+  pages     = {67398--67433},
+  publisher = {Curran Associates, Inc.},
+  url       = {https://proceedings.neurips.cc/paper_files/paper/2023/hash/d529b943af3dba734f8a7d49efcb6d09-Abstract-Conference.html}
+}
+
+@misc{xie2026frequencybias,
+  title         = {Frequency Bias and {OOD} Generalization in Neural Operators under a Variable-Coefficient Wave Equation},
+  author        = {Xie, Runlong and Luo, An},
+  year          = {2026},
+  eprint        = {2605.12997},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  doi           = {10.48550/arXiv.2605.12997},
+  url           = {https://arxiv.org/abs/2605.12997}
+}
+
+@misc{guerra2025learningwhere,
+  title         = {Learning Where to Learn: Training Data Distribution Optimization for Scientific Machine Learning},
+  author        = {Guerra, Nicolas and Nelsen, Nicholas H. and Yang, Yunan},
+  year          = {2025},
+  eprint        = {2505.21626},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  doi           = {10.48550/arXiv.2505.21626},
+  url           = {https://arxiv.org/abs/2505.21626}
+}
+
+@misc{setinek2025simshift,
+  title         = {{SIMSHIFT}: A Benchmark for Adapting Neural Surrogates to Distribution Shifts},
+  author        = {Setinek, Paul and Galletti, Gianluca and Gross, Thomas and Schn{\"u}rer, Dominik and Brandstetter, Johannes and Zellinger, Werner},
+  year          = {2025},
+  eprint        = {2506.12007},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  doi           = {10.48550/arXiv.2506.12007},
+  url           = {https://arxiv.org/abs/2506.12007}
+}
+
+% Phase-field machine learning
+
 @article{wight2020adaptive,
-  title   = {Solving Allen-Cahn and Cahn-Hilliard Equations using the Adaptive Physics Informed Neural Networks},
+  title   = {Solving {Allen--Cahn} and {Cahn--Hilliard} Equations Using the Adaptive Physics Informed Neural Networks},
   author  = {Wight, Colby L. and Zhao, Jia},
-  year    = {2020},
-  journal = {arXiv preprint arXiv:2007.04542}
+  journal = {Communications in Computational Physics},
+  year    = {2021},
+  volume  = {29},
+  number  = {3},
+  pages   = {930--954},
+  doi     = {10.4208/cicp.OA-2020-0086},
+  url     = {https://doi.org/10.4208/cicp.OA-2020-0086}
 }
 
 @article{li2023phasefielddeeponet,
-  title   = {Phase-Field DeepONet: Physics-Informed Deep Operator Neural Network for Fast Simulations of Pattern Formation Governed by Gradient Flows of Free-Energy Functionals},
+  title   = {{Phase-Field DeepONet}: Physics-Informed Deep Operator Neural Network for Fast Simulations of Pattern Formation Governed by Gradient Flows of Free-Energy Functionals},
   author  = {Li, Wei and Bazant, Martin Z. and Zhu, Juner},
+  journal = {Computer Methods in Applied Mechanics and Engineering},
   year    = {2023},
-  journal = {arXiv preprint arXiv:2302.13368}
+  volume  = {416},
+  pages   = {116299},
+  doi     = {10.1016/j.cma.2023.116299},
+  url     = {https://doi.org/10.1016/j.cma.2023.116299}
 }
 
-@article{gangmei2025coupled,
-  title   = {Learning Coupled Allen-Cahn and Cahn-Hilliard Phase-Field Equations using Physics-Informed Neural Operator},
-  author  = {Gangmei, Gaijinliu and Rana, Santu and Rolfe, Bernard and Mitra, Kishalay and Bhattacharyya, Saswata},
+@misc{gangmei2025coupled,
+  title         = {Learning Coupled {Allen--Cahn} and {Cahn--Hilliard} Phase-Field Equations Using Physics-Informed Neural Operator},
+  author        = {Gangmei, Gaijinliu and Rana, Santu and Rolfe, Bernard and Mitra, Kishalay and Bhattacharyya, Saswata},
+  year          = {2025},
+  eprint        = {2507.18731},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CE},
+  doi           = {10.48550/arXiv.2507.18731},
+  url           = {https://arxiv.org/abs/2507.18731}
+}
+
+@misc{chen2026pfpino,
+  title         = {Physics-Informed Neural Operator for Predictive Parametric Phase-Field Modelling},
+  author        = {Chen, Nanxi and Chen, Airong and Ma, Rujin},
+  year          = {2026},
+  eprint        = {2603.09693},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  doi           = {10.48550/arXiv.2603.09693},
+  url           = {https://arxiv.org/abs/2603.09693}
+}
+
+% Physical constraints and architecture
+
+@article{valente2025projection,
+  title   = {Physics-Consistent Machine Learning with Output Projection onto Physical Manifolds},
+  author  = {Valente, Matilde and Dias, Tiago C. and Guerra, Vasco and Ventura, Rodrigo},
+  journal = {Communications Physics},
   year    = {2025},
-  journal = {arXiv preprint arXiv:2507.18731}
+  volume  = {8},
+  number  = {1},
+  pages   = {433},
+  doi     = {10.1038/s42005-025-02329-1},
+  url     = {https://doi.org/10.1038/s42005-025-02329-1}
 }
 
-@article{chen2026pfpino,
-  title   = {Physics-Informed Neural Operator for Predictive Parametric Phase-Field Modelling},
-  author  = {Chen, Nanxi and Chen, Airong and Ma, Rujin},
-  year    = {2026},
-  journal = {arXiv preprint arXiv:2603.09693}
+@inproceedings{liu2023ino,
+  title     = {{INO}: Invariant Neural Operators for Learning Complex Physical Systems with Momentum Conservation},
+  author    = {Liu, Ning and Yu, Yue and You, Huaiqian and Tatikola, Neeraj},
+  booktitle = {Proceedings of the 26th International Conference on Artificial Intelligence and Statistics},
+  year      = {2023},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {206},
+  pages     = {6822--6838},
+  publisher = {PMLR},
+  url       = {https://proceedings.mlr.press/v206/liu23f.html}
+}
+
+% Supplementary theory and data-efficiency context
+
+@article{kim2024rademacher,
+  title   = {Bounding the Rademacher Complexity of {Fourier} Neural Operators},
+  author  = {Kim, Taeyoung and Kang, Myungjoo},
+  journal = {Machine Learning},
+  year    = {2024},
+  volume  = {113},
+  number  = {5},
+  pages   = {2467--2498},
+  doi     = {10.1007/s10994-024-06533-y},
+  url     = {https://doi.org/10.1007/s10994-024-06533-y}
+}
+
+@inproceedings{chen2024dataefficient,
+  title     = {Data-Efficient Operator Learning via Unsupervised Pretraining and In-Context Learning},
+  author    = {Chen, Wuyang and Song, Jialin and Ren, Pu and Subramanian, Shashank and Morozov, Dmitriy and Mahoney, Michael W.},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2024},
+  volume    = {37},
+  pages     = {6213--6245},
+  publisher = {Curran Associates, Inc.},
+  doi       = {10.52202/079017-0201},
+  url       = {https://proceedings.neurips.cc/paper_files/paper/2024/hash/0bac492172db3311c7e116098cfcf521-Abstract-Conference.html}
 }

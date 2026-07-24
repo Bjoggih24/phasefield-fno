@@ -9,6 +9,8 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.colors import to_rgba
+from matplotlib.markers import MarkerStyle
 
 from phaseops.plotting.report.export import save_figure
 from phaseops.plotting.report.figure_1_stable_wrong import (
@@ -29,6 +31,7 @@ from phaseops.plotting.report.figure_5_cahn_hilliard import (
 )
 from phaseops.plotting.report.labels import BREAKPOINT_EVIDENCE_LABELS
 from phaseops.plotting.report.manifest import (
+    MANIFEST_SCHEMA_VERSION,
     build_manifest_entry,
     write_figure_manifest,
 )
@@ -41,7 +44,7 @@ from phaseops.plotting.report.sources import (
     load_f5_inputs,
     load_rollout_bundle,
 )
-from phaseops.plotting.report.style import SHELL_MARKERS, STYLE_VERSION
+from phaseops.plotting.report.style import COLORS, SHELL_MARKERS, STYLE_VERSION
 from phaseops.plotting.report.types import SeedComparison
 
 SELECTED_ASSETS = {
@@ -154,6 +157,25 @@ def test_f1_bundles_load_without_inference_and_share_state_norm() -> None:
     # Single-model scope belongs in the report caption, not as floating panel text.
     context_text = {text.get_text() for text in context.texts}
     assert "one trained model\n· 64 trajectories" not in context_text
+    context_marks = {
+        collection.get_gid(): collection
+        for collection in context.collections
+        if collection.get_gid()
+    }
+    assert {"f1-trajectory-0", "f1-trajectory-1", "f1-bundle-maximum"} <= set(
+        context_marks
+    )
+    maximum = context_marks["f1-bundle-maximum"]
+    expected_diamond = (
+        MarkerStyle("D").get_path().transformed(MarkerStyle("D").get_transform())
+    )
+    np.testing.assert_allclose(
+        maximum.get_paths()[0].vertices,
+        expected_diamond.vertices,
+    )
+    np.testing.assert_allclose(maximum.get_facecolors()[0], to_rgba(COLORS["blue"]))
+    np.testing.assert_allclose(maximum.get_edgecolors()[0], to_rgba("white"))
+    assert maximum.get_linewidths()[0] == 0.5
     number = build.figure.number
     plt.close(build.figure)
     assert not plt.fignum_exists(number)
@@ -309,10 +331,13 @@ def test_multi_format_export_and_manifest_are_deterministic(tmp_path) -> None:
     root = tmp_path
     source = root / "source.csv"
     source.write_text("x,y\n0,0\n", encoding="utf-8")
+    code_source = root / "builder.py"
+    code_source.write_text("pass\n", encoding="utf-8")
     entry = build_manifest_entry(
         root=root,
         asset_id="smoke",
         sources=(source,),
+        code_sources=(code_source,),
         outputs=outputs,
         selectors={"z": 2, "a": 1},
         aggregation="none",
@@ -331,8 +356,10 @@ def test_multi_format_export_and_manifest_are_deterministic(tmp_path) -> None:
     write_figure_manifest(manifest_path, root=root, entries=[entry])
     assert manifest_path.read_bytes() == first
     payload = json.loads(first)
-    assert payload["schema_version"] == "1.0"
+    assert payload["schema_version"] == MANIFEST_SCHEMA_VERSION == "1.1"
+    assert payload["build_head_commit"] == payload["git_commit"]
     assert payload["assets"][0]["asset_id"] == "smoke"
+    assert payload["assets"][0]["code_sources"][0]["path"] == "builder.py"
     assert all(len(item["sha256"]) == 64 for item in payload["assets"][0]["outputs"])
     plt.close(figure)
 
@@ -371,8 +398,39 @@ def test_selected_canonical_assets_match_their_manifest() -> None:
     paths = ReportPaths.discover()
     manifest_path = paths.report_figures / "figure_manifest.json"
     payload = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assert payload["schema_version"] == "1.1"
+    assert payload["build_head_commit"] == payload["git_commit"]
     assert {item["asset_id"] for item in payload["assets"]} == SELECTED_ASSETS
+    common = {
+        "src/phaseops/plotting/report/style.py",
+        "src/phaseops/plotting/report/labels.py",
+        "src/phaseops/plotting/report/sources.py",
+        "src/phaseops/plotting/report/export.py",
+        "src/phaseops/plotting/report/manifest.py",
+        "src/phaseops/plotting/report/types.py",
+        "scripts/build_report_assets.py",
+    }
+    builders = {
+        "f1_stable_wrong": "figure_1_stable_wrong.py",
+        "f1_appendix_trajectory_000": "figure_1_stable_wrong.py",
+        "f2_support_intervention": "figure_2_support_intervention.py",
+        "f3_support_ladder": "figure_3_support_ladder.py",
+        "f4_reliability": "figure_4_reliability.py",
+        "f5_cahn_hilliard": "figure_5_cahn_hilliard.py",
+    }
     for item in payload["assets"]:
+        code_paths = [source["path"] for source in item["code_sources"]]
+        assert code_paths == sorted(code_paths)
+        assert common <= set(code_paths)
+        if item["asset_id"] == "f0_workflow":
+            assert "report/figures/source/f0_workflow.tex" in code_paths
+            assert item["sources"] == []
+        else:
+            assert any(path.endswith(builders[item["asset_id"]]) for path in code_paths)
+        for source in item["code_sources"]:
+            path = paths.root / source["path"]
+            assert path.is_file()
+            assert _sha256(path) == source["sha256"]
         outputs = item["outputs"]
         assert {Path(output["path"]).suffix for output in outputs} == {
             ".pdf",

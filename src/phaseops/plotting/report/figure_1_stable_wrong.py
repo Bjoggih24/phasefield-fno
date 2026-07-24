@@ -250,6 +250,7 @@ def build(inputs: F1Inputs) -> FigureBuild:
                 edgecolor="white",
                 linewidth=0.6,
                 zorder=4,
+                gid=f"f1-trajectory-{index}",
             )
             axes[5].annotate(
                 str(index),
@@ -268,7 +269,12 @@ def build(inputs: F1Inputs) -> FigureBuild:
             worst["model_relative_l2_final"],
             y_positions[str(worst["ic_kind"])],
             s=20,
-            marker="D"
+            marker="D",
+            color=COLORS["blue"],
+            edgecolor="white",
+            linewidth=0.5,
+            zorder=4,
+            gid="f1-bundle-maximum",
         )
         axes[5].annotate(
             f"max {int(worst['trajectory_index'])}",
