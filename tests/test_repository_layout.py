@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import csv
 import glob
+import hashlib
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -26,6 +28,49 @@ STALE_CONFIG_PARTS = (
     "/tier_a/",
     "/tier_b/",
     "/formal_ladder/",
+)
+REPORT_INCLUDE_PATHS = (
+    "sections/01-introduction.qmd",
+    "sections/02-phase-field-and-time-stepping.qmd",
+    "sections/03-stable-but-wrong.qmd",
+    "sections/04-support-interventions.qmd",
+    "sections/05-support-breadth-and-reliability.qmd",
+    "sections/06-cahn-hilliard-structure.qmd",
+    "sections/07-discussion-and-limitations.qmd",
+    "sections/08-conclusion.qmd",
+    "appendices/A-numerical-and-implementation-details.qmd",
+    "appendices/B-baselines-checkpoints-and-seeds.qmd",
+    "appendices/C-allen-cahn-interventions.qmd",
+    "appendices/D-support-coordinate-development.qmd",
+    "appendices/E-formal-ladder-sensitivities.qmd",
+    "appendices/F-cahn-hilliard-sweep.qmd",
+    "appendices/G-additional-stable-wrong-example.qmd",
+    "appendices/H-reproducibility-and-provenance.qmd",
+)
+FROZEN_REPORT_SOURCE_PATHS = (
+    "report/_quarto.yml",
+    "report/appendices/A-numerical-and-implementation-details.qmd",
+    "report/appendices/B-baselines-checkpoints-and-seeds.qmd",
+    "report/appendices/C-allen-cahn-interventions.qmd",
+    "report/appendices/D-support-coordinate-development.qmd",
+    "report/appendices/E-formal-ladder-sensitivities.qmd",
+    "report/appendices/F-cahn-hilliard-sweep.qmd",
+    "report/appendices/G-additional-stable-wrong-example.qmd",
+    "report/appendices/H-reproducibility-and-provenance.qmd",
+    "report/references.bib",
+    "report/report.qmd",
+    "report/sections/01-introduction.qmd",
+    "report/sections/02-phase-field-and-time-stepping.qmd",
+    "report/sections/03-stable-but-wrong.qmd",
+    "report/sections/04-support-interventions.qmd",
+    "report/sections/05-support-breadth-and-reliability.qmd",
+    "report/sections/06-cahn-hilliard-structure.qmd",
+    "report/sections/07-discussion-and-limitations.qmd",
+    "report/sections/08-conclusion.qmd",
+    "report/styles.css",
+)
+FROZEN_REPORT_SOURCE_SHA256 = (
+    "ae675a447b461ce2fa64d78b03357030ab18891863e41a56a04e5fd225b91924"
 )
 
 
@@ -49,6 +94,18 @@ def _load_yaml(path: Path) -> dict[str, Any]:
     value = yaml.safe_load(path.read_text(encoding="utf-8"))
     assert isinstance(value, dict)
     return value
+
+
+def _combined_report_source_sha256(paths: tuple[str, ...]) -> str:
+    digest = hashlib.sha256()
+    for relative in paths:
+        encoded_path = relative.encode("utf-8")
+        data = (REPO_ROOT / relative).read_bytes()
+        digest.update(len(encoded_path).to_bytes(8, byteorder="big"))
+        digest.update(encoded_path)
+        digest.update(len(data).to_bytes(8, byteorder="big"))
+        digest.update(data)
+    return digest.hexdigest()
 
 
 def test_old_result_roots_are_absent_and_results_have_no_binaries() -> None:
@@ -173,3 +230,48 @@ def test_completed_study_plans_remain_complete() -> None:
         )
         plan = json.loads(result.stdout)
         assert plan and all(item["complete"] for item in plan)
+
+
+def test_report_sources_match_frozen_first_draft() -> None:
+    output = subprocess.check_output(
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "report"],
+        cwd=REPO_ROOT,
+        text=True,
+    )
+    versionable = output.splitlines()
+    observed_sources = sorted(
+        value
+        for value in versionable
+        if value
+        in {
+            "report/_quarto.yml",
+            "report/references.bib",
+            "report/report.qmd",
+            "report/styles.css",
+        }
+        or (
+            value.endswith(".qmd")
+            and value.startswith(("report/sections/", "report/appendices/"))
+        )
+    )
+    assert observed_sources == list(FROZEN_REPORT_SOURCE_PATHS), (
+        "Frozen report source set changed:\n"
+        f"expected={FROZEN_REPORT_SOURCE_PATHS!r}\n"
+        f"observed={tuple(observed_sources)!r}"
+    )
+
+    assembly = (REPO_ROOT / "report" / "report.qmd").read_text(encoding="utf-8")
+    included = tuple(re.findall(r"\{\{< include ([^ >]+) >\}\}", assembly))
+    assert included == REPORT_INCLUDE_PATHS
+    for relative in included:
+        target = REPO_ROOT / "report" / relative
+        assert target.is_file()
+        assert f"report/{relative}" in observed_sources
+
+    observed_digest = _combined_report_source_sha256(FROZEN_REPORT_SOURCE_PATHS)
+    assert observed_digest == FROZEN_REPORT_SOURCE_SHA256, (
+        "Frozen first-draft report sources changed:\n"
+        f"paths={FROZEN_REPORT_SOURCE_PATHS!r}\n"
+        f"expected_sha256={FROZEN_REPORT_SOURCE_SHA256}\n"
+        f"observed_sha256={observed_digest}"
+    )

@@ -1,0 +1,119 @@
+# Appendix E — Formal-ladder sensitivities {.unnumbered #sec-app-ladder}
+
+## Design audit {.unnumbered}
+
+The formal ladder is a paired construction at the dataset level. Every support
+contains 512 trajectories with the same 358/76/78 split and the same family
+counts. All 361 non-Fourier trajectories—70 localized bumps, 115 multi-tanh
+interfaces, and 176 smooth-random fields—are identical across supports. The
+remaining 151 trajectories are random-Fourier fields sampled from the
+support-specific domains in Section 5. This differs from simply generating
+four independent mixtures: it removes non-Fourier realization noise from
+support comparisons.
+
+Each of the five evaluation shells contains 128 random-Fourier trajectories
+and is reused across all four support levels and three trained model seeds.
+Shell generation seeds 4101–4105 are distinct. Supports and shells use fixed
+labels because the construction is frozen; their ordinal spacing does not
+claim equal increments of the empirical coordinate.
+
+## Accuracy matrices {.unnumbered}
+
+The entries below are means across 128 trajectories after averaging three
+trained models for each trajectory. The public CSVs under
+`results/support_geometry/allen_cahn/support_ladder/rollouts/` retain the
+full machine precision and seed-level summaries.
+
+**Terminal relative $L^2$.**
+
+| Support | $\mathsf A_0$ | $\mathsf A_1$ | $\mathsf A_2$ | $\mathsf A_3$ | $\mathsf A_4$ |
+|:--|--:|--:|--:|--:|--:|
+| $\mathsf S_0$ | 0.001751991 | 0.041507083 | 0.202400444 | 0.691776681 | 1.587554026 |
+| $\mathsf S_1$ | **0.001656590** | **0.002276989** | 0.087161968 | 0.350556204 | 1.064415995 |
+| $\mathsf S_2$ | 0.003050806 | 0.003599314 | **0.005148269** | **0.007500839** | **0.011626960** |
+| $\mathsf S_3$ | 0.007188627 | 0.008619837 | 0.012757253 | 0.017170993 | 0.020689969 |
+
+**Saved-time mean relative $L^2$.**
+
+| Support | $\mathsf A_0$ | $\mathsf A_1$ | $\mathsf A_2$ | $\mathsf A_3$ | $\mathsf A_4$ |
+|:--|--:|--:|--:|--:|--:|
+| $\mathsf S_0$ | 0.001087178 | 0.031350260 | 0.153980875 | 0.492918158 | 1.169294386 |
+| $\mathsf S_1$ | **0.000920022** | **0.001514736** | 0.074480347 | 0.270100588 | 0.861944027 |
+| $\mathsf S_2$ | 0.001722369 | 0.002215699 | **0.004045321** | **0.011615219** | 0.039487321 |
+| $\mathsf S_3$ | 0.003964286 | 0.005029410 | 0.008406502 | 0.015229439 | **0.038605986** |
+
+**Maximum-over-time relative $L^2$.**
+
+| Support | $\mathsf A_0$ | $\mathsf A_1$ | $\mathsf A_2$ | $\mathsf A_3$ | $\mathsf A_4$ |
+|:--|--:|--:|--:|--:|--:|
+| $\mathsf S_0$ | 0.001779960 | 0.042268673 | 0.207650457 | 0.724997709 | 1.695557302 |
+| $\mathsf S_1$ | **0.001658285** | **0.002383502** | 0.093576116 | 0.377990658 | 1.202290607 |
+| $\mathsf S_2$ | 0.003051376 | 0.003612721 | **0.006693833** | **0.023874223** | 0.094226428 |
+| $\mathsf S_3$ | 0.007188627 | 0.008626349 | 0.014309247 | 0.027604384 | **0.084867581** |
+
+Bold marks the minimum within a shell and target, matching the stars in
+@fig-support-ladder. The matrices make the target dependence explicit:
+$\mathsf S_2$ is terminal-best on all three outer shells, but
+$\mathsf S_3$ is best on the outermost shell for time-mean and maximum error.
+
+## Pooled and shell-adjusted reliability {.unnumbered}
+
+A pooled association between $d_s$ and error can be large simply because both
+quantities increase from inner to outer shells. The descriptive pooled
+Spearman values are:
+
+| Support | Terminal | Time mean | Maximum | Rows |
+|:--|--:|--:|--:|--:|
+| $\mathsf S_0$ | 0.901 | 0.913 | 0.908 | 640 |
+| $\mathsf S_1$ | 0.819 | 0.848 | 0.833 | 640 |
+| $\mathsf S_2$ | 0.440 | 0.795 | 0.767 | 640 |
+| $\mathsf S_3$ | 0.378 | 0.730 | 0.706 | 640 |
+
+These correlations summarize rank organization; they are not shell-controlled
+effects. The formal reliability comparison therefore fits both pooled and
+shell-adjusted specifications. The selected cross-validated specification for
+each target includes support-specific distance behavior plus shell. Breakpoint
+classification is based on the shell-adjusted fits. This materially changes
+interpretation: a visually sharp pooled transition is not promoted to a
+reliability knee unless it remains defensible after accounting for shell and
+bootstrap stability.
+
+## Evidence classes across targets {.unnumbered}
+
+The following ledger retains only reportable breakpoint summaries. A dash
+means that no threshold is reported for that support-target pair.
+
+| Support | Target | Evidence class | Bootstrap median and 95% interval |
+|:--|:--|:--|:--|
+| $\mathsf S_0$ | Terminal | Strong flattening knee | $4.842\ [3.065,6.678]$ |
+| $\mathsf S_0$ | Time mean | Strong flattening knee | $4.608\ [2.552,5.684]$ |
+| $\mathsf S_0$ | Maximum | Strong flattening knee | $4.610\ [2.994,5.720]$ |
+| $\mathsf S_1$ | Terminal | Qualified flattening knee | $8.429\ [1.003,11.615]$ |
+| $\mathsf S_1$ | Time mean | Strong flattening knee | $6.343\ [3.715,11.331]$ |
+| $\mathsf S_1$ | Maximum | Qualified flattening knee | $8.539\ [3.395,11.354]$ |
+| $\mathsf S_2$ | Terminal | Non-reportable steepening-tail candidate | — |
+| $\mathsf S_2$ | Time mean | Qualified flattening knee | $4.953\ [2.184,8.004]$ |
+| $\mathsf S_2$ | Maximum | Strong flattening knee | $5.776\ [3.225,11.428]$ |
+| $\mathsf S_3$ | Terminal | Linear preferred | — |
+| $\mathsf S_3$ | Time mean | Linear preferred | — |
+| $\mathsf S_3$ | Maximum | Non-reportable segmented candidate | — |
+
+“Strong,” “qualified,” and “non-reportable” are descriptive synthesis classes
+based on model preference, segment shape, breakpoint location, and bootstrap
+behavior. They are not hypothesis-test significance levels. In particular, no
+terminal location is assigned to $\mathsf S_2$, and the linear-preferred
+$\mathsf S_3$ terminal relation has no knee.
+
+For each reportable fit, 1,000 bootstrap replicates resample trajectories
+within shell strata. Model-seed predictions have already been averaged before
+resampling, preserving the paired shell design but conditioning on three fixed
+trained models. The intervals therefore reflect trajectory composition under
+those models. A full uncertainty analysis would retrain models within the
+resampling loop or sample many more independently trained models; neither was
+performed.
+
+The sensitivity analysis reinforces the central qualification. Empirical
+distance is informative, especially for narrow supports and for time-aggregated
+targets, but a breakpoint is model-, support-, target-, geometry-, and
+protocol-dependent. Non-reportable candidates remain provenance records, not
+thresholds to graph or deploy.

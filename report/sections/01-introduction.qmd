@@ -1,0 +1,125 @@
+# Introduction
+
+A learned time-stepper for a partial differential equation is rarely used only
+once. It is composed with itself: the first predicted state becomes the next
+input, and local approximation errors are repeatedly fed back into the model.
+This makes neural PDE simulation different from an isolated regression task.
+A low held-out one-step loss is necessary evidence that the local map has been
+learned, but it does not by itself establish that the resulting dynamical
+system follows the reference trajectory. Machine learning for PDEs includes a
+broad family of operator-learning approaches, and Fourier Neural Operators
+(FNOs) are especially natural on regular periodic grids because they represent
+nonlocal interactions through learned Fourier-space kernels
+[@brunton2023mlpde; @li2021fno; @kovachki2023neuraloperator]. The practical
+reliability question begins after that local map is trained: what happens when
+it is iterated on states that it generated itself?
+
+Several properties that are easy to conflate must therefore be separated.
+State accuracy asks whether a predicted field is close to the numerical
+reference. Visual smoothness asks only whether it looks regular at the plotted
+resolution. A structural diagnostic asks whether a selected invariant or
+dissipation direction is respected at the sampled times. Support
+generalization asks whether the initial state and parameters resemble what the
+model encountered during training. None of these questions logically answers
+the others. Work on autoregressive neural PDE solvers has likewise emphasized
+that rollout behavior can depart sharply from one-step performance, through
+error accumulation, unstable modes, or spectral errors that matter
+dynamically [@mccabe2023stability; @lippe2023pderefiner]. Here the phrase
+**stable but wrong** is deliberately narrower than formal numerical stability:
+the selected rollout stays finite over the evaluated horizon, remains
+smooth-looking rather than visibly exploding, and has no positive increment in
+the evaluated saved-step energy diagnostic, yet its state error becomes large.
+
+Phase-field dynamics provide a controlled setting in which to examine these
+distinctions. The Allen–Cahn and Cahn–Hilliard equations share a diffuse-
+interface free energy but differ in a fundamental structural property:
+Allen–Cahn is a nonconserved gradient flow, whereas Cahn–Hilliard conserves
+mass. Their transition layers, dissipation, and stiffness create meaningful
+tests for learned dynamics without requiring a high-dimensional application
+domain. Earlier work has studied adaptive neural solvers for sharp
+Allen–Cahn layers, energy-informed phase-field operator learning, and
+physics-informed operators that combine observations with PDE constraints
+[@wight2020adaptive; @li2023phasefielddeeponet; @li2023pino]. Recent
+phase-field operator studies also explore coupled or autoregressive
+physics-informed formulations, although the cited examples remain preprints
+and use different equations, dimensions, and evaluation protocols
+[@gangmei2025coupled; @chen2026pfpino]. These works motivate the model class
+and diagnostics; they do not establish the numerical findings reported here.
+
+The controlled experiments begin with Direct and Residual FNO one-step
+baselines for both equations. Residual prediction explicitly builds the
+near-identity part of a short saved-time map into the output parameterization,
+and it yields a competent local baseline. The central Allen–Cahn observation
+then exposes the gap between that local competence and trajectory reliability:
+under an initial-condition shift, a smooth-looking, saved-step
+energy-decreasing prediction can move toward the wrong state. The failure is
+not spread uniformly across every shifted initial-condition family. It is
+concentrated in random-Fourier states with spectral content outside the
+originally represented range, while parameter shifts and other
+initial-condition families behave differently. Related research has examined
+frequency-sensitive generalization in another operator-learning setting
+[@xie2026frequencybias], but the mechanism, metric, and phase-field result here
+are specific to this repository's experiments.
+
+This study asks four questions:
+
+1. **RQ1.** In the studied one-dimensional periodic Allen–Cahn and
+   Cahn–Hilliard FNO benchmarks, can strong one-step accuracy and plausible
+   saved-step structural diagnostics coexist with severe autoregressive state
+   error?
+2. **RQ2.** For the principal observed Allen–Cahn initial-condition-shift
+   failure, how do the tested local and short-rollout objectives and increased
+   density within unchanged support compare with broadened initial-condition
+   coverage?
+3. **RQ3.** Under a matched 512-trajectory budget, how does random-Fourier
+   support breadth redistribute terminal, time-mean, and maximum rollout error
+   across the $\mathsf A_0$–$\mathsf A_4$ shells, and how does the frozen
+   empirical support coordinate organize that behavior?
+4. **RQ4.** In the tested Cahn–Hilliard models, does hard preservation of the
+   discrete mean imply lower rollout state error across ID and shifted
+   evaluations?
+
+The contributions follow the logic of those questions. First, the report
+establishes controlled Direct/Residual one-step baselines for both phase-field
+equations. Second, it documents an illustrative Allen–Cahn rollout that is
+operationally stable by the narrow definition above but strongly
+state-inaccurate. Third, it compares local, PDE-residual, short-rollout, and
+combined objectives with two data interventions: increased density inside
+unchanged initial-condition support and widened support. Fourth, it constructs
+a matched-budget support ladder in which only the random-Fourier generator
+domain changes. Fifth, it applies a development-frozen, family-conditioned
+empirical distance to show that reliability depends jointly on training
+support, evaluation shell, and the chosen rollout-error target. Sixth, it
+separates invariant enforcement from state prediction in a dedicated
+Cahn–Hilliard study. Finally, the numerical claims, figures, compact tables,
+and their source hashes are tied to a reproducible evidence and asset
+provenance chain. This last contribution is about auditability, not a new
+scientific result.
+
+These experiments sit within a wider movement toward multi-equation
+benchmarking, controlled distribution shifts, and deliberate placement of
+scientific training data [@takamoto2022pdebench; @guerra2025learningwhere;
+@setinek2025simshift]. The present datasets and protocol are not taken from
+those works. In particular, the latter two references are preprints, and their
+resource assumptions and shift constructions differ from the generator-based
+study here. Their relevance is contextual: reliability claims become clearer
+when the training distribution, evaluation distribution, and resource budget
+are made explicit.
+
+The working thesis is therefore deliberately benchmark-qualified: **in
+controlled one-dimensional periodic phase-field benchmarks, smooth appearance
+and selected saved-step structural diagnostics do not certify neural-operator
+state accuracy. For Allen–Cahn, the principal observed OOD-IC failure is
+consistent with a support limitation: the tested support broadening is far
+more effective than increased density within unchanged support, while
+fixed-budget breadth trades near-support accuracy for outer-shell robustness.
+Complementarily, hard Cahn–Hilliard mean constraints reduce drift to
+floating-point scale without uniformly improving state accuracy.**
+
+The report next defines the phase-field equations, reference maps, learned
+maps, and diagnostic branches. It then presents the stable-but-wrong example,
+the objective and coverage interventions, the fixed-budget support ladder and
+empirical reliability analysis, and the Cahn–Hilliard mean-enforcement study.
+The final sections synthesize the results and their limitations; appendices
+retain implementation details, complete compact comparisons, sensitivity
+analyses, and provenance.

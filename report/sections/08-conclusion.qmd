@@ -1,0 +1,44 @@
+# Conclusion
+
+This report asked whether a locally accurate neural-operator time-stepper can
+be trusted when repeatedly composed, and what different forms of structure and
+support evidence add to that assessment.
+
+For **RQ1**, the answer is yes: within the studied phase-field benchmarks,
+strong one-step accuracy and plausible saved-step structural behavior can
+coexist with severe autoregressive state error. The selected Allen–Cahn
+rollout remains finite and smooth-looking and shows decreasing saved-time
+energy, yet it dissipates too slowly and departs substantially from the
+reference state. “Stable but wrong” therefore describes an observed
+diagnostic gap, not formal numerical stability.
+
+For **RQ2**, the tested objective changes and coverage changes play different
+roles. Gradient, PDE-residual, short-rollout, and combined objectives improve
+some ID or parameter-shift settings, but their original-support variants do not
+materially remove the central IC-shift failure. Increasing density within
+unchanged support also changes that failure little. Broadening represented
+initial-condition regimes is much more effective in the tested intervention,
+which is consistent with a support limitation rather than proof of a universal
+data-design rule.
+
+For **RQ3**, matched-budget support breadth redistributes reliability. Moderate
+breadth is preferable on inner shells, broader support is preferable for
+terminal error on outer shells, and the widest tested support is preferable
+for some transient outer-shell targets. The development-frozen empirical
+coordinate organizes these changes well for narrow supports, but the
+distance–error relation weakens or changes form as support broadens. It does
+not supply one universal optimum or boundary.
+
+For **RQ4**, hard Cahn–Hilliard mean preservation does not imply uniformly
+lower state error. Projection and mean-free residual updates control the
+chosen discrete invariant to floating-point scale and improve several
+evaluations, yet their state-error ranking remains evaluation dependent. A
+correct invariant is valuable evidence about that invariant, not a certificate
+of the full field.
+
+The common conclusion is methodological. Reliability claims for learned PDE
+maps should examine local error, autoregressive state error, structural
+diagnostics, and controlled support shifts together. Each branch can reveal a
+different failure, and none should silently stand in for the others.
+That joint standard is more demanding, but it makes both the scope of success
+and the location of failure visible.

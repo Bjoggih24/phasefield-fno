@@ -1,0 +1,96 @@
+# Appendix B — Baselines, checkpoints, and seeds {.unnumbered #sec-app-baselines}
+
+## Metric and checkpoint distinctions {.unnumbered}
+
+The one-step statistic in @tbl-one-step is the arithmetic mean of the
+sample-wise relative errors,
+
+$$
+\frac1{n_{\mathrm{samples}}}
+\sum_i
+\frac{\lVert\widehat u_i-u_i\rVert_2}
+{\max(\lVert u_i\rVert_2,10^{-12})}.
+$$
+
+It is not the global relative error obtained by concatenating all samples
+before taking norms. Those two statistics weight samples differently when
+reference norms vary. It is also not mean squared error, validation loss, or a
+rollout statistic. The test set is untouched by checkpoint selection:
+validation loss selects the best epoch, the selected state is reloaded, and
+the test statistic is computed afterward.
+
+Persistence is evaluated on exactly the same pairs as the learned models and
+has no checkpoint or seed. Its prediction is the current state itself. This is
+a demanding local comparator when saved steps are small: it measures how much
+the PDE moves between snapshots. Beating persistence shows that a model has
+learned more than the identity map at that time scale, but it does not say how
+the learned correction behaves after many recursive applications.
+
+The reported Allen–Cahn and Cahn–Hilliard datasets each contain 512
+trajectories and 101 saved states. Their 358/76/78 trajectory split yields
+35,800 training, 7,600 validation, and 7,800 test pairs. Pair counts are larger
+than trajectory counts because each trajectory contributes 100 adjacent saved
+transitions. The split unit remains the trajectory, so those transitions do
+not leak between train, validation, and test.
+
+For the one-step table, the Allen–Cahn Direct model uses seed 5001 and best
+epoch 191; the Residual model uses seed 5101 and epoch 172. Cahn–Hilliard uses
+Direct seed 6002 at epoch 197 and Residual seed 6102 at epoch 191. Each row is
+one model, so no interval should be attached to @tbl-one-step. Relative to the
+Direct best checkpoint, Residual lowers the reported mean per-sample error by
+53.04-fold for Allen–Cahn and 8.83-fold for Cahn–Hilliard. These ratios compare
+two selected configurations; they are not architecture-wide effect estimates.
+
+The final optimization checkpoint is stored separately. Its mean per-sample
+test error is $2.500\times10^{-4}$ for Allen–Cahn Residual prediction and
+$1.411\times10^{-3}$ for Cahn–Hilliard Residual prediction, both worse than
+their validation-selected best checkpoints. This is why “best” and “last” are
+not used interchangeably.
+
+Checkpoint epochs differ across seeds and interventions because each training
+run selects its own validation minimum. Rollout comparisons always load the
+registered best checkpoint for that run rather than forcing a common epoch.
+This preserves the intended training protocol but means that a method label
+represents both its objective and its validation-selected stopping point.
+Reported test or rollout values are never used to move that checkpoint.
+
+## Rollout seed context {.unnumbered}
+
+Subsequent baseline comparisons train three Residual FNO seeds. Allen–Cahn
+uses seeds 5101–5103 and Cahn–Hilliard uses 6102–6104. The following values are
+means and sample SDs across those three trained models after trajectory
+aggregation within each seed:
+
+| Equation | Evaluation | Mean terminal relative $L^2$ (SD) |
+|:--|:--|--:|
+| Allen–Cahn | ID | $0.00193\ (0.000269)$ |
+| Allen–Cahn | high $\varepsilon$ | $0.00297\ (0.000492)$ |
+| Allen–Cahn | low $\varepsilon$ | $0.00249\ (0.000214)$ |
+| Allen–Cahn | OOD IC | $0.372\ (0.00520)$ |
+| Cahn–Hilliard | ID | $0.00779\ (0.00119)$ |
+| Cahn–Hilliard | high $\varepsilon$ | $0.0134\ (0.00500)$ |
+| Cahn–Hilliard | low $\varepsilon$ | $0.0182\ (0.00251)$ |
+| Cahn–Hilliard | OOD IC | $0.00313\ (0.000310)$ |
+
+The table shows why equation and shift labels must accompany every aggregate.
+The difficult Allen–Cahn case is the IC shift, whereas the corresponding
+Cahn–Hilliard IC shift is not its largest baseline error. Parameter and
+initial-condition shifts probe different behaviors, and neither equation is a
+proxy for the other.
+
+ID uses the held-out 78-trajectory test split. Each shifted dataset contains
+64 trajectories and is evaluated in full. For Cahn–Hilliard, the ID rollout
+contains 100 learned transitions and the shifted rollouts contain 50; all use
+the equation-specific saved step documented in Appendix A. Allen–Cahn
+baseline stress rollouts contain 50 learned transitions, while the formal
+support ladder uses 100. Aggregates are therefore compared within named
+evaluation designs rather than treated as identical-duration measurements
+across equations.
+
+Finally, F1 uses only the reported Allen–Cahn seed-5101 checkpoint. Its
+64-trajectory panel is a distribution of initial conditions for one trained
+model, not the three-seed sensitivity table above. F2 and F5 instead show
+individual trained-seed points and summarize them with sample SD. The formal
+support ladder averages three model seeds at the trajectory level before
+forming shell means. These aggregation orders are deliberately different and
+are stated again where each figure is interpreted.

@@ -4,7 +4,9 @@ subtitle: "A Controlled Study of FNO Time-Steppers for One-Dimensional Allen–C
 author: "Björgvin Hrafn Sigurðsson"
 date: today
 bibliography: references.bib
+reference-section-title: References
 execute:
+  echo: false
   warning: false
   message: false
 ---
@@ -15,3 +17,65 @@ execute:
   <a class="download-button secondary" href="https://github.com/Bjoggih24/phasefield-neural-operators" target="_blank">View GitHub Repo</a>
 </div>
 :::
+
+# Abstract {.unnumbered}
+
+::: {.abstract}
+Neural PDE surrogates are often trained locally and used recursively, so a
+small one-step error need not imply a reliable trajectory. We study this gap
+for Fourier Neural Operator time-steppers on controlled one-dimensional,
+periodic Allen–Cahn and Cahn–Hilliard benchmarks. Residual prediction provides
+a strong local baseline, yet an Allen–Cahn rollout can remain finite,
+smooth-looking, and energy-decreasing at every saved step while evolving
+toward the wrong state. The failure concentrates in an initial-condition shift
+with high-frequency random-Fourier states. Increasing the number of training
+trajectories inside unchanged initial-condition support barely changes this
+failure, whereas a matched-size widened-support intervention reduces its mean
+terminal error by 97.84%. A separate fixed-budget support ladder shows the
+corresponding cost: broader training support improves outer-shell robustness
+but can sacrifice accuracy near the original support, and the best breadth
+depends on whether terminal, time-mean, or maximum rollout error is targeted. A
+development-frozen, family-conditioned empirical distance organizes failure
+well for narrow supports, but its breakpoint evidence weakens as support
+broadens and does not define a universal boundary. For Cahn–Hilliard, hard
+discrete-mean enforcement suppresses drift to floating-point scale without
+uniformly improving state error. Within these finite-grid, finite-horizon
+benchmarks, reliable evaluation therefore requires local error,
+autoregressive state error, structural diagnostics, and controlled support
+shifts to be examined jointly rather than treated as interchangeable
+certificates.
+:::
+
+{{< include sections/01-introduction.qmd >}}
+
+{{< include sections/02-phase-field-and-time-stepping.qmd >}}
+
+{{< include sections/03-stable-but-wrong.qmd >}}
+
+{{< include sections/04-support-interventions.qmd >}}
+
+{{< include sections/05-support-breadth-and-reliability.qmd >}}
+
+{{< include sections/06-cahn-hilliard-structure.qmd >}}
+
+{{< include sections/07-discussion-and-limitations.qmd >}}
+
+{{< include sections/08-conclusion.qmd >}}
+
+\newpage
+
+{{< include appendices/A-numerical-and-implementation-details.qmd >}}
+
+{{< include appendices/B-baselines-checkpoints-and-seeds.qmd >}}
+
+{{< include appendices/C-allen-cahn-interventions.qmd >}}
+
+{{< include appendices/D-support-coordinate-development.qmd >}}
+
+{{< include appendices/E-formal-ladder-sensitivities.qmd >}}
+
+{{< include appendices/F-cahn-hilliard-sweep.qmd >}}
+
+{{< include appendices/G-additional-stable-wrong-example.qmd >}}
+
+{{< include appendices/H-reproducibility-and-provenance.qmd >}}

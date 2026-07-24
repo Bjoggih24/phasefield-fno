@@ -1,0 +1,121 @@
+# Appendix D — Support-coordinate development {.unnumbered #sec-app-coordinate}
+
+The empirical coordinate in Section 5 was frozen through a development study
+before it was applied to the formal support ladder. This appendix records what
+was considered, why the reduced mean-5NN coordinate was retained, and which
+alternatives were retired.
+
+## Candidate feature library {.unnumbered}
+
+The full initial-condition library contained nine quantities:
+
+1. high-frequency power ratio above mode 18;
+2. unnormalized high-frequency power;
+3. spectral-gradient $L^2$ norm;
+4. periodic total variation;
+5. spectral centroid;
+6. the 95%-power mode $k_{95}$;
+7. maximum absolute state value;
+8. discrete mean; and
+9. standard deviation.
+
+These features cover related but nonidentical aspects of oscillation,
+interface density, amplitude, and offset. Several are strongly correlated.
+Using all nine would give repeated spectral and variation information more
+weight in Euclidean distance and would make the coordinate harder to explain.
+Candidate sets therefore included the full vector, spectral subsets,
+high-frequency-ratio-only variants, direct scalar predictors, and the reduced
+five-feature vector used in @eq-feature-map.
+
+High-frequency power is the one-sided Parseval-correct sum above the frozen
+cutoff, while the ratio divides by total one-sided power. The gradient norm
+uses the same periodic spectral derivative convention as the energy
+calculation. Total variation instead sums adjacent periodic differences. The
+spectral centroid is a power-weighted average mode, whereas $k_{95}$ is a
+quantile and is less sensitive to a small amount of extreme-mode power.
+Maximum magnitude, mean, and standard deviation describe amplitude and offset.
+All features are computed directly from $u_0$; no rollout outcome enters the
+feature vector.
+
+All multivariate candidates were placed in a common standardized geometry fit
+to the pooled original and exploratory-wide training splits. That development
+fit contains 716 rows. Candidates then varied three choices: feature set,
+whether the reference cloud was global or restricted to the query's known
+synthetic family, and whether distance used one nearest neighbor or the mean of
+five. Development evaluation compared rank association with rollout error and
+cross-validated prediction of log error across five trained methods.
+
+Rank correlation measured whether larger distance tended to accompany larger
+error without imposing a functional form. Cross-validated log-error models
+measured predictive value while penalizing candidates that only fit one
+development subset. Repeating the ranking across five methods reduced the risk
+of selecting a coordinate only for the original Residual FNO. These scores
+guided the diagnostic choice; they were not used to update any neural model.
+
+## Why the reduced family-conditioned mean-5NN metric was frozen {.unnumbered}
+
+The retained candidate—reduced features, same-family conditioning, and raw
+mean-5NN distance—ranked first among support-distance candidates. Across the
+five development methods, its mean Spearman association with rollout error was
+$0.906$, its median was $0.911$, and its minimum was $0.864$. Mean
+cross-validated $R^2$ for log error was $0.823$. These are selection
+statistics, not estimates from the formal ladder.
+
+Family conditioning was retained because the synthetic mixture combines
+qualitatively distinct constructions. Without conditioning, a close state from
+a different generator family could dominate a local distance even though its
+spectral or geometric mechanism differs. This is an advantage in the
+controlled benchmark and a limitation elsewhere: the family label is supplied
+by the generator and is not inferred from an unknown query.
+
+The model-specific cloud is equally important. A query receives four
+distances in the formal ladder, one to each support's training split, even
+though its embedded feature vector is unchanged. This lets $d_s$ respond to
+which examples the model observed without changing the ruler. A single pooled
+cloud for all supports would erase the experimental variable that the
+coordinate is meant to measure.
+
+A five-neighbor mean was preferred to one-nearest-neighbor distance because it
+is less sensitive to one accidental close sample and gives a local cloud
+summary. The neighbor count was frozen with the feature map and
+standardization. It was not tuned on $\mathsf S_0$–$\mathsf S_3$ or the
+formal shells.
+
+## Direct `spectral_k95` result {.unnumbered}
+
+The strongest overall scalar development predictor was direct
+`spectral_k95`, with mean Spearman $0.910$ across the same five methods and
+mean cross-validated $R^2$ of $0.851$. That result is intentionally retained
+as a counter-ranking: the multivariate coordinate is not presented as the
+only statistic associated with error.
+
+The direct scalar and support distance answer different questions.
+`spectral_k95` describes one state regardless of a model's training set. The
+mean-5NN coordinate compares that state with the empirical cloud used to train
+a particular model. The latter was selected for the support-ladder question
+because its reference changes appropriately with $\mathsf S_s$ while its
+feature geometry stays fixed. The scalar remains a useful diagnostic and a
+reminder that much of the observed difficulty is spectrally organized.
+
+## Development and confirmation boundary {.unnumbered}
+
+The frozen specification fixes the feature names, high-frequency cutoff,
+standardization vectors, same-family rule, neighbor count, lack of radius
+normalization, and model-specific training cloud. Formal-ladder states are
+transformed by that specification without refitting. Reliability models,
+shell-adjusted comparisons, and bootstrap intervals use the resulting
+distance, but do not alter it.
+
+Two earlier ideas were rejected from the final notation. A one-nearest-neighbor
+coordinate was retained only as a development comparator, not as the reported
+metric. A normalized score $\eta_s$, obtained by dividing distance by an
+empirical leave-one-out radius, was also retired. Radius normalization would
+introduce a support-specific scale after the common geometry had been chosen
+and could obscure direct comparison of raw means. Neither $\eta_s$ nor its
+calibration radius is used in the main report.
+
+The selection exercise makes the coordinate reproducible, but it does not
+remove model-selection optimism. The development data and methods influenced
+which candidate was chosen. The formal ladder provides a separated
+confirmation of its qualitative value, not an independent proof that the
+metric will generalize to new PDEs, unknown families, or operational data.

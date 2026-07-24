@@ -1,0 +1,137 @@
+# Discussion and limitations
+
+The experiments support one overarching distinction: learning a good local map
+and validating a reliable recursively composed map are different tasks. The
+Residual output form solves an important local parameterization problem. It
+turns a near-identity next-state task into learning an increment and produces a
+strong one-step baseline for both equations. That achievement matters; without
+it, rollout failures could be dismissed as a model that never learned the
+local dynamics. It is still only the beginning of a reliability argument.
+Repeated composition changes the input distribution, exposes small spectral
+errors to feedback, and can carry a model into states for which the one-step
+test offers no evidence. This interpretation is consistent with broader
+concerns about autoregressive neural PDE prediction
+[@mccabe2023stability; @lippe2023pderefiner], while the particular support
+mechanism and results remain specific to this study.
+
+## What the Allen–Cahn evidence separates
+
+The stable-but-wrong example makes smoothness, sampled energy direction, and
+state correctness visibly non-equivalent. Its learned field remains regular
+and its evaluated energy decreases, but the dissipation rate and state are
+wrong. Energy monotonicity is a directional scalar check on a functional; many
+different fields can satisfy it. This does not make the diagnostic useless.
+An energy increase would expose one kind of structural failure. The point is
+asymmetry: passing the check removes one warning sign but does not certify the
+trajectory.
+
+The shift analysis also separates parameter variation from initial-condition
+coverage. The original model family performs well on the tested
+$\varepsilon$ shifts yet fails on a particular random-Fourier IC shift. A
+single “OOD” aggregate would hide that difference. Distribution labels should
+therefore name the reference training support and the axis that changed.
+Likewise, an initial-condition family label is a generator fact, not a complete
+description of dynamical difficulty. The high-frequency association and frozen
+feature coordinate make the diagnosis more granular, but neither establishes a
+causal mechanism on its own.
+
+Changing the objective and changing coverage answer different questions.
+Gradient, PDE-residual, and short-rollout terms improve selected represented
+regimes, showing that objective design can matter. Their tested
+original-support variants do not repair the main IC-shift failure. Doubling
+density within unchanged support also has little effect on that target, while
+widening represented initial conditions has a large effect. The careful
+conclusion is not “physics losses do not work” or “data always beats physics.”
+It is that, for this failure and these finite sweeps, loss modifications do not
+replace missing coverage.
+
+The matched-budget ladder adds the cost side of that conclusion. Broader
+support improves outer-shell robustness by allocating examples to more
+demanding random-Fourier regimes, but a fixed dataset then samples the inner
+regime less densely. Near-support error can rise. The best support also changes
+with the target: terminal error and transient summaries do not choose the same
+outermost-shell model. A practical lesson from this benchmark is to state the
+anticipated operating distribution and error functional before choosing a
+training distribution. It is not a universal prescription to maximize breadth.
+
+The frozen empirical coordinate is useful because it turns a categorical shell
+study into a trajectory-level relation. It is comparable across support levels,
+uses each model's own observed cloud, and was selected before the formal ladder
+was analyzed. Its weakening breakpoint evidence under broader support is itself
+informative: there is no fixed distance at which all models become unreliable.
+At the same time, the coordinate is constructed from five hand-selected
+features, known synthetic-family labels, and local neighbors. It does not
+measure exact probability support and cannot be interpreted as a universal OOD
+detector, calibrated failure probability, or support boundary.
+
+## What the Cahn–Hilliard evidence separates
+
+The Cahn–Hilliard study reaches the same conceptual conclusion through a
+different mechanism. Hard projection and mean-free residual prediction control
+the discrete mean almost to machine arithmetic, so their structural effect is
+unambiguous. Their state-error effects vary across evaluations, including a
+low-$\varepsilon$ counterexample where the mean-free parameterization is worse
+than baseline. A constrained mode can be correct while the rest of the
+spectrum is wrong. Conversely, several cells show that hard enforcement and
+better state accuracy can coexist. The evidence favors reporting invariant
+error and state error together, not choosing one as a proxy for the other.
+
+This interpretation is narrower than saying that hard constraints are always
+preferable to soft ones. Projection, architectural constraints, penalties, and
+physics-informed objectives impose different biases and optimization problems
+[@valente2025projection; @liu2023ino; @li2023pino]. The present sweep compares
+specific instances. It does not establish a universal ranking among constraint
+strategies, nor does it test a Cahn–Hilliard analogue of the support ladder.
+
+## Scope and limitations
+
+The scientific scope is deliberately controlled. All experiments are
+one-dimensional and periodic, use synthetic initial-condition families on a
+128-point grid, and run for finite horizons. The family labels used for
+distance conditioning are known by construction; real observational or
+simulation pipelines may not provide them. The selected initial-condition and
+$\varepsilon$ ranges cover only the recorded benchmark, not all phase-field
+states. Results are based on a finite number of trained seeds, one selected FNO
+family, and one optimizer/training pipeline. They do not demonstrate transfer
+to other architectures, PDEs, dimensions, boundary conditions, resolutions,
+or application domains.
+
+The structural measurements are also partial. Energy increments are evaluated
+between saved states, so behavior between snapshots is unobserved. A decreasing
+discrete energy need not have the correct rate, and small discrete-mean drift
+does not measure all aspects of Cahn–Hilliard fidelity. Numerical reference
+solutions are treated as targets; the report does not quantify their
+discretization error against an analytic continuum solution.
+
+Uncertainty summaries have different meanings. The intervention figures use
+sample variation across a small set of trained seeds, not confidence
+intervals. The formal breakpoint intervals use a shell-stratified trajectory
+bootstrap after averaging three fixed trained models. They are conditional on
+those models and omit full retraining uncertainty. The breakpoint evidence
+classes are post-diagnostic descriptions, not confirmatory tests with universal
+coverage guarantees.
+
+Finally, the analysis is not a deployment validation. The empirical coordinate
+was developed on related synthetic data, depends on selected features, and was
+confirmed only within the formal generator ladder. No universal failure
+detector, universal support boundary, or operational safety threshold is
+claimed. The study does not show that the tested physics losses are generally
+ineffective, that widened support is always optimal, or that invariant
+enforcement is generally accuracy-neutral. It provides controlled evidence for
+where those statements fail in this benchmark.
+
+## Benchmark-qualified practical implications
+
+Within this scope, four working practices emerge. First, preserve one-step
+tests as a local sanity check, but add recursive state-error evaluation on
+named shifts. Second, keep structural diagnostics because they reveal real
+violations, while refusing to treat a passed diagnostic as proof of state
+correctness. Third, compare density and coverage under explicit budgets; more
+samples and broader samples answer different questions. Fourth, inspect
+reliability against an empirical coordinate only after freezing its geometry
+and recording its dependence on labels, features, and reference clouds.
+
+These are lessons from a controlled phase-field benchmark, not guarantees for
+deployment. Their main value is procedural: they make the evidence needed for
+a reliability claim explicit and prevent one favorable metric from silently
+standing in for the others.

@@ -1,0 +1,118 @@
+# Diagnosing and intervening on support mismatch
+
+The central Allen–Cahn failure could arise from at least two distinct
+limitations. The supervised objective may not sufficiently constrain spatial
+derivatives or multi-step behavior, even on represented states. Alternatively,
+the original training set may simply omit the random-Fourier regimes needed by
+the stress evaluation. The experiments distinguish those mechanisms by first
+changing the objective while holding the original training distribution fixed,
+then changing sample density or initial-condition coverage.
+
+## Local and rollout-aware objectives
+
+The gradient-loss sweep supplements state-space loss with a penalty on spatial
+derivative mismatch. This directly emphasizes interfaces and oscillatory
+content that pointwise error may underweight. The finite-weight PDE-residual
+sweep instead penalizes disagreement between the learned update and a discrete
+Allen–Cahn residual. It belongs to the broader family of physics-informed
+operator objectives that combine data with governing-equation information
+[@li2023pino]. A third intervention unrolls the learned map for short windows
+of three or five saved steps during training. It therefore targets error
+accumulation more directly than a one-step loss, but still observes only
+trajectories sampled from the original support. Combined candidates pair the
+short-rollout objective with gradient or PDE terms, or with widened coverage.
+
+These objectives are useful within represented regimes. The best observed
+short-rollout cells, for example, reduce terminal error on ID and both
+$\varepsilon$ shifts, and selected gradient or PDE-residual weights improve
+particular parameter-shift cells. The gains are not uniform: the configuration
+that is best on one evaluation is not always best on another, and some cells
+are worse than the supervised baseline. Appendix C reports the finite grids,
+three-seed summaries, and unfavorable as well as favorable outcomes. Related
+phase-field operator work has used energy- or residual-informed learning
+[@li2023phasefielddeeponet], but neither that literature nor the present finite
+sweep supports a claim that one physics term is generally best.
+
+Most importantly, none of the tested original-support objective changes
+materially removes the principal OOD-IC failure. The baseline three-seed mean
+terminal error is $0.372$. The best OOD-IC cells selected separately from the
+gradient and PDE-residual grids also round to $0.372$, while the three-step
+rollout cell is $0.373$. Combining short-rollout learning with local objectives
+can improve ID and parameter-shift errors substantially, but original-support
+combined candidates remain around $0.37$ on the IC shift. These observations
+apply only to the tested weights, unroll lengths, architecture, and training
+budget. They do not show that gradient, PDE-residual, or rollout-aware
+objectives are intrinsically ineffective; they show that these instances do
+not substitute for absent coverage.
+
+When short-rollout learning is combined with widened initial-condition
+coverage, the best observed OOD-IC candidate reaches $0.00765$. This comparison
+again points to coverage as the dominant ingredient for that failure, while
+the objective can refine performance within the represented regime. Because
+coverage and loss terms interact, the result is mechanistic evidence from a
+finite candidate grid rather than an exhaustive optimization or a causal
+decomposition.
+
+## Coverage intervention
+
+The direct coverage experiment compares three training sets. **Original 512**
+uses the original initial-condition mixture. **Same support 1024** doubles the
+trajectory count while leaving that generator support unchanged. **Widened
+512** keeps the original trajectory budget but broadens initial-condition
+ranges toward higher Fourier modes, weaker spectral decay, more interface
+pairs, and narrower localized bumps. The first comparison tests density within
+the same support; the second tests breadth at a matched count. Each condition
+is trained with three model seeds.
+
+![Terminal relative error across four Allen–Cahn evaluations for the original 512-trajectory training set, 1024 trajectories from unchanged support, and 512 trajectories from widened IC support. Colored markers are three independently trained model seeds; black diamonds are stored means and whiskers are sample SD, not confidence intervals. All facets share a logarithmic scale. Relative to Original 512 on OOD-IC, Same support 1024 reduces mean error by 4.40%, whereas Widened 512 reduces it by 97.84% (a 46.25-fold original/widened ratio); ID and parameter-shift facets retain the accompanying tradeoffs.](../results/figures/report/f2_support_intervention.png){#fig-support-intervention fig-alt="Four logarithmic panels compare terminal Allen–Cahn error for Original 512, Same support 1024, and Widened 512 on ID, high-epsilon, low-epsilon, and OOD-initial-condition evaluations. Three seed points, a mean diamond, and sample-standard-deviation whiskers are shown per condition." width=95%}
+
+@fig-support-intervention shows a sharp contrast. On OOD-IC, the mean terminal
+errors are $0.372$ for Original 512, $0.356$ for Same support 1024, and
+$0.00805$ for Widened 512. Relative to the original mean, increased density
+inside unchanged support gives a $4.40\%$ reduction, whereas widening support
+gives a $97.84\%$ reduction. The original/widened mean ratio is 46.25-fold.
+The colored points are trained-model seeds; black diamonds are their arithmetic
+means, and the whiskers are sample standard deviations across three trained
+seeds, not confidence intervals. Each seed-level OOD-IC value already
+summarizes the same 64 evaluation trajectories.
+
+The comparison is aligned in the ways needed for that interpretation. The
+equation, periodic grid, rollout metric, evaluation datasets, Residual FNO
+family, and number of trained seeds are common. Original 512 and Widened 512
+also have the same trajectory count, so their difference cannot be attributed
+to a larger nominal training budget. Same support 1024 deliberately breaks
+that count match to answer the separate density question. The experiment does
+not equalize every possible notion of information content—wider generator
+ranges may create different trajectory complexity—but it does distinguish
+sample count from declared generator coverage.
+
+The remaining facets prevent a one-sided interpretation. Same support 1024
+also improves the mean ID, high-$\varepsilon$, and low-$\varepsilon$ results
+relative to Original 512. Widened 512 is worse on ID and high $\varepsilon$,
+but slightly better than Original 512 on low $\varepsilon$. In rounded terms,
+the ID means are $0.00193$, $0.00120$, and $0.00235$, while the high-
+$\varepsilon$ means are $0.00297$, $0.00204$, and $0.00486$ in the same
+method order. The widened distribution therefore buys a large improvement on
+the difficult IC shift at a measurable near-support and parameter-shift cost.
+
+The result is **consistent with a support limitation** in the original
+Allen–Cahn benchmark. It is stronger evidence than simply observing that a
+larger dataset performs better: doubling density without changing support
+barely changes the target failure, while widening represented regimes at the
+original count changes it dramatically. It is still not proof of an abstract
+support theorem. Generator ranges alter the finite training distribution, and
+the experiment does not independently vary every notion of diversity,
+difficulty, or optimization. Work on deliberate scientific training-
+distribution placement and alternative data-efficiency strategies provides
+useful context [@guerra2025learningwhere; @chen2024dataefficient], but those
+methods were not used here and do not establish this comparison.
+
+RQ2 is therefore answered conditionally. Selected local and short-rollout
+objectives improve some represented or parameter-shift regimes but do not
+repair the central original-support OOD-IC failure in the tested grids.
+Unchanged-support density offers only a small reduction, whereas broadened
+coverage is far more effective and exposes tradeoffs. The exploratory
+Widened-512 experiment, however, changes several initial-condition families at
+once. To isolate breadth more tightly, the next section fixes the budget and
+all non-Fourier trajectories while varying only the random-Fourier generator
+domain.

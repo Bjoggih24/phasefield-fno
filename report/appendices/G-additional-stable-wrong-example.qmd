@@ -1,0 +1,21 @@
+# Appendix G — Additional stable-but-wrong example {.unnumbered #sec-app-stable-wrong}
+
+Trajectory 0 provides a milder view of the same random-Fourier OOD-IC
+mechanism as @fig-stable-wrong. It is generated from the same evaluation
+bundle and predicted by the same Allen–Cahn Residual FNO: training seed 5101,
+best checkpoint epoch 172. Its terminal relative error is $0.251$, compared
+with $0.737$ for the main example, and its maximum over saved time is $0.260$.
+
+![Milder random-Fourier OOD-IC failure for trajectory 0 from the same trained Allen–Cahn Residual FNO used in F1. Reference and prediction share a state scale, while absolute error has a separate zero-based scale. This is a same-mechanism backup example from one model, not an independent replication or confidence interval.](../results/figures/report/f1_appendix_trajectory_000.png){#fig-stable-wrong-appendix fig-alt="Five-panel Allen–Cahn trajectory-0 comparison showing reference, prediction, absolute error, relative-error history, and energy history. The field remains smooth while the predicted state dissipates differently from the reference." width=95%}
+
+Reference and prediction again remain finite and smooth-looking over the
+evaluated horizon, and both have zero measured positive saved-step energy
+increment. The prediction nevertheless dissipates too slowly and accumulates a
+visible field error. This second image is useful because the conclusion does
+not rely only on the more dramatic color pattern of trajectory 1.
+
+It is not an independent-seed replication. Trajectories 0 and 1 share one
+trained model, one OOD-IC dataset, one solver configuration, and one evaluation
+pipeline. Seed-level robustness is addressed by the separate three-model
+aggregates; this appendix only shows another deterministic trajectory from the
+same mechanism.

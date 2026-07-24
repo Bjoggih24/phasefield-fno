@@ -1,0 +1,191 @@
+# Appendix A — Numerical and implementation details {.unnumbered #sec-app-numerics}
+
+This appendix records the numerical conventions needed to interpret the saved
+maps. It is intentionally an implementation summary rather than a general
+spectral-method tutorial or a source listing.
+
+## Periodic grid and FFT convention {.unnumbered}
+
+All reported states use the one-dimensional periodic grid
+
+$$
+x_j=\frac{jL}{N},
+\qquad j=0,\ldots,N-1,
+$$
+
+with endpoint $L$ excluded. The reported domain has $L=1$ and $N=128$, so
+$\Delta x=L/N$. NumPy's complex FFT is used by the reference solvers. If
+$\widehat u_k$ denotes the transform and
+$\kappa_k=2\pi\,\mathrm{fftfreq}(N,\Delta x)$ the corresponding angular
+frequency, then the spectral derivatives are represented by
+$\widehat{u_x}=i\kappa_k\widehat u_k$ and
+$\widehat{u_{xx}}=-\kappa_k^2\widehat u_k$. The energy diagnostic applies this
+spectral first derivative and evaluates the periodic integral by a uniform
+grid sum.
+
+The solver arrays are real-valued, but one time step passes through a complex
+Fourier representation. After the inverse FFT, the real part is stored in
+64-bit floating point. For Cahn–Hilliard the zero-frequency multiplier in the
+update is one, which leaves the zero Fourier mode unchanged up to floating-
+point arithmetic.
+
+## Semi-implicit reference updates {.unnumbered}
+
+For Allen–Cahn, diffusion is implicit and the nonlinear reaction is explicit.
+With internal step $\delta t$, the implemented update is
+
+$$
+\widehat u^{\,n+1}_k
+=
+\frac{
+\mathcal F\!\left[
+u^n+\delta t\,M\left(u^n-(u^n)^3\right)
+\right]_k
+}{
+1+\delta t\,M\varepsilon^2\kappa_k^2
+}.
+$$
+
+The implicit denominator damps high frequencies while avoiding a nonlinear
+solve. It is the reference discretization used to generate the supervised
+targets; the learned FNO is not given this formula as its update rule.
+
+For Cahn–Hilliard, the fourth-order linear term is implicit and the nonlinear
+chemical-potential contribution is explicit:
+
+$$
+\widehat u^{\,n+1}_k
+=
+\frac{
+\widehat u^{\,n}_k
+-
+\delta t\,M\kappa_k^2
+\mathcal F\!\left[(u^n)^3-u^n\right]_k
+}{
+1+\delta t\,M\varepsilon^2\kappa_k^4
+}.
+$$
+
+At $\kappa_0=0$, numerator and denominator reduce to
+$\widehat u^{\,n}_0$ and one. This explains numerical conservation of the
+reference mean. It does not imply that a learned unconstrained update
+preserves that mode.
+
+The trajectory writer saves the initial state and every configured save
+interval, and also retains the final solver state if needed by the general
+save policy. In the reported configurations the interval divides the solver
+count exactly. Consequently, consecutive learning pairs have uniform
+$\Delta T$ within each dataset. Dataset time arrays, rather than assumptions
+from another equation, are the authoritative source for rollout horizons.
+
+Reference numerics are checked at several levels. Periodic derivative tests use
+known sine and cosine modes, solver tests check shapes and finite outputs, and
+Cahn–Hilliard tests verify preservation of the zero mode to numerical
+precision. Artifact hashes then protect the generated datasets used for
+training and evaluation. These checks establish consistency of the implemented
+discrete problem; they are not a convergence study in grid spacing or internal
+time step.
+
+## Data and time-scale summary {.unnumbered}
+
+The solver step and learned saved step differ by equation and must not be
+collapsed into one project-wide value.
+
+| Dataset role | Trajectories | Saved states | Internal step | Saved/model step | Final saved time |
+|:--|--:|--:|--:|--:|--:|
+| Allen–Cahn reported training | 512 | 101 | $10^{-4}$ | $10^{-3}$ | $0.1$ |
+| Allen–Cahn parameter/IC shifts | 64 each | 51 | $10^{-4}$ | $10^{-3}$ | $0.05$ |
+| Allen–Cahn formal shells | 128 each | 101 | $10^{-4}$ | $10^{-3}$ | $0.1$ |
+| Cahn–Hilliard reported training/ID | 512 | 101 | $10^{-6}$ | $2\times10^{-5}$ | $0.002$ |
+| Cahn–Hilliard parameter/IC shifts | 64 each | 51 | $10^{-6}$ | $2\times10^{-5}$ | $0.001$ |
+
+The Cahn–Hilliard structural rollouts inherit the complete time array from
+these tracked datasets: ID therefore spans 100 learned steps, while each
+shifted evaluation spans 50. The two equations' horizons should not be
+compared as if their nondimensional time scales and stiffness were
+interchangeable.
+
+Mobility is fixed at $M=1$. In the reported Allen–Cahn training data,
+$\varepsilon$ is sampled uniformly on $[0.035,0.070]$; the low and high
+parameter shifts use $[0.025,0.032]$ and $[0.073,0.090]$. In the reported
+Cahn–Hilliard data, the training range is $[0.035,0.060]$, with low and high
+shifts $[0.026,0.032]$ and $[0.063,0.075]$. The OOD-IC datasets keep
+$\varepsilon$ inside the respective training range and change generator
+domains instead.
+
+Allen–Cahn training initial conditions mix smooth-random fields,
+random-Fourier fields, multi-tanh interfaces, and localized bumps.
+Cahn–Hilliard training mixes small random perturbations, smooth-random fields,
+random-Fourier fields, and localized bumps. The original Allen–Cahn
+random-Fourier component samples minimum modes in $[1,4]$, maximum modes in
+$[8,18]$, and spectral decay in $[0.8,2.0]$. Its OOD-IC counterpart uses
+minimum modes $[10,16]$, maximum modes $[20,36]$, and decay $[0.2,1.0]$,
+alongside shifted interface and bump families. The formal ladder in Section 5
+is a distinct construction: it keeps every non-Fourier state fixed and varies
+only the random-Fourier domains listed there.
+
+Every generated dataset stores trajectories, grid, saved times, physical
+parameters, trajectory seeds, split indices, and initial-condition metadata in
+a compressed NPZ artifact. Splits are performed once at trajectory level.
+Adjacent saved pairs are formed only after selecting a split, so all time
+steps from one reference trajectory remain together.
+
+For a stored trajectory array with shape
+$(n_{\mathrm{traj}},n_{\mathrm{saved}},N)$, one-step construction takes the
+two views `trajectory[:, :-1, :]` and `trajectory[:, 1:, :]`, then flattens
+only the trajectory and time-pair axes. The spatial axis remains intact. This
+is why the model sees a batch of functions on the grid rather than a bag of
+independent points. The trajectory index, initial-condition metadata, and
+physical parameters remain available for reconstruction of rollout-level
+groups.
+
+Parameter-shift datasets reuse the equation-specific training
+initial-condition mixture and move only the $\varepsilon$ interval. IC-shift
+datasets keep $\varepsilon$ in range and change generator domains. Although
+both are called OOD relative to the original model, their construction is
+orthogonal by design. The formal shells go further by using random-Fourier
+states only, allowing the controlled support variable to be audited directly.
+
+## FNO architecture and tensor flow {.unnumbered}
+
+The reported Direct and Residual baselines use the same one-dimensional FNO
+shape. For a batch of $B$ states, the input tensor has shape
+
+$$
+(B,N,3),
+$$
+
+with channels ordered as state $u_n$, coordinate $x$, and
+$\varepsilon$ broadcast across the spatial axis. Constant mobility is omitted.
+A pointwise linear layer lifts three channels to width 64. The tensor is then
+permuted to $(B,64,N)$ for four Fourier blocks.
+
+Within each block, a real FFT acts along the spatial axis. Learned complex
+weights mix the first 24 one-sided Fourier modes across the 64 channels;
+unparameterized higher modes are zero in that spectral linear branch. A
+separate pointwise $1\times1$ convolution acts on every spatial position, and
+the two branches are added. GELU activations appear between blocks but not
+after the final Fourier block. Nonlinearities and pointwise mixing mean that
+the full network is not simply a fixed low-pass filter, even though each
+spectral linear branch parameterizes only the retained modes.
+
+After the blocks, the tensor returns to $(B,N,64)$. A pointwise projection MLP
+maps width 64 through 128 hidden channels to one scalar output channel, giving
+shape $(B,N,1)$. For Direct prediction this scalar is the next state. For
+Residual prediction it is the increment added to the current state. The
+mean-free Cahn–Hilliard variant subtracts the spatial mean of that increment
+before addition.
+
+The spectral and pointwise paths serve different roles. The learned complex
+Fourier weights provide global convolution over retained modes, while the
+$1\times1$ path mixes channels locally at every grid location. Their sum is
+carried through the network in channel-first layout and projected in
+pointwise layout. Coordinate input breaks pure translation equivariance at the
+model-input level even though the PDE and reference grid are periodic; it is
+included consistently in all reported baselines.
+
+Training uses 200 epochs as an upper limit, batch size 32 for the reported
+one-step baselines, Adam-style configured optimization with learning rate
+$3\times10^{-4}$ for Residual models, and validation-based checkpoint
+selection. These settings describe the reported implementation; they are not
+claimed to be architecture- or optimizer-optimal.
