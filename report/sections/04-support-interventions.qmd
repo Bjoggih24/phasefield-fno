@@ -1,26 +1,29 @@
 # Diagnosing and intervening on support mismatch
 
 The central Allen–Cahn failure could arise from at least two distinct
-limitations. The supervised objective may not sufficiently constrain spatial
-derivatives or multi-step behavior, even on represented states. Alternatively,
-the original training set may simply omit the random-Fourier regimes needed by
-the stress evaluation. The experiments distinguish those mechanisms by first
-changing the objective while holding the original training distribution fixed,
-then changing sample density or initial-condition coverage.
+limitations. The supervised objective may not sufficiently constrain periodic
+first differences or multi-step behavior, even on represented states.
+Alternatively, the original training set may simply omit the random-Fourier
+regimes needed by the stress evaluation. The experiments distinguish those
+mechanisms by first changing the objective while holding the original training
+distribution fixed, then changing sample density or initial-condition coverage.
 
 ## Local and rollout-aware objectives
 
-The gradient-loss sweep supplements state-space loss with a penalty on spatial
-derivative mismatch. This directly emphasizes interfaces and oscillatory
-content that pointwise error may underweight. The finite-weight PDE-residual
-sweep instead penalizes disagreement between the learned update and a discrete
-Allen–Cahn residual. It belongs to the broader family of physics-informed
-operator objectives that combine data with governing-equation information
-[@li2023pino]. A third intervention unrolls the learned map for short windows
-of three or five saved steps during training. It therefore targets error
-accumulation more directly than a one-step loss, but still observes only
-trajectories sampled from the original support. Combined candidates pair the
-short-rollout objective with gradient or PDE terms, or with widened coverage.
+The gradient-loss sweep supplements state-space MSE with a periodic
+first-difference matching term. On the fixed 128-point grid, adjacent periodic
+differences are compared without division by $\Delta x$, so the constant
+grid-spacing factor is absorbed into the configured weight. This emphasizes
+interfaces and oscillatory content that pointwise error may underweight. The
+finite-weight PDE-residual sweep instead penalizes disagreement between the
+learned update and a discrete Allen–Cahn residual. It belongs to the broader
+family of physics-informed operator objectives that combine data with
+governing-equation information [@li2023pino]. A third intervention unrolls the
+learned map for short windows of three or five saved steps during training. It
+therefore targets error accumulation more directly than a one-step loss, but
+still observes only trajectories sampled from the original support. Combined
+candidates pair the short-rollout objective with gradient or PDE terms, or
+with widened coverage.
 
 These objectives are useful within represented regimes. The best observed
 short-rollout cells, for example, reduce terminal error on ID and both
@@ -55,16 +58,16 @@ decomposition.
 
 ## Coverage intervention
 
-The direct coverage experiment compares three training sets. **Original 512**
+The direct coverage experiment compares three trajectory datasets. **Original 512**
 uses the original initial-condition mixture. **Same support 1024** doubles the
 trajectory count while leaving that generator support unchanged. **Widened
-512** keeps the original trajectory budget but broadens initial-condition
+512** keeps the original dataset budget but broadens initial-condition
 ranges toward higher Fourier modes, weaker spectral decay, more interface
 pairs, and narrower localized bumps. The first comparison tests density within
 the same support; the second tests breadth at a matched count. Each condition
-is trained with three model seeds.
+trains three model seeds using its training split.
 
-![Terminal relative error across four Allen–Cahn evaluations for the original 512-trajectory training set, 1024 trajectories from unchanged support, and 512 trajectories from widened IC support. Colored markers are three independently trained model seeds; black diamonds are stored means and whiskers are sample SD, not confidence intervals. All facets share a logarithmic scale. Relative to Original 512 on OOD-IC, Same support 1024 reduces mean error by 4.40%, whereas Widened 512 reduces it by 97.84% (a 46.25-fold original/widened ratio); ID and parameter-shift facets retain the accompanying tradeoffs.](../results/figures/report/f2_support_intervention.png){#fig-support-intervention fig-alt="Four logarithmic panels compare terminal Allen–Cahn error for Original 512, Same support 1024, and Widened 512 on ID, high-epsilon, low-epsilon, and OOD-initial-condition evaluations. Three seed points, a mean diamond, and sample-standard-deviation whiskers are shown per condition." width=95%}
+![Terminal relative error across four Allen–Cahn evaluations for the original 512-trajectory dataset, a 1024-trajectory dataset from unchanged support, and a 512-trajectory dataset from widened IC support. Colored markers are three independently trained model seeds; black diamonds are stored means and whiskers are sample SD, not confidence intervals. All facets share a logarithmic scale. Relative to Original 512 on OOD-IC, Same support 1024 reduces mean error by 4.40%, whereas Widened 512 reduces it by 97.84% (a 46.25-fold original/widened ratio); ID and parameter-shift facets retain the accompanying tradeoffs.](../results/figures/report/f2_support_intervention.png){#fig-support-intervention fig-alt="Four logarithmic panels compare terminal Allen–Cahn error for Original 512, Same support 1024, and Widened 512 on ID, high-epsilon, low-epsilon, and OOD-initial-condition evaluations. Three seed points, a mean diamond, and sample-standard-deviation whiskers are shown per condition." width=95%}
 
 @fig-support-intervention shows a sharp contrast. On OOD-IC, the mean terminal
 errors are $0.372$ for Original 512, $0.356$ for Same support 1024, and
@@ -80,7 +83,7 @@ The comparison is aligned in the ways needed for that interpretation. The
 equation, periodic grid, rollout metric, evaluation datasets, Residual FNO
 family, and number of trained seeds are common. Original 512 and Widened 512
 also have the same trajectory count, so their difference cannot be attributed
-to a larger nominal training budget. Same support 1024 deliberately breaks
+to a larger nominal dataset budget. Same support 1024 deliberately breaks
 that count match to answer the separate density question. The experiment does
 not equalize every possible notion of information content—wider generator
 ranges may create different trajectory complexity—but it does distinguish

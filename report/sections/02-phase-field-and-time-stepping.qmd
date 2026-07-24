@@ -127,7 +127,7 @@ linear term implicitly and the nonlinear term explicitly; its zero Fourier
 mode is unchanged. Full update formulas and dataset ranges appear in
 Appendix A.
 
-Each reported training dataset contains 512 trajectories on a 128-point
+Each reported dataset contains 512 trajectories on a 128-point
 periodic grid. The fixed trajectory-level split produces 358 training, 76
 validation, and 78 test trajectories. Splitting by trajectory prevents
 neighboring states from the same simulation from appearing on both sides of a
@@ -178,12 +178,13 @@ $\widehat u_{n+1}=u_n$ can already be competitive because the reference map is
 close to the identity. Residual prediction embeds that identity component and
 asks the FNO to learn the increment. It does not provide a ResNet-style
 stability guarantee; it is an output parameterization. Models are trained on
-state-space mean squared error,
+state-space mean squared error. For the single output channel used in the
+reported models,
 
 $$
 \mathcal L_{\mathrm{data}}
 =
-\frac1B\sum_{i=1}^{B}
+\frac{1}{BN}\sum_{i=1}^{B}
 \left\lVert
 \widehat\Phi_\theta(u_n^{(i)};\varepsilon^{(i)})
 -
@@ -191,11 +192,12 @@ u_{n+1}^{(i)}
 \right\rVert_2^2 .
 $$
 
-The loss is evaluated on the reconstructed next state in both output modes,
-so the Direct/Residual comparison changes the parameterization rather than the
-reported target. Validation loss selects `best_model.pt`, which is reloaded
-for the held-out test calculation; `last_model.pt` is retained separately and
-is not substituted into the main baseline comparison.
+The ordinary mean reduction averages squared error over the batch and all $N$
+spatial entries. Both Direct and Residual evaluate the reconstructed next
+state, so the parameterization changes but the reported target does not. This
+normalization clarification does not alter any training run. Validation loss
+selects and reloads `best_model.pt` for the held-out test calculation;
+`last_model.pt` is retained separately.
 
 | Equation | Persistence | Direct FNO, best epoch | Residual FNO, best epoch |
 |:--|--:|--:|--:|

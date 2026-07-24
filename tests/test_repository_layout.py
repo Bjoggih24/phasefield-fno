@@ -70,7 +70,7 @@ FROZEN_REPORT_SOURCE_PATHS = (
     "report/styles.css",
 )
 FROZEN_REPORT_SOURCE_SHA256 = (
-    "ae675a447b461ce2fa64d78b03357030ab18891863e41a56a04e5fd225b91924"
+    "5be2321f2baa494b30adce04d44593ff602e38c5e703aff247ba6c9c184ff632"
 )
 
 
@@ -232,7 +232,7 @@ def test_completed_study_plans_remain_complete() -> None:
         assert plan and all(item["complete"] for item in plan)
 
 
-def test_report_sources_match_frozen_first_draft() -> None:
+def test_report_sources_match_frozen_technical_correction() -> None:
     output = subprocess.check_output(
         ["git", "ls-files", "--cached", "--others", "--exclude-standard", "report"],
         cwd=REPO_ROOT,
@@ -270,7 +270,7 @@ def test_report_sources_match_frozen_first_draft() -> None:
 
     observed_digest = _combined_report_source_sha256(FROZEN_REPORT_SOURCE_PATHS)
     assert observed_digest == FROZEN_REPORT_SOURCE_SHA256, (
-        "Frozen first-draft report sources changed:\n"
+        "Frozen technical-correction report sources changed:\n"
         f"paths={FROZEN_REPORT_SOURCE_PATHS!r}\n"
         f"expected_sha256={FROZEN_REPORT_SOURCE_SHA256}\n"
         f"observed_sha256={observed_digest}"

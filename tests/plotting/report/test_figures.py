@@ -378,6 +378,8 @@ def test_panel_titles_and_f3_f5_explanatory_contracts() -> None:
         text.get_text() == "★ lowest mean error within each shell and target"
         for text in f3.figure.texts
     )
+    assert f3.selectors["dataset_trajectory_budget_per_support"] == 512
+    assert "training_budget_per_support" not in f3.selectors
     assert all(not axis.lines for axis in f5.figure.axes[:4])
     assert any(axis.lines for axis in f5.figure.axes[4:8])
     assert all(

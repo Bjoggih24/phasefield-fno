@@ -91,6 +91,7 @@ Finally, F1 uses only the reported Allen–Cahn seed-5101 checkpoint. Its
 64-trajectory panel is a distribution of initial conditions for one trained
 model, not the three-seed sensitivity table above. F2 and F5 instead show
 individual trained-seed points and summarize them with sample SD. The formal
-support ladder averages three model seeds at the trajectory level before
-forming shell means. These aggregation orders are deliberately different and
-are stated again where each figure is interpreted.
+support ladder calculates each scalar rollout metric by model seed and
+trajectory, averages that scalar across the three seeds for each trajectory,
+and only then forms shell means. These aggregation orders are deliberately
+different and are stated again where each figure is interpreted.

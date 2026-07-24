@@ -18,13 +18,16 @@ do not define one model chosen before all evaluations or a universal optimum.
 
 ## Gradient matching {.unnumbered}
 
-The gradient objective augments state MSE with spatial-derivative mismatch.
-The selected weight is $0.1$ for ID and OOD IC and $10$ for both
-$\varepsilon$ shifts. Relative to the baseline mean, the best low-
-$\varepsilon$ cell improves by $20.27\%$, while the OOD-IC change is only
-$0.14\%$. This pattern supports a limited conclusion: emphasizing gradients
-can refine some parameter-shift behavior, but the tested weights do not supply
-the missing random-Fourier coverage.
+The gradient objective augments state MSE with a periodic first-difference
+matching term. On the fixed 128-point grid, adjacent periodic differences are
+compared without division by $\Delta x$, so the constant grid-spacing factor
+is absorbed into the configured weight. The selected weight is $0.1$ for ID
+and OOD IC and $10$ for both $\varepsilon$ shifts. Relative to the baseline
+mean, the best low-$\varepsilon$ cell improves by $20.27\%$, while the OOD-IC
+change is only $0.14\%$. This pattern supports a limited conclusion:
+emphasizing adjacent periodic differences can refine some parameter-shift
+behavior, but the tested weights do not supply the missing random-Fourier
+coverage.
 
 ## PDE-residual weighting {.unnumbered}
 

@@ -118,18 +118,21 @@ def build(inputs: SupportMatrices, *, variant: str = "selected") -> FigureBuild:
             "supports": list(SUPPORT_LEVELS),
             "shells": list(SHELLS),
             "targets": [name for name, _ in matrices],
-            "training_budget_per_support": 512,
+            "dataset_trajectory_budget_per_support": 512,
             "trajectories_per_cell": 128,
             "trained_model_seeds": 3,
             "intervention": "random_fourier_support_only",
         },
-        aggregation="stored mean across trajectories after averaging three model seeds",
+        aggregation=(
+            "for each trajectory, scalar rollout metrics are averaged across "
+            "three model seeds; each cell then averages 128 trajectory metrics"
+        ),
         uncertainty="not shown; each cell is a frozen mean",
         scale="one shared LogNorm across all three heatmaps",
         variant=variant,
         qualifications=(
-            "Cells are trajectory means after averaging three fixed model "
-            "seeds; no cell CI is shown.",
+            "No predicted fields are ensemble-averaged; each cell averages "
+            "seed-mean scalar metrics over 128 trajectories, with no cell CI.",
             "Best support is target- and shell-specific; shell labels are "
             "not equal distance intervals.",
         ),

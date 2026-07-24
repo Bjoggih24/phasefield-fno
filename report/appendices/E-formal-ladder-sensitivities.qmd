@@ -3,13 +3,13 @@
 ## Design audit {.unnumbered}
 
 The formal ladder is a paired construction at the dataset level. Every support
-contains 512 trajectories with the same 358/76/78 split and the same family
-counts. All 361 non-Fourier trajectories—70 localized bumps, 115 multi-tanh
-interfaces, and 176 smooth-random fields—are identical across supports. The
-remaining 151 trajectories are random-Fourier fields sampled from the
-support-specific domains in Section 5. This differs from simply generating
-four independent mixtures: it removes non-Fourier realization noise from
-support comparisons.
+dataset contains 512 trajectories with the same 358/76/78 split and the same
+family counts. All 361 non-Fourier trajectories—70 localized bumps, 115
+multi-tanh interfaces, and 176 smooth-random fields—are identical across
+supports. The remaining 151 trajectories are random-Fourier fields sampled
+from the support-specific domains in Section 5. This differs from simply
+generating four independent mixtures: it removes non-Fourier realization
+noise from support comparisons.
 
 Each of the five evaluation shells contains 128 random-Fourier trajectories
 and is reused across all four support levels and three trained model seeds.
@@ -19,10 +19,11 @@ claim equal increments of the empirical coordinate.
 
 ## Accuracy matrices {.unnumbered}
 
-The entries below are means across 128 trajectories after averaging three
-trained models for each trajectory. The public CSVs under
-`results/support_geometry/allen_cahn/support_ladder/rollouts/` retain the
-full machine precision and seed-level summaries.
+For each trajectory, every scalar rollout metric is calculated separately for
+each trained-model seed and then averaged across the three seeds. The entries
+below average those seed-mean trajectory metrics over the 128 trajectories.
+The tracked support-ladder rollout CSVs retain full machine precision and
+seed-level summaries.
 
 **Terminal relative $L^2$.**
 
@@ -105,12 +106,12 @@ terminal location is assigned to $\mathsf S_2$, and the linear-preferred
 $\mathsf S_3$ terminal relation has no knee.
 
 For each reportable fit, 1,000 bootstrap replicates resample trajectories
-within shell strata. Model-seed predictions have already been averaged before
-resampling, preserving the paired shell design but conditioning on three fixed
-trained models. The intervals therefore reflect trajectory composition under
-those models. A full uncertainty analysis would retrain models within the
-resampling loop or sample many more independently trained models; neither was
-performed.
+within shell strata. Each trajectory's scalar rollout metric has already been
+averaged across the three model seeds before resampling, preserving the paired
+shell design but conditioning on three fixed trained models. The intervals
+therefore reflect trajectory composition under those models. A full
+uncertainty analysis would retrain models within the resampling loop or sample
+many more independently trained models; neither was performed.
 
 The sensitivity analysis reinforces the central qualification. Empirical
 distance is informative, especially for narrow supports and for time-aggregated

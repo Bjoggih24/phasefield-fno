@@ -2,7 +2,7 @@
 
 The exploratory intervention changes several initial-condition families, so it
 cannot by itself isolate which widening matters. The formal Allen–Cahn ladder
-uses a stricter construction. Four training datasets share one trajectory
+uses a stricter construction. Four support datasets share one trajectory
 budget and one split, and all non-Fourier initial conditions are held
 byte-identical. Only the random-Fourier generator domain changes. This makes
 the ladder a controlled test of where training examples are placed under fixed
@@ -22,13 +22,14 @@ declared random-Fourier domains are:
 | $\mathsf S_2$ | $[1,10]$ | $[8,30]$ | $[0.4,2.0]$ |
 | $\mathsf S_3$ | $[1,16]$ | $[8,36]$ | $[0.2,2.0]$ |
 
-Every support contains 512 trajectories with a 358/76/78
-train/validation/test split. Family counts are fixed at 70 localized-bump, 115
-multi-tanh, 151 random-Fourier, and 176 smooth-random trajectories. The
-audited maximum absolute difference between corresponding non-Fourier
-trajectories and $\mathsf S_0$ is zero; breadth changes only through the
-random-Fourier component. Each support trains three Residual FNOs with the same
-model family and selection procedure.
+Every support dataset contains 512 trajectories with a 358/76/78
+train/validation/test split. Only the training split is used to fit each model.
+Family counts are fixed at 70 localized-bump, 115 multi-tanh, 151
+random-Fourier, and 176 smooth-random trajectories. The audited maximum
+absolute difference between corresponding non-Fourier trajectories and
+$\mathsf S_0$ is zero; breadth changes only through the random-Fourier
+component. Each support trains three Residual FNOs with the same model family
+and selection procedure.
 
 Evaluation uses five frozen random-Fourier shells
 $\mathsf A_0$–$\mathsf A_4$, ordered by increasingly demanding generator
@@ -41,12 +42,15 @@ contextual comparators: their tasks, adaptation assumptions, and target
 information differ from this frozen synthetic ladder [@setinek2025simshift].
 That work is a preprint submitted to, not an accepted paper at, ICLR 2026.
 
-![Matched-budget Allen–Cahn support ladder. Rows are training supports $\mathsf S_0$–$\mathsf S_3$ and columns are increasingly demanding random-Fourier evaluation shells $\mathsf A_0$–$\mathsf A_4$. Every support contains 512 training trajectories, every shell contains 128 evaluation trajectories, and each cell averages trajectory errors after averaging three trained models; only random-Fourier training support changes. Panels show terminal, saved-time mean, and maximum relative error on one common logarithmic color scale. Stars mark the lowest mean separately for each shell and target. $\mathsf S_2$ is not universally optimal: $\mathsf S_3$ is best on $\mathsf A_4$ for $e_{\rm mean}$ and $e_{\max}$.](../results/figures/report/f3_support_ladder.png){#fig-support-ladder fig-alt="Three four-by-five heatmaps show terminal, time-mean, and maximum Allen–Cahn relative errors for training supports S0 through S3 against evaluation shells A0 through A4. Stars mark per-column minima, showing S1 best on inner shells, S2 on outer terminal error, and S3 on the outermost shell for time-mean and maximum error." width=100%}
+![Matched-budget Allen–Cahn support ladder. Rows are training supports $\mathsf S_0$–$\mathsf S_3$ and columns are increasingly demanding random-Fourier evaluation shells $\mathsf A_0$–$\mathsf A_4$. Every support dataset contains 512 trajectories with the same 358/76/78 train/validation/test split, and every shell contains 128 evaluation trajectories. For each trajectory, the scalar rollout error is averaged across the three trained-model seeds; the resulting seed-mean trajectory errors are then averaged over the 128 trajectories in the shell. Only random-Fourier training support changes. Panels show terminal, saved-time mean, and maximum relative error on one common logarithmic color scale. Stars mark the lowest mean separately for each shell and target. $\mathsf S_2$ is not universally optimal: $\mathsf S_3$ is best on $\mathsf A_4$ for $e_{\rm mean}$ and $e_{\max}$.](../results/figures/report/f3_support_ladder.png){#fig-support-ladder fig-alt="Three four-by-five heatmaps show terminal, time-mean, and maximum Allen–Cahn relative errors for training supports S0 through S3 against evaluation shells A0 through A4. Stars mark per-column minima, showing S1 best on inner shells, S2 on outer terminal error, and S3 on the outermost shell for time-mean and maximum error." width=100%}
 
-Each cell in @fig-support-ladder first averages the three model predictions for
-a trajectory and then averages across the 128 shell trajectories. The figure
-therefore shows frozen means, not cell confidence intervals. One common
-logarithmic color scale makes absolute changes comparable across panels.
+For each trajectory in @fig-support-ladder, the scalar rollout metric is first
+calculated separately for each trained-model seed and then averaged across the
+three seeds. Each cell averages those seed-mean scalar metrics over the 128
+shell trajectories. The predicted fields are not averaged into an ensemble
+field before error is calculated. The figure therefore shows frozen means, not
+cell confidence intervals. One common logarithmic color scale makes absolute
+changes comparable across panels.
 
 The terminal panel has a clear crossover: $\mathsf S_1$ is best on the two
 inner shells $\mathsf A_0$–$\mathsf A_1$, whereas $\mathsf S_2$ is best on
@@ -162,14 +166,15 @@ safety threshold. Conventional capacity and generalization bounds for FNOs
 address a different theoretical question [@kim2024rademacher]; they do not
 turn this local coordinate into a guarantee.
 
-![Terminal Allen–Cahn rollout error against the frozen same-family mean-5NN distance in a standardized five-feature IC space. Each point is one evaluation trajectory after averaging predictions from three trained models; color and marker identify the random-Fourier shell. Curves are stored shell-adjusted relations evaluated without refitting. $\mathsf S_0$ has a reportable flattening knee and $\mathsf S_1$ a qualified knee, with shaded shell-stratified trajectory-bootstrap intervals; $\mathsf S_2$ has no reportable breakpoint and $\mathsf S_3$ uses its frozen linear relation with no breakpoint. The intervals are conditional on the three trained models and do not represent retraining uncertainty. The distance is an empirical coordinate to observed training examples, not exact distributional support or a deployment threshold.](../results/figures/report/f4_reliability.png){#fig-reliability fig-alt="Four log-log panels plot terminal Allen–Cahn error against the frozen same-family five-neighbor distance for supports S0 through S3. S0 and S1 have fitted flattening relations with breakpoint uncertainty bands, S2 shows raw points without a reportable breakpoint, and S3 shows a selected linear relation." width=100%}
+![Terminal Allen–Cahn rollout error against the frozen same-family mean-5NN distance in a standardized five-feature IC space. Each point represents one evaluation trajectory, with terminal relative error averaged across the three trained-model seeds; color and marker identify the random-Fourier shell. Curves are stored shell-adjusted relations evaluated without refitting. $\mathsf S_0$ has a reportable flattening knee and $\mathsf S_1$ a qualified knee, with shaded shell-stratified trajectory-bootstrap intervals; $\mathsf S_2$ has no reportable breakpoint and $\mathsf S_3$ uses its frozen linear relation with no breakpoint. The intervals are conditional on the three trained models and do not represent retraining uncertainty. The distance is an empirical coordinate to observed training examples, not exact distributional support or a deployment threshold.](../results/figures/report/f4_reliability.png){#fig-reliability fig-alt="Four log-log panels plot terminal Allen–Cahn error against the frozen same-family five-neighbor distance for supports S0 through S3. S0 and S1 have fitted flattening relations with breakpoint uncertainty bands, S2 shows raw points without a reportable breakpoint, and S3 shows a selected linear relation." width=100%}
 
-@fig-reliability plots one point per evaluation trajectory after averaging the
-three trained models. Shell color remains visible because pooled
-distance–error association can partly reflect shell difficulty. The stored
-formal comparisons therefore include shell terms, and the curves shown are
-the frozen shell-adjusted relations rather than fresh fits to the rendered
-figure.
+@fig-reliability plots one point per evaluation trajectory. Its y-coordinate is
+the terminal relative-error scalar averaged across the three trained-model
+seeds; no ensemble-mean predicted field is formed. Shell color remains visible
+because pooled distance–error association can partly reflect shell difficulty.
+The stored formal comparisons therefore include shell terms, and the curves
+shown are the frozen shell-adjusted relations rather than fresh fits to the
+rendered figure.
 
 The development/confirmation split limits, but does not eliminate, adaptive
 analysis. Feature definitions, standardization, family conditioning, and the
@@ -199,12 +204,12 @@ it means the selected evidence does not support a defensible flattening
 threshold for that support-target pair.
 
 Breakpoint uncertainty is estimated with 1,000 shell-stratified trajectory-
-bootstrap replicates after the three model seeds have already been averaged.
-The intervals are therefore conditional on those three trained models. They
-describe trajectory sampling under the frozen models, not the uncertainty that
-would arise from retraining a population of neural operators. Appendix E
-compares pooled and shell-adjusted fits and retains the time-mean and maximum
-targets.
+bootstrap replicates after each trajectory's scalar metric has been averaged
+across the three model seeds. The intervals are therefore conditional on those
+three trained models. They describe trajectory sampling under the frozen
+models, not the uncertainty that would arise from retraining a population of
+neural operators. Appendix E compares pooled and shell-adjusted fits and
+retains the time-mean and maximum targets.
 
 Together, @fig-support-ladder and @fig-reliability answer RQ3. Under a matched
 budget, breadth reallocates accuracy across shells and across definitions of

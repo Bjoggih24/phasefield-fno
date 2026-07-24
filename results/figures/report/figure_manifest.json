@@ -359,7 +359,7 @@
       "warnings": []
     },
     {
-      "aggregation": "stored mean across trajectories after averaging three model seeds",
+      "aggregation": "for each trajectory, scalar rollout metrics are averaged across three model seeds; each cell then averages 128 trajectory metrics",
       "asset_id": "f3_support_ladder",
       "asset_version": "1",
       "code_sources": [
@@ -373,7 +373,7 @@
         },
         {
           "path": "src/phaseops/plotting/report/figure_3_support_ladder.py",
-          "sha256": "92024aedbfdfac24ce9d7c84bd176f6014c780aef646d588534e83e6a877ea93"
+          "sha256": "5dad3d2a340a84ad002f3615d9790796ee49c3dbc220e156e9c449385a357b13"
         },
         {
           "path": "src/phaseops/plotting/report/labels.py",
@@ -396,7 +396,7 @@
           "sha256": "321e5030132ea16d9ef9e92b8554155f63fac061c573551f9b6b156689b7970a"
         }
       ],
-      "command": ".venv/bin/python scripts/build_report_assets.py --asset all --variant selected --strict-f0",
+      "command": ".venv/bin/python scripts/build_report_assets.py --asset f3 --variant selected",
       "dimensions_inches": [
         6.5,
         2.55
@@ -418,11 +418,12 @@
         }
       ],
       "qualifications": [
-        "Cells are trajectory means after averaging three fixed model seeds; no cell CI is shown.",
+        "No predicted fields are ensemble-averaged; each cell averages seed-mean scalar metrics over 128 trajectories, with no cell CI.",
         "Best support is target- and shell-specific; shell labels are not equal distance intervals."
       ],
       "scale": "one shared LogNorm across all three heatmaps",
       "selectors": {
+        "dataset_trajectory_budget_per_support": 512,
         "intervention": "random_fourier_support_only",
         "shells": [
           "a0",
@@ -443,7 +444,6 @@
           "max_over_time_error"
         ],
         "trained_model_seeds": 3,
-        "training_budget_per_support": 512,
         "trajectories_per_cell": 128
       },
       "sources": [
@@ -666,14 +666,14 @@
       "warnings": []
     }
   ],
-  "build_head_commit": "b934ba3a1f09585f01d43871f9164795d420b6c1",
+  "build_head_commit": "19266f82f9841eea6eca64362280f771e452221e",
   "command_scope": "rendering only; model inference is a separate explicit CLI",
   "external_tools": {
     "latexmk": "Latexmk, John Collins, 31 Jan. 2024. Version 4.83",
     "pdflatex": "pdfTeX 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian)",
     "pdftocairo": "pdftocairo version 24.02.0"
   },
-  "git_commit": "b934ba3a1f09585f01d43871f9164795d420b6c1",
+  "git_commit": "19266f82f9841eea6eca64362280f771e452221e",
   "schema_version": "1.1",
   "versions": {
     "matplotlib": "3.10.9",

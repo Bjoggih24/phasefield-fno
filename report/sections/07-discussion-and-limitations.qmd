@@ -106,8 +106,9 @@ discretization error against an analytic continuum solution.
 Uncertainty summaries have different meanings. The intervention figures use
 sample variation across a small set of trained seeds, not confidence
 intervals. The formal breakpoint intervals use a shell-stratified trajectory
-bootstrap after averaging three fixed trained models. They are conditional on
-those models and omit full retraining uncertainty. The breakpoint evidence
+bootstrap after averaging each trajectory's scalar metric across three fixed
+trained models. They are conditional on those models and omit full retraining
+uncertainty. The breakpoint evidence
 classes are post-diagnostic descriptions, not confirmatory tests with universal
 coverage guarantees.
 
