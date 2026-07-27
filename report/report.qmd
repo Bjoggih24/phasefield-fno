@@ -21,29 +21,28 @@ execute:
 # Abstract {.unnumbered}
 
 ::: {.abstract}
-Neural PDE surrogates are often trained locally and used recursively, so a
-small one-step error need not imply a reliable trajectory. We study this gap
-for Fourier Neural Operator time-steppers on controlled one-dimensional,
-periodic Allen–Cahn and Cahn–Hilliard benchmarks. Residual prediction provides
-a strong local baseline, yet an Allen–Cahn rollout can remain finite,
-smooth-looking, and energy-decreasing at every saved step while evolving
-toward the wrong state. The failure concentrates in an initial-condition shift
-with high-frequency random-Fourier states. Increasing the number of training
-trajectories inside unchanged initial-condition support barely changes this
-failure, whereas a matched-size widened-support intervention reduces its mean
-terminal error by 97.84%. A separate fixed-budget support ladder shows the
-corresponding cost: broader training support improves outer-shell robustness
-but can sacrifice accuracy near the original support, and the best breadth
-depends on whether terminal, time-mean, or maximum rollout error is targeted. A
-development-frozen, family-conditioned empirical distance organizes failure
-well for narrow supports, but its breakpoint evidence weakens as support
-broadens and does not define a universal boundary. For Cahn–Hilliard, hard
-discrete-mean enforcement suppresses drift to floating-point scale without
-uniformly improving state error. Within these finite-grid, finite-horizon
-benchmarks, reliable evaluation therefore requires local error,
-autoregressive state error, structural diagnostics, and controlled support
-shifts to be examined jointly rather than treated as interchangeable
-certificates.
+Neural PDE surrogates are often trained as one-step predictors and then applied autoregressively.
+A small one-step error does not guarantee an accurate
+rollout. We study this problem using Fourier Neural Operator time-steppers for
+controlled one-dimensional periodic Allen–Cahn and Cahn–Hilliard benchmarks.
+Residual prediction gives a strong one-step baseline. In the Allen–Cahn case, however, 
+some rollouts remain bounded over the evaluated horizon, look smooth, and even show decreasing energy at every saved 
+step, while still moving toward the wrong state. The largest errors occur
+under an initial-condition shift involving high-frequency random-Fourier
+states. Adding more training trajectories from the same support has little
+effect, while widening the support at the same dataset size reduces the mean
+terminal error by 97.84%. A separate fixed-budget study shows the tradeoff:
+broader support improves robustness on more distant evaluation shells but can
+reduce accuracy near the original support. The best training breadth also
+depends on whether terminal, time-mean, or maximum rollout error is used. A
+family-conditioned distance from the training data, fixed before the
+support-ladder analysis, organizes error well for narrow supports. Its
+breakpoint evidence weakens as support broadens, so it does not define a
+universal reliability boundary. For Cahn–Hilliard, hard preservation of the
+discrete mean reduces drift to floating-point scale without consistently
+improving state accuracy. These finite-grid, finite-horizon results show that
+one-step error, rollout error, structural diagnostics, and controlled support
+shifts should be evaluated together. No single measure can replace the others.
 :::
 
 {{< include sections/01-introduction.qmd >}}
