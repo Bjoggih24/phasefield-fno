@@ -170,7 +170,7 @@
         },
         {
           "path": "src/phaseops/plotting/report/figure_1_stable_wrong.py",
-          "sha256": "f7934ff818232ec73879487bfa9995bf262981df3d2b4cbba88a27507a40094a"
+          "sha256": "72c2d74b08fb11bea71b53e1add8afca4eef041cd79dd042dc52684321a53084"
         },
         {
           "path": "src/phaseops/plotting/report/labels.py",
@@ -193,7 +193,7 @@
           "sha256": "321e5030132ea16d9ef9e92b8554155f63fac061c573551f9b6b156689b7970a"
         }
       ],
-      "command": ".venv/bin/python scripts/build_report_assets.py --asset all --variant selected --strict-f0",
+      "command": ".venv/bin/python scripts/build_report_assets.py --asset f1 --variant selected",
       "dimensions_inches": [
         6.5,
         5.25
@@ -203,15 +203,15 @@
       "outputs": [
         {
           "path": "results/figures/report/f1_stable_wrong.pdf",
-          "sha256": "dadf636bc0e16d13cf169572a503ab216966997e91c00c5d050a2c110aa2a02d"
+          "sha256": "0a3cd26c72cc83d5351ec8520700c9f3295704e691a64c345c0263c0982f1abf"
         },
         {
           "path": "results/figures/report/f1_stable_wrong.png",
-          "sha256": "f1b29ddfa0e5e5e1a3541529f1144c9f5b75f3a795564e1e1528104302ac9676"
+          "sha256": "05fb5bfbe0a373c4c3fdaf8f244ad2e9b0417ca061d908a8685064d8f29ff3bb"
         },
         {
           "path": "results/figures/report/f1_stable_wrong.svg",
-          "sha256": "387e3d8cedbb34ba983fc445784346a51eff82cae3e5cad1c5c9d32a06fb5222"
+          "sha256": "ce026a98c617aef028cfb186a0407bee64d96d8890d994c029bde4b60cce0b88"
         }
       ],
       "qualifications": [
@@ -666,14 +666,14 @@
       "warnings": []
     }
   ],
-  "build_head_commit": "19266f82f9841eea6eca64362280f771e452221e",
+  "build_head_commit": "41ac0287171a1ec405e7d20a4ea640109e866897",
   "command_scope": "rendering only; model inference is a separate explicit CLI",
   "external_tools": {
     "latexmk": "Latexmk, John Collins, 31 Jan. 2024. Version 4.83",
     "pdflatex": "pdfTeX 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian)",
     "pdftocairo": "pdftocairo version 24.02.0"
   },
-  "git_commit": "19266f82f9841eea6eca64362280f771e452221e",
+  "git_commit": "41ac0287171a1ec405e7d20a4ea640109e866897",
   "schema_version": "1.1",
   "versions": {
     "matplotlib": "3.10.9",

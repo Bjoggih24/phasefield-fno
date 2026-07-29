@@ -132,8 +132,6 @@ def build(inputs: F1Inputs) -> FigureBuild:
         axes[3].set_ylabel("relative L2 error")
         axes[3].grid(axis="y", color=COLORS["grid"], linewidth=0.5)
 
-        # Free-energy history. Direct line labels are cleaner than an
-        # in-panel legend for this compact report figure.
         axes[4].plot(
             arrays["t"],
             arrays["reference_energy"],
@@ -156,8 +154,6 @@ def build(inputs: F1Inputs) -> FigureBuild:
         axes[4].set_ylabel(r"$E_\varepsilon[u]$")
         axes[4].grid(axis="y", color=COLORS["grid"], linewidth=0.5)
 
-        # Label the curves directly at their final saved values. The negative
-        # horizontal offset keeps both labels inside the right-hand boundary.
         direct_label_box = {
             "facecolor": "white",
             "edgecolor": "none",
@@ -211,9 +207,9 @@ def build(inputs: F1Inputs) -> FigureBuild:
             transform=axes[4].transAxes,
             ha="left",
             va="bottom",
-            fontsize=5,
+            fontsize=5.5,
             linespacing=1.05,
-            color=COLORS["red"],
+            color=COLORS["muted"],
             bbox={
                 "facecolor": "white",
                 "edgecolor": "none",
@@ -244,7 +240,7 @@ def build(inputs: F1Inputs) -> FigureBuild:
             axes[5].scatter(
                 row["model_relative_l2_final"],
                 y_positions[str(row["ic_kind"])],
-                s=30 if index == 0 else 45,
+                s=45 if index == 0 else 60,
                 color=color,
                 marker=marker,
                 edgecolor="white",
@@ -277,15 +273,15 @@ def build(inputs: F1Inputs) -> FigureBuild:
             gid="f1-bundle-maximum",
         )
         axes[5].annotate(
-            f"max {int(worst['trajectory_index'])}",
+            f"max : {int(worst['trajectory_index'])}",
             (
                 float(worst["model_relative_l2_final"]),
                 y_positions[str(worst["ic_kind"])],
             ),
-            xytext=(8.9, -9),
+            xytext=(15, -10),
             textcoords="offset points",
             ha="right",
-            fontsize=4.5,
+            fontsize=5.5,
             color=COLORS["blue"],
         )
         axes[5].set_xscale("log")
