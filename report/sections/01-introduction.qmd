@@ -94,16 +94,14 @@ phase-field equations. Second, it documents an illustrative Allen–Cahn rollout
 that is operationally stable by the narrow definition above but develops large
 state error. Third, it compares gradient, PDE-residual, short-rollout, and
 combined objectives with two data interventions: adding more trajectories from
-the same initial-condition support and widening that support. Fourth, it
-constructs a fixed-size support ladder in which only the random-Fourier
-generator domain changes. Fifth, it applies a family-conditioned empirical
-distance, fixed before the support-ladder analysis, to study how rollout error
-varies with training support, evaluation shell, and the chosen error target.
-Sixth, it separates invariant enforcement from state prediction in a dedicated
-Cahn–Hilliard study. Finally, the numerical claims, figures, compact tables,
-and their source hashes are tied to a reproducible evidence and asset
-provenance chain. This last contribution is about auditability, not a new
-scientific result.
+the same initial-condition support and widening that support. Fourth, constructs 
+a fixed-size support ladder in which only the random-Fourier sampling range changes. 
+Fifth,  it applies a family-conditioned empirical distance, fixed before the 
+support-ladder analysis, to study how rollout error varies with training support, 
+evaluation shell, and the chosen error target. Sixth, it separates invariant 
+enforcement from state prediction in a dedicated Cahn–Hilliard study. The report also 
+links its numerical claims, figures, and compact tables to the underlying artifacts 
+and source hashes for reproducibility.
 
 The central claim is therefore limited to these controlled benchmarks: **a
 neural-operator rollout can look smooth and pass the structural checks used

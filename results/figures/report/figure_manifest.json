@@ -170,7 +170,7 @@
         },
         {
           "path": "src/phaseops/plotting/report/figure_1_stable_wrong.py",
-          "sha256": "72c2d74b08fb11bea71b53e1add8afca4eef041cd79dd042dc52684321a53084"
+          "sha256": "b641502bf0b47ddcdf3062cec2a1b9b2b3d5b2811945ba97321b1217ccac9cc9"
         },
         {
           "path": "src/phaseops/plotting/report/labels.py",
@@ -203,15 +203,15 @@
       "outputs": [
         {
           "path": "results/figures/report/f1_stable_wrong.pdf",
-          "sha256": "0a3cd26c72cc83d5351ec8520700c9f3295704e691a64c345c0263c0982f1abf"
+          "sha256": "ce6a3eadafb5af9e1dc2b969c37a3c41ed80eedb6231dbf9336d346237549275"
         },
         {
           "path": "results/figures/report/f1_stable_wrong.png",
-          "sha256": "05fb5bfbe0a373c4c3fdaf8f244ad2e9b0417ca061d908a8685064d8f29ff3bb"
+          "sha256": "4fe9d6decf0247660cee7f1975661e0c7f1a97a72feba47c5e3901097d0b1018"
         },
         {
           "path": "results/figures/report/f1_stable_wrong.svg",
-          "sha256": "ce026a98c617aef028cfb186a0407bee64d96d8890d994c029bde4b60cce0b88"
+          "sha256": "058a4d9e434c6a5e3dacbdce8ca4e439e45278d4f91fcfbe5e50419ae1009356"
         }
       ],
       "qualifications": [
@@ -666,14 +666,14 @@
       "warnings": []
     }
   ],
-  "build_head_commit": "41ac0287171a1ec405e7d20a4ea640109e866897",
+  "build_head_commit": "2f8867953aa8603e32a560916129f1ed92f85366",
   "command_scope": "rendering only; model inference is a separate explicit CLI",
   "external_tools": {
     "latexmk": "Latexmk, John Collins, 31 Jan. 2024. Version 4.83",
     "pdflatex": "pdfTeX 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian)",
     "pdftocairo": "pdftocairo version 24.02.0"
   },
-  "git_commit": "41ac0287171a1ec405e7d20a4ea640109e866897",
+  "git_commit": "2f8867953aa8603e32a560916129f1ed92f85366",
   "schema_version": "1.1",
   "versions": {
     "matplotlib": "3.10.9",

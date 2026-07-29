@@ -129,7 +129,7 @@ def build(inputs: F1Inputs) -> FigureBuild:
             fontsize=8,
         )
         axes[3].set_xlabel(r"$t$")
-        axes[3].set_ylabel("relative L2 error")
+        axes[3].set_ylabel("relative $L^2$ error")
         axes[3].grid(axis="y", color=COLORS["grid"], linewidth=0.5)
 
         axes[4].plot(
@@ -273,12 +273,12 @@ def build(inputs: F1Inputs) -> FigureBuild:
             gid="f1-bundle-maximum",
         )
         axes[5].annotate(
-            f"max : {int(worst['trajectory_index'])}",
+            f"max (traj. {int(worst['trajectory_index'])})",
             (
                 float(worst["model_relative_l2_final"]),
                 y_positions[str(worst["ic_kind"])],
             ),
-            xytext=(15, -10),
+            xytext=(19, -13.5),
             textcoords="offset points",
             ha="right",
             fontsize=5.5,

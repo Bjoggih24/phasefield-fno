@@ -3,8 +3,8 @@
 The study follows a three-stage pipeline. Semi-implicit spectral solvers first
 generate reference trajectories. Consecutive saved states form the one-step
 training pairs, and the trained FNO is then applied repeatedly to produce
-autoregressive rollouts. The workflow in @fig-workflow summarizes the evaluation, which
-considers state error, structural diagnostics, and the relation of
+autoregressive rollouts. The workflow in @fig-workflow summarizes the evaluation, 
+which considers state error, structural diagnostics, and the relation of
 each initial condition to the training support. These views measure different
 properties and are not treated as substitutes for one another.
 
