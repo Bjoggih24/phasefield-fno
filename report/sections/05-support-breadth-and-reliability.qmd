@@ -9,6 +9,9 @@ the ladder a controlled test of where training examples are placed under fixed
 resources, a question related in spirit—but not method—to recent work on
 scientific training-distribution design [@guerra2025learningwhere].
 
+Appendix D gives the formal generator-domain, shell, and matched-dataset
+definitions used in this section.
+
 ## Matched-budget support ladder
 
 The training supports are narrow/original $\mathsf S_0$, first-broadened

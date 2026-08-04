@@ -1,13 +1,531 @@
-# Appendix D — Support-coordinate development {.unnumbered #sec-app-coordinate}
+# Appendix D — Generator domains and empirical support geometry {.unnumbered #sec-app-coordinate}
 
-The empirical coordinate in Section 5 was frozen through a development study
-before it was applied to the formal support ladder. This appendix records what
-was considered, why the reduced mean-5NN coordinate was retained, and which
-alternatives were retired.
+## Purpose and hierarchy of support-related objects {.unnumbered}
 
-## Candidate feature library {.unnumbered}
+The report uses *training support* as shorthand for an experimental condition,
+but several different mathematical objects sit behind that phrase. This
+appendix separates four of them. A **generator domain**
+$\Theta_{s,c}$ is an admissible controlled-parameter set for initial-condition
+family $c$ at level $s$. An **induced state law** $P_{s,c}$ is the probability
+law obtained by passing sampled generator variables through that family’s
+numerical generator. A **generator-reachable set** $\mathcal R_{s,c}$ contains
+the numerical states produced by generator inputs in the support of the joint
+generator law. An **empirical initial-state cloud**
+$\mathcal U_{s,c}^{\mathrm{train}}$, or its embedded version
+$\mathcal Z_{s,c}$, is an indexed finite collection actually observed in one
+model’s training split. The labels $\mathsf S_0$--$\mathsf S_3$ name the four
+complete experimental conditions; they should not be identified with any one
+of these objects in isolation.
 
-The full initial-condition library contained nine quantities:
+This hierarchy makes two distinctions precise. A declared parameter range is
+not itself a probability law on states, and neither a reachable set nor an
+induced law is the finite cloud used to fit a model. The empirical coordinate
+$d_s$ defined below measures proximity to that last, finite object in a chosen
+feature geometry.
+
+## Numerical initial-condition space {.unnumbered}
+
+Let the periodic spatial domain be $\Omega=[0,L)$. The continuum free energy is
+naturally defined on $\mathcal X=H^1_{\mathrm{per}}(\Omega)$, while all support
+constructions below use the numerical state space $\mathcal X_N=\mathbb R^N$.
+The computations use the uniform periodic grid
+
+$$
+x_j=\frac{jL}{N},
+\qquad
+j=0,\ldots,N-1,
+\qquad
+h=\frac{L}{N}.
+$$
+
+For $u=(u_j)_{j=0}^{N-1}\in\mathcal X_N$, define the grid-weighted norm
+
+$$
+\lVert u\rVert_{2,h}
+=
+\left(h\sum_{j=0}^{N-1}|u_j|^2\right)^{1/2}.
+$$
+
+The same factor $h^{1/2}$ appears in the numerator and denominator of a
+relative norm, so it cancels. Away from the small numerical denominator floor
+used for near-zero reference states, the resulting relative error is therefore
+the ordinary vector relative norm used by the evaluation code. All empirical
+features are computed from grid states in $\mathcal X_N$. Distances are then
+evaluated between their standardized five-dimensional embeddings.
+
+## Initial-condition generators and generator domains {.unnumbered}
+
+The Allen–Cahn mixture contains the family set
+
+$$
+\mathcal C
+=
+\{\mathrm{SR},\mathrm{RF},\mathrm{MT},\mathrm{LB}\},
+$$
+
+representing smooth-random, random-Fourier, multi-tanh-interface, and
+localized-bump initial conditions. For each $c\in\mathcal C$, write the
+numerical generator abstractly as
+
+$$
+G_c:\Theta_c\times\Xi_c\longrightarrow\mathcal X_N.
+$$
+
+Here $\Theta_c$ contains controlled generator parameters, while $\Xi_c$
+contains the remaining random inputs. Grid settings and the separately sampled,
+support-invariant physical-parameter marginal are suppressed from the notation.
+When an initial-condition generator also uses $\varepsilon$, the law $P_{s,c}$
+denotes the resulting marginal law of the generated initial state after
+averaging over the common $\varepsilon$ draw. A **generator domain** is the
+admissible controlled-parameter set used by such a generator. At level $s$,
+$\Theta_{s,c}\subseteq\Theta_c$ denotes the full controlled-parameter domain
+used for family $c$.
+
+For the formal ladder, the full random-Fourier domain factors as
+
+$$
+\Theta_{s,\mathrm{RF}}
+=
+B_s^{\mathrm{RF}}
+\times
+\Theta_{\mathrm{RF}}^{\mathrm{common}},
+\qquad s=0,\ldots,4.
+$$
+
+Only $s=0,\ldots,3$ correspond to trained supports.
+$\Theta_{4,\mathrm{RF}}$ is used only to define the outermost evaluation shell
+and is not a fifth training support. Here $B_s^{\mathrm{RF}}$ is the
+support-defining factor and
+
+$$
+\Theta_{\mathrm{RF}}^{\mathrm{common}}
+=
+[0.15,0.70]\times[-0.20,0.20]
+$$
+
+contains the amplitude and mean-offset ranges. This common factor is unchanged
+across all five domains. Only $B_s^{\mathrm{RF}}$ changes, so the common factor
+is suppressed from the later shell notation.
+
+For the random-Fourier family, the support-defining controlled tuple is
+
+$$
+\vartheta=(m_{\min},m_{\max},\alpha),
+$$
+
+where $m_{\min}$ and $m_{\max}$ are integer-valued Fourier modes and
+$\alpha$ is the real-valued spectral-decay parameter. Every
+$B_s^{\mathrm{RF}}$ also imposes $m_{\min}\leq m_{\max}$. The implementation
+samples the minimum mode first and, when necessary, samples the maximum mode
+conditionally so that this inequality holds. Thus the support-defining factor
+is a box-constrained set intersected with an admissibility condition, not an
+unconstrained rectangular product. Auxiliary randomness can be represented by
+standard Gaussian variates that determine the sine and cosine coefficients. A
+trajectory seed, or a mixture child seed for mixture-generated states,
+supplies their pseudorandom stream.
+
+## Induced laws and generator-reachable sets {.unnumbered}
+
+Let $\mathcal P(Y)$ denote the set of probability measures on $Y$. At the
+abstract generator-law level, introduce the joint law
+
+$$
+\rho_{s,c}
+\in
+\mathcal P\!\left(\Theta_{s,c}\times\Xi_c\right)
+$$
+
+and define
+
+$$
+P_{s,c}
+=
+(G_c)_{\#}\rho_{s,c}.
+$$
+
+The pushforward notation $(G_c)_{\#}$ means that generator variables are
+sampled jointly and mapped through $G_c$ to a numerical initial condition. The
+law $\rho_{s,c}$ allows controlled parameters and auxiliary variables to be
+sampled independently or conditionally, depending on the generator. When the
+two groups are independent, the product-law specialization is
+
+$$
+\rho_{s,c}
+=
+\nu_{s,c}\otimes\lambda_c.
+$$
+
+For the four training levels $s=0,\ldots,3$, only the random-Fourier component
+depends on $s$. With fixed mixture weights $\pi_c\geq0$ satisfying
+$\sum_{c\in\mathcal C}\pi_c=1$,
+
+$$
+P_s^{\mathrm{IC}}
+=
+\pi_{\mathrm{RF}}P_{s,\mathrm{RF}}
++
+\sum_{c\neq\mathrm{RF}}\pi_cP_c.
+$$
+
+For $c\neq\mathrm{RF}$, the relevant joint generator law does not change with
+$s$: $\rho_{s,c}=\rho_c$, and hence $P_{s,c}=P_c$.
+
+The complete experimental specification also contains physical parameters.
+Across the four training supports, $\varepsilon$ follows the common configured
+law $\operatorname{Unif}(0.035,0.070)$ and its realized array is matched, while
+mobility is fixed at $M=1$. The learned model receives $\varepsilon$; mobility
+is not a separate input channel. These variables are suppressed from the
+support-level notation. The object $P_s^{\mathrm{IC}}$ describes the
+initial-condition component of the input distribution, not a change in the
+physical-parameter marginal.
+
+A corresponding generator-reachable set is
+
+$$
+\mathcal R_{s,c}
+=
+\overline{
+G_c\!\left(
+\operatorname{supp}(\rho_{s,c})
+\right)
+}
+\subseteq\mathcal X_N,
+$$
+
+and one may write
+
+$$
+\mathcal R_s
+=
+\overline{\bigcup_{c\in\mathcal C}\mathcal R_{s,c}}.
+$$
+
+These are generator-reachable sets, not claims about the exact
+measure-theoretic support of an unknown state law. Equality between a
+pushforward support and a reachable set would require additional continuity
+and support assumptions that are neither needed nor established here.
+
+## Matched random-Fourier support ladder {.unnumbered}
+
+The support-defining random-Fourier factors are
+
+| Factor | $m_{\min}$ | $m_{\max}$ | $\alpha$ |
+|:--|:--:|:--:|:--:|
+| $B_0^{\mathrm{RF}}$ | $[1,4]\cap\mathbb Z$ | $[8,18]\cap\mathbb Z$ | $[0.8,2.0]$ |
+| $B_1^{\mathrm{RF}}$ | $[1,6]\cap\mathbb Z$ | $[8,22]\cap\mathbb Z$ | $[0.6,2.0]$ |
+| $B_2^{\mathrm{RF}}$ | $[1,10]\cap\mathbb Z$ | $[8,30]\cap\mathbb Z$ | $[0.4,2.0]$ |
+| $B_3^{\mathrm{RF}}$ | $[1,16]\cap\mathbb Z$ | $[8,36]\cap\mathbb Z$ | $[0.2,2.0]$ |
+| $B_4^{\mathrm{RF}}$ | $[1,22]\cap\mathbb Z$ | $[8,44]\cap\mathbb Z$ | $[0.0,2.0]$ |
+
+Every row is additionally restricted by $m_{\min}\leq m_{\max}$. These sets
+satisfy
+
+$$
+B_0^{\mathrm{RF}}
+\subseteq
+B_1^{\mathrm{RF}}
+\subseteq
+B_2^{\mathrm{RF}}
+\subseteq
+B_3^{\mathrm{RF}}
+\subseteq
+B_4^{\mathrm{RF}}.
+$$
+
+There are four trained supports, $\mathsf S_0$--$\mathsf S_3$.
+$B_4^{\mathrm{RF}}$ is not a training support; it exists only to define
+the fifth evaluation shell. In parameter space, let
+
+$$
+\Gamma_0=B_0^{\mathrm{RF}},
+\qquad
+\Gamma_a
+=
+B_a^{\mathrm{RF}}\setminus B_{a-1}^{\mathrm{RF}},
+\quad a=1,\ldots,4.
+$$
+
+The report labels the resulting finite evaluation sets
+$\mathsf A_0$--$\mathsf A_4$. Each contains 128 random-Fourier trajectories.
+Membership is determined by the sampled support-defining triple: outer-domain
+samples that also belong to the preceding $B_{a-1}^{\mathrm{RF}}$ are rejected.
+The shell labels are ordered generator categories, not equal-width intervals of
+$d_s(\,\cdot\,,\mathrm{RF})$ or of any other empirical feature distance.
+
+The actual support datasets are a coupled finite design. Write
+
+$$
+\mathcal T_s
+=
+\mathcal T_{\mathrm{fixed}}
+\mathbin{\dot\cup}
+\mathcal T_{s,\mathrm{RF}},
+\qquad s=0,1,2,3,
+$$
+
+where $\mathcal T_{\mathrm{fixed}}$ contains the non-Fourier trajectory
+records and $\mathcal T_{s,\mathrm{RF}}$ the random-Fourier records at level
+$s$. Every $\mathcal T_s$ has 512 trajectories and the same 358/76/78
+train/validation/test split. The realized family counts are fixed across levels
+at 176 SR, 151 RF, 115 MT, and 70 LB. The non-Fourier trajectories are
+byte-identical; physical-parameter arrays, trajectory seeds, split indices,
+time arrays, grid arrays, and family ordering are matched. Only the
+random-Fourier component changes.
+
+Let $\mathcal T_s^{\mathrm{train}}$ denote the 358-record training split. If
+$u_0(\tau)$ and $c(\tau)$ are the initial state and generator-family label of a
+trajectory record $\tau$, define
+
+$$
+\mathcal I_{s,c}^{\mathrm{train}}
+=
+\left\{
+\tau\in\mathcal T_s^{\mathrm{train}}:
+\ c(\tau)=c
+\right\}.
+$$
+
+The set $\mathcal I_{s,c}^{\mathrm{train}}$ indexes the family-$c$ training
+trajectory records. The numerical initial-state cloud is the indexed
+collection
+
+$$
+\mathcal U_{s,c}^{\mathrm{train}}
+=
+\left(
+u_0(\tau)
+\right)_{\tau\in\mathcal I_{s,c}^{\mathrm{train}}}.
+$$
+
+Taken together, these family-specific indexed clouds form the controlled finite
+initial-state realization associated with the abstract law
+$P_s^{\mathrm{IC}}$; $\mathcal T_s$ is the corresponding generated-trajectory
+dataset. The four coupled designs are not independent IID samples from their
+respective mixture laws. Thus $\mathcal T_s$ is the full trajectory dataset,
+$\mathcal I_{s,c}^{\mathrm{train}}$ indexes its family-$c$ training records,
+$\mathcal U_{s,c}^{\mathrm{train}}$ is the corresponding indexed numerical
+initial-state cloud, and $\mathcal Z_{s,c}$ below is its indexed embedded
+feature cloud.
+
+## Baseline OOD-IC bundle versus formal shells {.unnumbered}
+
+The OOD-IC bundle in Section 3 and the formal shells in Section 5 are separate
+experiments. The former contains 64 trajectories from three shifted families:
+random-Fourier, multi-tanh-interface, and localized-bump states. It is OOD
+relative to the original model's training distribution. By contrast, every
+formal $\mathsf A_a$ shell contains 128 random-Fourier trajectories and belongs
+to the controlled matched-budget ladder. The two constructions should not be
+merged into one shell notation.
+
+## Frozen feature geometry {.unnumbered}
+
+For a real grid state $u$, let NumPy's unnormalized real FFT coefficients be
+
+$$
+\widehat u_k
+=
+\sum_{j=0}^{N-1}u_j
+\exp\!\left(-\frac{2\pi i jk}{N}\right),
+\qquad
+0\leq k\leq\left\lfloor\frac N2\right\rfloor.
+$$
+
+Define weights $w_k$ by assigning weight one to the zero mode, weight one to
+the Nyquist mode $k=N/2$ when $N$ is even, and weight two to every other
+positive retained mode. The one-sided powers are
+
+$$
+p_k(u)
+=
+\frac{w_k}{N^2}|\widehat u_k|^2.
+$$
+
+The interior positive-mode factor accounts for the omitted negative-frequency
+partner. This convention is Parseval-correct for the one-sided spectrum:
+
+$$
+\sum_{k=0}^{\lfloor N/2\rfloor}p_k(u)
+=
+\frac1N\sum_{j=0}^{N-1}|u_j|^2
+$$
+
+up to floating-point arithmetic. With the frozen cutoff at mode 18, define
+
+$$
+R_{\mathrm{HF}}(u)
+=
+\frac{\sum_{k>18}p_k(u)}{\sum_k p_k(u)}.
+$$
+
+If total power is numerically zero, the implementation returns zero for this
+ratio and for the related spectral summaries. The 95%-power mode is
+
+$$
+k_{95}(u)
+=
+\min\left\{
+K\in\left\{0,\ldots,\left\lfloor\frac N2\right\rfloor\right\}:
+\sum_{k=0}^{K}p_k(u)
+\geq
+0.95\sum_kp_k(u)
+\right\}.
+$$
+
+Let $D_x$ be the periodic spectral first derivative. The frozen primary
+feature map $\phi:\mathcal X_N\longrightarrow\mathbb R^5$ is
+
+$$
+\phi(u_0)
+=
+\left(
+R_{\mathrm{HF}}(u_0),
+\lVert D_xu_0\rVert_{2,h},
+k_{95}(u_0),
+\lVert u_0\rVert_\infty,
+\operatorname{mean}(u_0)
+\right),
+$$
+
+where
+
+$$
+\lVert D_xu\rVert_{2,h}
+=
+\left(h\sum_{j=0}^{N-1}|(D_xu)_j|^2\right)^{1/2},
+\qquad
+\operatorname{mean}(u)
+=
+\frac1N\sum_{j=0}^{N-1}u_j.
+$$
+
+This grid-weighted gradient norm is the precise convention represented by the
+more compact $\lVert D_xu\rVert_2$ notation in the main text.
+
+The frozen standardization defines
+$z:\mathcal X_N\longrightarrow\mathbb R^5$ by
+
+$$
+z(u_0)
+=
+\operatorname{diag}(\sigma_\star)^{-1}
+\bigl[\phi(u_0)-\mu_\star\bigr].
+$$
+
+The mean and population-scale vectors were fitted once on 716 pooled
+development rows from the original and exploratory-wide Allen–Cahn training
+splits. They were not refitted on the formal supports or shells. The consumed
+artifact is stored under
+`results/support_geometry/allen_cahn/metric_selection/` as
+`frozen_metric_spec.json`; it is authoritative:
+
+| Feature | Frozen mean | Frozen scale |
+|:--|--:|--:|
+| $R_{\mathrm{HF}}$ | $0.00369519$ | $0.0190794$ |
+| $\lVert D_xu\rVert_{2,h}$ | $4.96652$ | $3.76480$ |
+| $k_{95}$ | $4.65922$ | $4.69054$ |
+| $\lVert u\rVert_\infty$ | $0.537824$ | $0.201449$ |
+| $\operatorname{mean}(u)$ | $-0.00273735$ | $0.102536$ |
+
+The same $(\mu_\star,\sigma_\star)$ therefore defines the ruler for every
+support and every query.
+
+## Family-conditioned empirical support coordinate {.unnumbered}
+
+For family $c$, define the embedded training cloud
+
+$$
+\mathcal Z_{s,c}
+=
+\left(
+z(u_0(\tau))
+\right)_{\tau\in\mathcal I_{s,c}^{\mathrm{train}}}.
+$$
+
+The indexing preserves distinct trajectory records even when two numerical
+states or feature vectors coincide. The family label $c$ is supplied by the
+generator metadata rather than inferred from $u_0$. Family conditioning
+prevents a nearby point from a qualitatively different generator family from
+defining local proximity. The label is available in this controlled benchmark
+but would not generally be known for an arbitrary operational query. Since
+every formal shell query is random-Fourier, its relevant reference cloud is the
+random-Fourier part of the evaluated model's own training split.
+
+Let $\mathcal N_5(z;\mathcal Z)$ denote the indexed collection of the five
+nearest entries to $z$ in cloud $\mathcal Z$. The primary empirical coordinate
+is
+
+$$
+d_s(u_0,c)
+=
+\frac15
+\sum_{v\in
+\mathcal N_5(z(u_0);\mathcal Z_{s,c})}
+\lVert z(u_0)-v\rVert_2.
+$$
+
+For a trajectory record $\tau$, the reported coordinate is
+$d_s(u_0(\tau),c(\tau))$.
+Euclidean distances are evaluated in standardized $\mathbb R^5$ using the
+common frozen geometry. The reference cloud changes with $s$, but the geometry
+does not: the same labeled query $(u_0,c)$ may have four different distances
+because it is compared with four different model-specific training clouds. The
+reported $d_s(u_0,c)$ is the raw mean-5NN distance and is not divided by a
+support-specific radius. It is a frozen empirical coordinate measuring distance
+to observed same-family training examples in a selected feature geometry.
+
+## Rollout estimands {.unnumbered}
+
+Let $s\in\{0,1,2,3\}$ index training support,
+$a\in\{0,1,2,3,4\}$ index evaluation shell,
+$i\in\{1,\ldots,128\}$ index a shell trajectory with initial state
+$u_{0,a,i}$, and
+$r\in\{1,2,3\}$ index trained-model seeds 5101, 5102, and 5103. For a target
+label $\bullet\in\{T,\mathrm{mean},\max\}$, let
+
+$$
+e_{\bullet,s,a,i}^{(r)}
+$$
+
+denote the scalar terminal, saved-time mean, or maximum relative rollout error
+computed from model seed $r$ on trajectory $i$. Each scalar is computed from
+one model and one trajectory before any averaging. The seed-mean trajectory
+scalar is
+
+$$
+\overline e_{\bullet,s,a,i}
+=
+\frac13\sum_{r=1}^{3}e_{\bullet,s,a,i}^{(r)},
+$$
+
+and the support-shell cell mean is
+
+$$
+\overline e_{\bullet,s,a}
+=
+\frac1{128}\sum_{i=1}^{128}\overline e_{\bullet,s,a,i}.
+$$
+
+@fig-support-ladder reports the cell means
+$\overline e_{\bullet,s,a}$. Within each support panel, @fig-reliability shows
+one point for each shell trajectory, with coordinates
+
+$$
+\left(
+d_s(u_{0,a,i},\mathrm{RF}),
+\overline e_{T,s,a,i}
+\right).
+$$
+
+Because both the reference cloud and evaluated model depend on $s$, the same
+shell trajectory appears once in each support-specific panel with a
+support-specific distance and error. Predicted fields are never averaged into
+an ensemble field before relative error is calculated. The heatmap cells in
+@fig-support-ladder are point estimates and do not include confidence
+intervals.
+
+## Coordinate development and selection {.unnumbered}
+
+The complete development library contained nine initial-condition features:
 
 1. high-frequency power ratio above mode 18;
 2. unnormalized high-frequency power;
@@ -19,103 +537,64 @@ The full initial-condition library contained nine quantities:
 8. discrete mean; and
 9. standard deviation.
 
-These features cover related but nonidentical aspects of oscillation,
-interface density, amplitude, and offset. Several are strongly correlated.
-Using all nine would give repeated spectral and variation information more
-weight in Euclidean distance and would make the coordinate harder to explain.
-Candidate sets therefore included the full vector, spectral subsets,
-high-frequency-ratio-only variants, direct scalar predictors, and the reduced
-five-feature vector used in @eq-feature-map.
+These quantities describe related but nonidentical aspects of oscillation,
+interface density, amplitude, and offset. Several are strongly correlated, so
+using all nine would repeatedly weight similar spectral and variation
+information in Euclidean distance. Candidate sets included the full vector,
+spectral subsets, high-frequency-ratio-only variants, direct scalar predictors,
+and the reduced five-feature map above. No rollout outcome enters the feature
+extraction.
 
-High-frequency power is the one-sided Parseval-correct sum above the frozen
-cutoff, while the ratio divides by total one-sided power. The gradient norm
-uses the same periodic spectral derivative convention as the energy
-calculation. Total variation instead sums adjacent periodic differences. The
-spectral centroid is a power-weighted average mode, whereas $k_{95}$ is a
-quantile and is less sensitive to a small amount of extreme-mode power.
-Maximum magnitude, mean, and standard deviation describe amplitude and offset.
-All features are computed directly from $u_0$; no rollout outcome enters the
-feature vector.
+All multivariate candidates used a common geometry fitted to the pooled
+original and exploratory-wide training splits. Candidate construction varied
+the feature set, global versus same-family reference clouds, and one-neighbor
+versus mean-five-neighbor distance. Development evaluation compared rank
+association with rollout error and cross-validated prediction of log error
+across five trained methods. These scores selected a diagnostic; they did not
+update a neural model.
 
-All multivariate candidates were placed in a common standardized geometry fit
-to the pooled original and exploratory-wide training splits. That development
-fit contains 716 rows. Candidates then varied three choices: feature set,
-whether the reference cloud was global or restricted to the query's known
-synthetic family, and whether distance used one nearest neighbor or the mean of
-five. Development evaluation compared rank association with rollout error and
-cross-validated prediction of log error across five trained methods.
+The retained reduced, same-family, raw mean-5NN candidate ranked first among
+the support-distance candidates. Across the five development methods, its mean
+Spearman association with rollout error was $0.906$, its median was $0.911$,
+and its minimum was $0.864$. Its mean cross-validated $R^2$ for log error was
+$0.823$. These are development selection statistics, not formal-ladder
+estimates. Family conditioning was retained because the controlled mixture
+combines qualitatively different generator constructions. Mean-5NN was
+preferred to one-NN because it is less sensitive to one accidental close
+example and gives a local cloud summary. The neighbor count was frozen before
+the formal ladder.
 
-Rank correlation measured whether larger distance tended to accompany larger
-error without imposing a functional form. Cross-validated log-error models
-measured predictive value while penalizing candidates that only fit one
-development subset. Repeating the ranking across five methods reduced the risk
-of selecting a coordinate only for the original Residual FNO. These scores
-guided the diagnostic choice; they were not used to update any neural model.
+The strongest overall direct scalar development predictor was
+`spectral_k95`, with mean Spearman $0.910$ and mean cross-validated $R^2$
+$0.851$ across the same five methods. This counter-result is important:
+$k_{95}$ describes a state independently of any training dataset, whereas
+$d_s(u_0,c)$ asks how that state compares with same-family examples used to
+train a particular support-specific model. The empirical coordinate was
+retained because the latter is the formal ladder's question, not because it
+dominated every direct state statistic.
 
-## Why the reduced family-conditioned mean-5NN metric was frozen {.unnumbered}
+## Interpretation and limits {.unnumbered}
 
-The retained candidate—reduced features, same-family conditioning, and raw
-mean-5NN distance—ranked first among support-distance candidates. Across the
-five development methods, its mean Spearman association with rollout error was
-$0.906$, its median was $0.911$, and its minimum was $0.864$. Mean
-cross-validated $R^2$ for log error was $0.823$. These are selection
-statistics, not estimates from the formal ladder.
+The frozen specification fixes feature names and order, the mode-18 cutoff,
+the 716-row standardization, same-family conditioning, five neighbors, no
+radius normalization, and the model-specific training cloud. Formal-ladder
+states are transformed without refitting. The later reliability models,
+shell-adjusted comparisons, and bootstrap intervals use $d_s$ but do not alter
+it. A one-nearest-neighbor coordinate remains only a development comparator.
+The earlier score $\eta_s$, which divided distance by a leave-one-out support
+radius, is retired and absent from the main report because it would reintroduce
+a support-specific scale after choosing a common ruler.
 
-Family conditioning was retained because the synthetic mixture combines
-qualitatively distinct constructions. Without conditioning, a close state from
-a different generator family could dominate a local distance even though its
-spectral or geometric mechanism differs. This is an advantage in the
-controlled benchmark and a limitation elsewhere: the family label is supplied
-by the generator and is not inferred from an unknown query.
+This separation limits but does not remove model-selection optimism: the
+development datasets and methods influenced which coordinate was chosen. The
+formal ladder supplies a distinct confirmation of its qualitative usefulness,
+not a proof of transfer to new PDEs, unknown families, or operational data.
+The coordinate is not exact topological support distance, an OOD probability,
+a calibrated failure probability, a deployment threshold, or a formal safety
+boundary. Breakpoint evidence is support- and target-dependent, with no
+reportable terminal knee for some broader supports.
 
-The model-specific cloud is equally important. A query receives four
-distances in the formal ladder, one to each support's training split, even
-though its embedded feature vector is unchanged. This lets $d_s$ respond to
-which examples the model observed without changing the ruler. A single pooled
-cloud for all supports would erase the experimental variable that the
-coordinate is meant to measure.
-
-A five-neighbor mean was preferred to one-nearest-neighbor distance because it
-is less sensitive to one accidental close sample and gives a local cloud
-summary. The neighbor count was frozen with the feature map and
-standardization. It was not tuned on $\mathsf S_0$–$\mathsf S_3$ or the
-formal shells.
-
-## Direct `spectral_k95` result {.unnumbered}
-
-The strongest overall scalar development predictor was direct
-`spectral_k95`, with mean Spearman $0.910$ across the same five methods and
-mean cross-validated $R^2$ of $0.851$. That result is intentionally retained
-as a counter-ranking: the multivariate coordinate is not presented as the
-only statistic associated with error.
-
-The direct scalar and support distance answer different questions.
-`spectral_k95` describes one state regardless of a model's training set. The
-mean-5NN coordinate compares that state with the empirical cloud used to train
-a particular model. The latter was selected for the support-ladder question
-because its reference changes appropriately with $\mathsf S_s$ while its
-feature geometry stays fixed. The scalar remains a useful diagnostic and a
-reminder that much of the observed difficulty is spectrally organized.
-
-## Development and confirmation boundary {.unnumbered}
-
-The frozen specification fixes the feature names, high-frequency cutoff,
-standardization vectors, same-family rule, neighbor count, lack of radius
-normalization, and model-specific training cloud. Formal-ladder states are
-transformed by that specification without refitting. Reliability models,
-shell-adjusted comparisons, and bootstrap intervals use the resulting
-distance, but do not alter it.
-
-Two earlier ideas were rejected from the final notation. A one-nearest-neighbor
-coordinate was retained only as a development comparator, not as the reported
-metric. A normalized score $\eta_s$, obtained by dividing distance by an
-empirical leave-one-out radius, was also retired. Radius normalization would
-introduce a support-specific scale after the common geometry had been chosen
-and could obscure direct comparison of raw means. Neither $\eta_s$ nor its
-calibration radius is used in the main report.
-
-The selection exercise makes the coordinate reproducible, but it does not
-remove model-selection optimism. The development data and methods influenced
-which candidate was chosen. The formal ladder provides a separated
-confirmation of its qualitative value, not an independent proof that the
-metric will generalize to new PDEs, unknown families, or operational data.
+Generator domains describe sampling, whereas $d_s$ measures empirical
+proximity in a selected frozen feature geometry. Neither defines a universal
+reliability boundary. At fixed dataset budget, the formal ladder tests whether
+controlled random-Fourier breadth changes error and proximity.

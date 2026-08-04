@@ -322,6 +322,9 @@ relative to a specified training distribution. Related PDE benchmarks likewise
 vary physical parameters, initial or boundary conditions, and evaluation
 metrics [@takamoto2022pdebench].
 
+Appendix D formalizes the distinction between generator domains, induced
+initial-condition laws, finite training clouds, and empirical support distance.
+
 The formal Allen–Cahn study later introduces four training-support levels
 $\mathsf S_0$–$\mathsf S_3$ and five increasingly demanding random-Fourier
 evaluation shells $\mathsf A_0$–$\mathsf A_4$. These labels describe ordered
