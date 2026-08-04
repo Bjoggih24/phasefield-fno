@@ -94,7 +94,7 @@ phase-field equations. Second, it documents an illustrative Allen–Cahn rollout
 that is operationally stable by the narrow definition above but develops large
 state error. Third, it compares gradient, PDE-residual, short-rollout, and
 combined objectives with two data interventions: adding more trajectories from
-the same initial-condition support and widening that support. Fourth, constructs 
+the same initial-condition support and widening that support. Fourth, it constructs 
 a fixed-size support ladder in which only the random-Fourier sampling range changes. 
 Fifth,  it applies a family-conditioned empirical distance, fixed before the 
 support-ladder analysis, to study how rollout error varies with training support, 
