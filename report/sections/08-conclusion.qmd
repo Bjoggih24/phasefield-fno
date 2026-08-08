@@ -25,7 +25,7 @@ initial-condition coverage is therefore the dominant factor among the tested
 interventions. The broader dataset does worsen some other evaluations, so the
 result does not imply that broader coverage is uniformly preferable.
 
-For **RQ3**, broadening the random Fourier generator domain produces a clear
+For **RQ3**, broadening the random-Fourier generator domain produces a clear
 tradeoff in where the model is accurate. With 512 trajectories in every
 training dataset, narrower conditions perform best on the inner evaluation
 shells, while broader conditions perform best farther from the original

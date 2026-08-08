@@ -58,8 +58,8 @@ plausible while still having a large numerical state error.
 
 The OOD-IC bundle contains three initial-condition families, and their errors
 differ sharply. The same 64 trajectories are evaluated with three independently
-trained baseline Residual FNOs, using seeds 5101–5103. Across the resulting 192
-model–trajectory evaluations, random-Fourier initial conditions have mean
+trained baseline Residual FNOs, using seeds 5101 through 5103. Across the resulting 192
+model-trajectory evaluations, random-Fourier initial conditions have mean
 terminal error $0.864$, compared with $0.0329$ for localized bumps and
 $0.00262$ for multi-tanh interfaces. The bundle contains 27 unique random-Fourier 
 trajectories, 13 localized-bump trajectories, and 24 multi-tanh-interface trajectories. 

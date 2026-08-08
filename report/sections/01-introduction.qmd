@@ -84,7 +84,7 @@ This study asks four questions:
 
 3. **RQ3.** With 512 trajectories in each training dataset, how does
    broadening the random-Fourier generator domain change terminal, time-mean,
-   and maximum rollout error across the $\mathsf A_0$–$\mathsf A_4$
+   and maximum rollout error across the $\mathsf A_0$ through $\mathsf A_4$
    shells, and how do those errors vary with the frozen empirical support
    coordinate?
 

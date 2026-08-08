@@ -69,7 +69,8 @@ Cahn–Hilliard discrete mean.
 shows the mean maximum absolute drift in the discrete mean, while the bottom
 row shows terminal relative state error. Colored markers show results from
 three independently trained models, and black diamonds show their means. The
-bottom-row whiskers show sample standard deviations across the three models.
+error bars in the bottom row show sample standard deviations across the three
+models.
 Evaluation-time projection and mean-free residual prediction reduce mean drift
 to floating-point scale, but their state-error rankings vary across evaluation
 sets. On the low-$\varepsilon$ shift, the mean-free model has mean terminal

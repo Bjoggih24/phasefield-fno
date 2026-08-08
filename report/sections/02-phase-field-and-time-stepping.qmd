@@ -141,19 +141,20 @@ linear term implicitly and the nonlinear term explicitly; its zero Fourier
 mode is unchanged, which preserves the discrete mean. Full update formulas
 and dataset ranges appear in Appendix A.
 
-Each reported dataset contains 512 trajectories on a 128-point periodic grid.
+The baseline Allen–Cahn and Cahn–Hilliard datasets each contain 512 trajectories
+on a 128-point periodic grid.
 The fixed split contains 358 training, 76 validation, and 78 test trajectories.
 All saved states from a given simulation are assigned to the same split. This
 prevents highly related states from one trajectory from appearing in both the
 training and evaluation data. Consecutive saved states form one-step
-input–target pairs $(u_n,u_{n+1})$. At each grid point, the FNO receives three
+input-target pairs $(u_n,u_{n+1})$. At each grid point, the FNO receives three
 input channels: the current field value, the spatial coordinate, and the
 interface parameter, $(u_n(x),x,\varepsilon)$. Mobility is fixed and is
 therefore not supplied as an input channel.
 
 Initial conditions are sampled from several parameterized numerical
 generators rather than from a single template. Allen–Cahn training includes
-smooth-random, random-Fourier, multi-interface, and localized-bump generator
+smooth-random, random-Fourier, multi-tanh-interface, and localized-bump generator
 families. Cahn–Hilliard training places greater emphasis on small random
 perturbations appropriate to the regime studied here.
 
@@ -336,9 +337,9 @@ physical parameters, initial or boundary conditions, and evaluation metrics
 
 
 The formal Allen–Cahn study later introduces four complete training conditions,
-$\mathsf S_0$–$\mathsf S_3$, that differ only in the random-Fourier
+$\mathsf S_0$ through $\mathsf S_3$, that differ only in the random-Fourier
 generator domain, together with five random-Fourier evaluation shells
-$\mathsf A_0$–$\mathsf A_4$. The shell labels denote ordered categories in
+$\mathsf A_0$ through $\mathsf A_4$. The shell labels denote ordered categories in
 generator-parameter space; they are not equal-width bins of the empirical
 distance. Their construction and the frozen empirical coordinate used to
 compare them are defined in Section 5 and Appendix @sec-app-coordinate.

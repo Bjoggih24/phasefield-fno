@@ -1,6 +1,6 @@
 # Support breadth at fixed dataset size and empirical reliability
 
-The exploratory Widened-512 experiment changes several initial-condition
+The exploratory Widened 512 experiment changes several initial-condition
 families at once, so it cannot show which change is responsible for the large
 OOD-IC improvement. The Allen–Cahn support ladder uses a more controlled
 comparison. Four datasets contain the same number of trajectories and use the
@@ -38,7 +38,7 @@ condition is used to train three Residual FNOs with the same architecture and
 checkpoint-selection procedure.
 
 Evaluation uses five fixed random-Fourier shells
-$\mathsf A_0$–$\mathsf A_4$, ordered from the original generator domain
+$\mathsf A_0$ through $\mathsf A_4$, ordered from the original generator domain
 toward progressively broader regions of generator-parameter space. Each shell
 contains 128 trajectories on the same 128-point grid, with 101 saved states
 through $t=0.1$ at intervals of $0.001$. The shell labels are ordered
@@ -48,8 +48,8 @@ trajectories, and the same three training seeds are used for every training
 condition.
 
 ![Fixed-size Allen–Cahn support ladder. Rows represent training conditions
-$\mathsf S_0$–$\mathsf S_3$, and columns represent the ordered
-random-Fourier evaluation shells $\mathsf A_0$–$\mathsf A_4$. Every
+$\mathsf S_0$ through $\mathsf S_3$, and columns represent the ordered
+random-Fourier evaluation shells $\mathsf A_0$ through $\mathsf A_4$. Every
 training dataset contains 512 trajectories with the same 358/76/78
 train/validation/test split, and every evaluation shell contains 128
 trajectories. Each cell reports the mean error across the 128 trajectories and
@@ -63,7 +63,7 @@ lowest time-mean and maximum error on $\mathsf A_4$.](../results/figures/report/
 
 Each cell in @fig-support-ladder summarizes errors from three independently
 trained models evaluated on 128 shell trajectories. The rollout metric is
-computed separately for every model–trajectory pair and then averaged across
+computed separately for every model-trajectory pair and then averaged across
 the three models and 128 trajectories. Predicted fields are not averaged
 before the error is calculated, so these values do not represent an ensemble
 prediction. All three panels use the same logarithmic color scale, allowing
@@ -72,7 +72,7 @@ summaries.
 
 The terminal-error panel shows a clear crossover: $\mathsf S_1$ performs best
 on the two inner shells, $\mathsf A_0$ and $\mathsf A_1$, whereas
-$\mathsf S_2$ performs best on $\mathsf A_2$–$\mathsf A_4$. The ranking
+$\mathsf S_2$ performs best on $\mathsf A_2$ through $\mathsf A_4$. The ranking
 changes on the outermost shell when time-mean or maximum error is considered.
 For these two metrics, $\mathsf S_1$ remains best on the inner two shells and
 $\mathsf S_2$ on the next two, but $\mathsf S_3$ performs best on
@@ -155,7 +155,7 @@ $$
 
 Here, $\mu_\star$ and $\sigma_\star$ contain the feature-wise means and
 standard deviations computed from 716 development initial conditions pooled
-from the Original-512 and exploratory Widened-512 training splits.
+from the Original 512 and exploratory Widened 512 training splits.
 Equivalently, each standardized feature is
 
 $$
@@ -167,10 +167,10 @@ z_j(u_0)
 $$
 
 The same values of $\mu_\star$ and $\sigma_\star$ are then used for all four
-ladder training conditions, $\mathsf S_0$–$\mathsf S_3$, and all five
-evaluation shells, $\mathsf A_0$–$\mathsf A_4$. Freezing this scaling before
+ladder training conditions, $\mathsf S_0$ through $\mathsf S_3$, and all five
+evaluation shells, $\mathsf A_0$ through $\mathsf A_4$. Freezing this scaling before
 analyzing the ladder prevents the feature space from being adjusted using the
-same data on which the distance–error relationship is evaluated.
+same data on which the distance and error relationship is evaluated.
 
 Generator-family labels are known in this controlled benchmark. For training
 condition $\mathsf S_s$ and family $c$, let
@@ -216,7 +216,7 @@ The standardization $z$ defines the same five-dimensional feature geometry
 for every training and evaluation initial condition. In particular,
 $z(u_0)$ does not depend on the training condition: the same initial
 condition has the same standardized coordinates under
-$\mathsf S_0$–$\mathsf S_3$. What changes with $s$ is the same-family
+$\mathsf S_0$ through $\mathsf S_3$. What changes with $s$ is the same-family
 reference cloud $\mathcal Z_{s,c}$. A fixed evaluation initial condition can
 therefore have four different values of $d_s(u_0,c)$, because it is compared
 with the examples observed in four different training splits. This allows
@@ -232,7 +232,7 @@ Theoretical analyses based on Rademacher complexity instead give
 capacity-based bounds on FNO generalization error
 [@kim2024rademacher]; they do not calibrate this query-specific nearest-neighbor
 coordinate. Here, $d_s$ is used as an empirical variable for organizing the
-observed distance–error relationship, not as a universal reliability threshold.
+observed distance and error relationship, not as a universal reliability threshold.
 
 ![Terminal Allen–Cahn rollout error against the frozen same-family mean-5NN
 distance in the standardized five-feature initial-condition space. Each point
@@ -262,9 +262,10 @@ shell-adjusted relations rather than new fits to the displayed points.
 
 The empirical distance coordinate was fixed before the support-ladder analysis.
 The five features, common standardization, same-family comparison, and choice
-of five neighbors were selected using separate development data. The ladder
-therefore evaluates this previously defined coordinate on new training
-conditions and evaluation shells. The form of the distance and error relation,
+of five neighbors were selected using the development data described above,
+without using the formal evaluation shells. The feature geometry and distance
+definition were therefore fixed before their relation to ladder rollout error
+was examined. The form of the distance and error relation,
 however, was assessed after examining the ladder results by comparing linear
 and segmented fits. The reported knees should therefore be interpreted as
 descriptive features of the observed results rather than thresholds specified
