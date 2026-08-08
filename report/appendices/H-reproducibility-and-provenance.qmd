@@ -5,7 +5,7 @@ Report figures and tables can be rebuilt from the tracked result artifacts with
 ```bash
 .venv/bin/python scripts/build_report_assets.py \
   --asset all --variant selected --strict-f0
-````
+```
 
 This command rebuilds the registered report assets from existing results. It
 does not train models, generate datasets, run the reference solvers, or perform
