@@ -1,71 +1,67 @@
 # Appendix C — Allen–Cahn intervention studies {.unnumbered #sec-app-ac-interventions}
 
-The Allen–Cahn ablations are grouped by the mechanism they change rather than
-by execution order. All values below are terminal relative $L^2$ means, with
-sample SD in parentheses, across three trained seeds. A configuration is
-selected separately for each evaluation as the lowest observed cell in that
-finite sweep. The selections therefore summarize what the grid contains; they
-do not define one model chosen before all evaluations or a universal optimum.
+The Allen–Cahn intervention results are grouped by training method. Each table
+entry is the lowest mean terminal relative $L^2$ error observed for that
+intervention and evaluation, with the sample standard deviation across three
+trained seeds in parentheses. The selected configuration may therefore differ
+between evaluation sets.
 
-| Intervention | ID | High $\varepsilon$ | Low $\varepsilon$ | OOD IC |
-|:--|--:|--:|--:|--:|
+| Intervention  |                                          ID |                          High $\varepsilon$ |                           Low $\varepsilon$ |                                     OOD-IC |
+| :------------ | ------------------------------------------: | ------------------------------------------: | ------------------------------------------: | ------------------------------------------: |
 | Gradient loss | $1.92\mathrm{e}{-3}$ ($4.96\mathrm{e}{-4}$) | $2.63\mathrm{e}{-3}$ ($6.41\mathrm{e}{-4}$) | $1.98\mathrm{e}{-3}$ ($4.11\mathrm{e}{-4}$) | $3.72\mathrm{e}{-1}$ ($4.20\mathrm{e}{-3}$) |
-| PDE residual | $2.08\mathrm{e}{-3}$ ($2.40\mathrm{e}{-4}$) | $2.87\mathrm{e}{-3}$ ($3.96\mathrm{e}{-4}$) | $1.84\mathrm{e}{-3}$ ($2.02\mathrm{e}{-4}$) | $3.72\mathrm{e}{-1}$ ($5.48\mathrm{e}{-3}$) |
+| PDE residual  | $2.08\mathrm{e}{-3}$ ($2.40\mathrm{e}{-4}$) | $2.87\mathrm{e}{-3}$ ($3.96\mathrm{e}{-4}$) | $1.84\mathrm{e}{-3}$ ($2.02\mathrm{e}{-4}$) | $3.72\mathrm{e}{-1}$ ($5.48\mathrm{e}{-3}$) |
 | Short rollout | $1.17\mathrm{e}{-3}$ ($1.88\mathrm{e}{-4}$) | $1.93\mathrm{e}{-3}$ ($3.23\mathrm{e}{-4}$) | $1.10\mathrm{e}{-3}$ ($1.38\mathrm{e}{-4}$) | $3.73\mathrm{e}{-1}$ ($1.80\mathrm{e}{-3}$) |
-| Combined | $9.20\mathrm{e}{-4}$ ($1.09\mathrm{e}{-4}$) | $1.46\mathrm{e}{-3}$ ($5.29\mathrm{e}{-5}$) | $8.85\mathrm{e}{-4}$ ($1.99\mathrm{e}{-4}$) | $7.65\mathrm{e}{-3}$ ($2.08\mathrm{e}{-4}$) |
+| Combined      | $9.20\mathrm{e}{-4}$ ($1.09\mathrm{e}{-4}$) | $1.46\mathrm{e}{-3}$ ($5.29\mathrm{e}{-5}$) | $8.85\mathrm{e}{-4}$ ($1.99\mathrm{e}{-4}$) | $7.65\mathrm{e}{-3}$ ($2.08\mathrm{e}{-4}$) |
 
-: Mechanism-oriented summary of the best observed cells in the finite Allen–Cahn gradient, PDE-residual, short-rollout, and primary combined grids. Values are means with sample SD across three trained seeds. The selected configuration may differ by evaluation; these cells are not universal optima or confidence intervals. {#tbl-ac-interventions}
+: Best observed result within each finite intervention sweep. Values are mean
+terminal relative $L^2$ error with sample standard deviation across three
+trained seeds. {#tbl-ac-interventions}
 
 ## Gradient matching {.unnumbered}
 
-The gradient objective augments state MSE with a periodic first-difference
-matching term. On the fixed 128-point grid, adjacent periodic differences are
-compared without division by $\Delta x$, so the constant grid-spacing factor
-is absorbed into the configured weight. The selected weight is $0.1$ for ID
-and OOD IC and $10$ for both $\varepsilon$ shifts. Relative to the baseline
-mean, the best low-$\varepsilon$ cell improves by $20.27\%$, while the OOD-IC
-change is only $0.14\%$. This pattern supports a limited conclusion:
-emphasizing adjacent periodic differences can refine some parameter-shift
-behavior, but the tested weights do not supply the missing random-Fourier
-coverage.
+The gradient objective adds a periodic first-difference loss to the state MSE.
+On the fixed 128-point grid, adjacent differences are compared without dividing
+by $\Delta x$, so the constant grid-spacing factor is absorbed into the loss
+weight.
+
+Among the tested weights, $0.1$ gives the lowest mean error on ID and OOD-IC,
+while $10$ is best on both $\varepsilon$ shifts. The largest improvement is on
+the low-$\varepsilon$ evaluation, where the mean terminal error decreases by
+$20.27\%$ relative to the baseline. The OOD-IC error changes by only
+$0.14\%$.
 
 ## PDE-residual weighting {.unnumbered}
 
-The PDE sweep tests finite residual weights $10^{-8}$, $10^{-7}$, and
-$10^{-6}$. The largest tested weight is selected for ID and both
-$\varepsilon$ shifts; its low-$\varepsilon$ mean improves by $25.97\%$
-relative to baseline, while its ID mean is worse. The smallest weight is the
-best OOD-IC cell, but its $0.13\%$ reduction leaves the central error
-essentially unchanged at report precision. These results should not be read as
-an exhaustive PINO study: residual discretization, weighting, optimization,
-and training support are all fixed.
+The PDE-residual sweep uses weights $10^{-8}$, $10^{-7}$, and $10^{-6}$.
+The weight $10^{-6}$ gives the lowest mean error on ID and both
+$\varepsilon$ shifts, although its ID result remains worse than the baseline.
+On the low-$\varepsilon$ evaluation, the mean error decreases by $25.97\%$.
+For OOD-IC, the best tested weight is $10^{-8}$, but the improvement is only
+$0.13\%$.
 
 ## Short-rollout training {.unnumbered}
 
-Three- and five-step objectives expose the model to its own predictions during
-training. The three-step variant is selected for ID and high $\varepsilon$,
-and the five-step variant for low $\varepsilon$. Their baseline-relative
-reductions are $39.64\%$, $35.02\%$, and $55.70\%$, respectively. The
-three-step OOD-IC mean is instead slightly worse than baseline. Short unrolling
-therefore addresses accumulation on represented trajectories without
-automatically covering an unseen IC regime.
+Short-rollout training feeds model predictions back as inputs over three or
+five saved steps. The three-step model gives the lowest mean error on ID and
+high $\varepsilon$, while the five-step model is best on low $\varepsilon$.
+Relative to the baseline, the corresponding reductions are $39.64\%$,
+$35.02\%$, and $55.70\%$. On OOD-IC, the three-step model is slightly worse
+than the baseline.
 
 ## Combined candidates {.unnumbered}
 
-The primary combined grid pairs short-rollout training with gradient or
-PDE-residual terms on original support and also evaluates a widened-support
-short-rollout candidate. Original-support combinations provide the best
-selected ID and parameter-shift cells in @tbl-ac-interventions. The OOD-IC
-selection is the widened-support three-step model, not an original-support
-physics-objective combination. This is the mechanism-level result summarized
-in the main text: coverage produces the dominant change on the difficult shift,
-while objective terms can refine errors where the dynamics are represented.
+The combined experiments pair short-rollout training with gradient or
+PDE-residual terms using the original training ranges, and also include a
+three-step short-rollout model trained with widened initial-condition coverage.
 
-The tracked machine-readable export for this report-table scope is
-`results/tables/report/appendix_allen_cahn_interventions_full.csv`. It contains
-264 by-seed rows for the gradient, PDE-residual, short-rollout, and primary
-combined grids, including unfavorable cells. A separate 132-row interaction
-grid remains in
+The original-range combinations give the lowest selected errors on ID and the
+two $\varepsilon$ shifts in @tbl-ac-interventions. For OOD-IC, the best result
+is instead the widened-coverage three-step model, with mean terminal error
+$0.00765$.
+
+The full table export is stored at
+`results/tables/report/appendix_allen_cahn_interventions_full.csv` and contains
+264 seed-level rows from the gradient, PDE-residual, short-rollout, and primary
+combined sweeps. A separate 132-row interaction sweep is stored under
 `results/ablations/allen_cahn/combined_methods/interaction_combination_candidates/`
-and is not silently represented as part of that 264-row export. This
-distinction keeps the compact table honest about its finite selection scope.
+and is not included in that table.

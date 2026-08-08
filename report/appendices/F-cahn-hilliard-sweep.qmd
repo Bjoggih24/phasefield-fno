@@ -1,11 +1,11 @@
 # Appendix F — Cahn–Hilliard sweep {.unnumbered #sec-app-ch-sweep}
 
-The complete structure sweep crosses six methods with four evaluations. Values
-are means with sample SD in parentheses across three trained models. “Penalty”
-denotes the coefficient on the soft discrete-mean loss; projection and
-mean-free residual are the hard methods defined in Section 6.
+The Cahn–Hilliard structure sweep compares the baseline, three soft
+mean-penalty weights, evaluation-time projection, and mean-free residual
+prediction across four evaluation sets. Values are means with sample standard
+deviations in parentheses across three trained models.
 
-The soft objective adds
+The soft penalty adds
 
 $$
 \lambda_{\mathrm{mass}}
@@ -14,11 +14,12 @@ $$
 \right)^2
 $$
 
-to the supervised one-step loss. It encourages conservation statistically but
-does not constrain the output space. Evaluation-time projection instead uses
+to the supervised one-step loss. The tested weights are 1, 10, and 100.
+Evaluation-time projection instead corrects the baseline prediction according
+to
 
 $$
-\widehat u_{n+1}^{\,\mathrm{proj}}
+\widehat u_{n+1}
 =
 \widetilde u_{n+1}
 -
@@ -27,61 +28,58 @@ $$
 \overline{u_0},
 $$
 
-where $\widetilde u_{n+1}$ is the baseline prediction. Mean-free residual
-prediction imposes the same zero-mean condition on the learned update before
-addition and is trained in that parameterization.
+where $\widetilde u_{n+1}$ is the unconstrained baseline prediction. The
+mean-free residual model subtracts the spatial mean of the predicted residual
+before adding it to the current state and is trained using that
+parameterization.
 
-ID evaluates the 78-trajectory test split through $t=0.002$; each parameter or
-IC shift evaluates all 64 trajectories through $t=0.001$. Every rollout uses
-saved/model step $2\times10^{-5}$ on the 128-point periodic grid. Thus the hard
-methods are compared on identical trajectories and horizons within each
-evaluation.
+ID evaluates the 78-trajectory test split through $t=0.002$. Each shifted
+evaluation contains 64 trajectories and runs through $t=0.001$. All rollouts
+use a saved step of $2\times10^{-5}$ on the 128-point periodic grid.
 
-| Evaluation | Method | Terminal relative $L^2$ | Maximum mean drift |
-|:--|:--|--:|--:|
-| ID | Baseline | $0.00779\ (0.00119)$ | $1.42\mathrm{e}{-4}\ (5.67\mathrm{e}{-5})$ |
-| ID | Penalty 1 | $0.00755\ (0.00473)$ | $1.61\mathrm{e}{-4}\ (1.93\mathrm{e}{-4})$ |
-| ID | Penalty 10 | $0.00824\ (0.00175)$ | $1.38\mathrm{e}{-4}\ (7.45\mathrm{e}{-5})$ |
-| ID | Penalty 100 | $0.0193\ (0.000565)$ | $1.41\mathrm{e}{-4}\ (6.46\mathrm{e}{-5})$ |
-| ID | Projection | $0.00420\ (0.000528)$ | $9.51\mathrm{e}{-19}\ (0)$ |
-| ID | Mean-free | $0.00455\ (0.00104)$ | $1.30\mathrm{e}{-18}\ (0)$ |
-| High $\varepsilon$ | Baseline | $0.0134\ (0.00500)$ | $2.92\mathrm{e}{-4}\ (2.42\mathrm{e}{-4})$ |
-| High $\varepsilon$ | Penalty 1 | $0.00955\ (0.000354)$ | $6.31\mathrm{e}{-5}\ (3.04\mathrm{e}{-5})$ |
-| High $\varepsilon$ | Penalty 10 | $0.0116\ (0.00149)$ | $1.19\mathrm{e}{-4}\ (1.33\mathrm{e}{-4})$ |
-| High $\varepsilon$ | Penalty 100 | $0.0166\ (0.00421)$ | $6.10\mathrm{e}{-5}\ (3.46\mathrm{e}{-5})$ |
-| High $\varepsilon$ | Projection | $0.00998\ (0.00169)$ | $7.63\mathrm{e}{-19}\ (3.13\mathrm{e}{-20})$ |
-| High $\varepsilon$ | Mean-free | $0.00877\ (0.00277)$ | $9.26\mathrm{e}{-19}\ (1.25\mathrm{e}{-19})$ |
-| Low $\varepsilon$ | Baseline | $0.0182\ (0.00251)$ | $9.37\mathrm{e}{-5}\ (1.17\mathrm{e}{-5})$ |
-| Low $\varepsilon$ | Penalty 1 | $0.0181\ (0.00292)$ | $5.61\mathrm{e}{-5}\ (3.69\mathrm{e}{-5})$ |
-| Low $\varepsilon$ | Penalty 10 | $0.0223\ (0.00624)$ | $9.07\mathrm{e}{-5}\ (3.82\mathrm{e}{-5})$ |
-| Low $\varepsilon$ | Penalty 100 | $0.0407\ (0.00310)$ | $7.48\mathrm{e}{-5}\ (3.61\mathrm{e}{-5})$ |
-| Low $\varepsilon$ | Projection | $0.0180\ (0.00256)$ | $4.81\mathrm{e}{-19}\ (0)$ |
-| Low $\varepsilon$ | Mean-free | $0.0257\ (0.0156)$ | $6.00\mathrm{e}{-19}\ (0)$ |
-| OOD IC | Baseline | $0.00313\ (0.000310)$ | $6.69\mathrm{e}{-5}\ (2.78\mathrm{e}{-5})$ |
-| OOD IC | Penalty 1 | $0.00360\ (0.00130)$ | $8.27\mathrm{e}{-5}\ (8.62\mathrm{e}{-5})$ |
-| OOD IC | Penalty 10 | $0.00394\ (0.000350)$ | $8.07\mathrm{e}{-5}\ (2.38\mathrm{e}{-5})$ |
-| OOD IC | Penalty 100 | $0.0114\ (0.00149)$ | $8.81\mathrm{e}{-5}\ (1.98\mathrm{e}{-5})$ |
-| OOD IC | Projection | $0.00238\ (0.000346)$ | $8.75\mathrm{e}{-19}\ (7.82\mathrm{e}{-21})$ |
-| OOD IC | Mean-free | $0.00248\ (0.000725)$ | $1.35\mathrm{e}{-18}\ (0)$ |
+| Evaluation         | Method      | Terminal relative $L^2$ |                           Maximum mean drift |
+| :----------------- | :---------- | ----------------------: | -------------------------------------------: |
+| ID                 | Baseline    |    $0.00779\ (0.00119)$ |   $1.42\mathrm{e}{-4}\ (5.67\mathrm{e}{-5})$ |
+| ID                 | Penalty 1   |    $0.00755\ (0.00473)$ |   $1.61\mathrm{e}{-4}\ (1.93\mathrm{e}{-4})$ |
+| ID                 | Penalty 10  |    $0.00824\ (0.00175)$ |   $1.38\mathrm{e}{-4}\ (7.45\mathrm{e}{-5})$ |
+| ID                 | Penalty 100 |    $0.0193\ (0.000565)$ |   $1.41\mathrm{e}{-4}\ (6.46\mathrm{e}{-5})$ |
+| ID                 | Projection  |   $0.00420\ (0.000528)$ |                   $9.51\mathrm{e}{-19}\ (0)$ |
+| ID                 | Mean-free   |    $0.00455\ (0.00104)$ |                   $1.30\mathrm{e}{-18}\ (0)$ |
+| High $\varepsilon$ | Baseline    |     $0.0134\ (0.00500)$ |   $2.92\mathrm{e}{-4}\ (2.42\mathrm{e}{-4})$ |
+| High $\varepsilon$ | Penalty 1   |   $0.00955\ (0.000354)$ |   $6.31\mathrm{e}{-5}\ (3.04\mathrm{e}{-5})$ |
+| High $\varepsilon$ | Penalty 10  |     $0.0116\ (0.00149)$ |   $1.19\mathrm{e}{-4}\ (1.33\mathrm{e}{-4})$ |
+| High $\varepsilon$ | Penalty 100 |     $0.0166\ (0.00421)$ |   $6.10\mathrm{e}{-5}\ (3.46\mathrm{e}{-5})$ |
+| High $\varepsilon$ | Projection  |    $0.00998\ (0.00169)$ | $7.63\mathrm{e}{-19}\ (3.13\mathrm{e}{-20})$ |
+| High $\varepsilon$ | Mean-free   |    $0.00877\ (0.00277)$ | $9.26\mathrm{e}{-19}\ (1.25\mathrm{e}{-19})$ |
+| Low $\varepsilon$  | Baseline    |     $0.0182\ (0.00251)$ |   $9.37\mathrm{e}{-5}\ (1.17\mathrm{e}{-5})$ |
+| Low $\varepsilon$  | Penalty 1   |     $0.0181\ (0.00292)$ |   $5.61\mathrm{e}{-5}\ (3.69\mathrm{e}{-5})$ |
+| Low $\varepsilon$  | Penalty 10  |     $0.0223\ (0.00624)$ |   $9.07\mathrm{e}{-5}\ (3.82\mathrm{e}{-5})$ |
+| Low $\varepsilon$  | Penalty 100 |     $0.0407\ (0.00310)$ |   $7.48\mathrm{e}{-5}\ (3.61\mathrm{e}{-5})$ |
+| Low $\varepsilon$  | Projection  |     $0.0180\ (0.00256)$ |                   $4.81\mathrm{e}{-19}\ (0)$ |
+| Low $\varepsilon$  | Mean-free   |      $0.0257\ (0.0156)$ |                   $6.00\mathrm{e}{-19}\ (0)$ |
+| OOD-IC             | Baseline    |   $0.00313\ (0.000310)$ |   $6.69\mathrm{e}{-5}\ (2.78\mathrm{e}{-5})$ |
+| OOD-IC             | Penalty 1   |    $0.00360\ (0.00130)$ |   $8.27\mathrm{e}{-5}\ (8.62\mathrm{e}{-5})$ |
+| OOD-IC             | Penalty 10  |   $0.00394\ (0.000350)$ |   $8.07\mathrm{e}{-5}\ (2.38\mathrm{e}{-5})$ |
+| OOD-IC             | Penalty 100 |     $0.0114\ (0.00149)$ |   $8.81\mathrm{e}{-5}\ (1.98\mathrm{e}{-5})$ |
+| OOD-IC             | Projection  |   $0.00238\ (0.000346)$ | $8.75\mathrm{e}{-19}\ (7.82\mathrm{e}{-21})$ |
+| OOD-IC             | Mean-free   |   $0.00248\ (0.000725)$ |                   $1.35\mathrm{e}{-18}\ (0)$ |
 
-: Complete Cahn–Hilliard structure-preservation comparison for the baseline, mass-penalty weights 1, 10, and 100, evaluation-time projection, and mean-free residual prediction over four evaluation sets. Each cell summarizes three trained models. Soft-penalty effects are weight and evaluation dependent; hard mean enforcement reaches floating-point-scale drift without guaranteeing lower state error. {#tbl-ch-structure}
+: Cahn–Hilliard structure-preservation sweep. Values are means with sample
+standard deviations across three trained models. {#tbl-ch-structure}
 
-The soft sweep is not monotone in penalty weight. Weight 1 lowers the
-high-$\varepsilon$ error and is approximately neutral on low $\varepsilon$,
-but is worse than baseline on OOD IC. Weight 100 is worse than baseline on
-state error in every evaluation. Its drift is not uniformly smallest among the
-soft methods either. This behavior can reflect a mismatch between the scalar
-penalty scale, optimization, and the field-level objective; the finite sweep
-does not isolate which explanation dominates.
+The soft-penalty results are not monotone in penalty weight. Weight 1 improves
+the high-$\varepsilon$ result and changes the low-$\varepsilon$ result only
+slightly, while weight 100 increases state error on all four evaluations.
+Lower mean drift therefore does not consistently correspond to lower state
+error among the soft-penalty models.
 
-Projection gives the lowest state-error mean on ID, low $\varepsilon$, and OOD
-IC among the listed methods, while mean-free residual prediction is lowest on
-high $\varepsilon$. That ranking is descriptive rather than a universal hard-
-constraint advantage. The low-$\varepsilon$ mean-free row remains the key
-counterexample: drift is at floating-point scale while field error is worse
-than baseline.
+Projection gives the lowest mean state error on ID, low $\varepsilon$, and
+OOD-IC, while the mean-free model is lowest on high $\varepsilon$. Both hard
+methods reduce mean drift to floating-point scale. On low $\varepsilon$,
+however, the mean-free model has larger state error than the baseline despite
+preserving the mean essentially exactly.
 
 The generated table is stored at
-`results/tables/report/appendix_cahn_hilliard_structure.csv`; by-seed source
-tables and source hashes are recorded in
+`results/tables/report/appendix_cahn_hilliard_structure.csv`. Seed-level source
+tables and hashes are listed in
 `results/tables/report/table_manifest.json`.

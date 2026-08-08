@@ -1,39 +1,34 @@
 # Appendix H — Reproducibility and provenance {.unnumbered #sec-app-provenance}
 
-The report-facing figures and compact tables are rebuilt from frozen tracked
-inputs with:
+Report figures and tables can be rebuilt from the tracked result artifacts with
 
 ```bash
 .venv/bin/python scripts/build_report_assets.py \
   --asset all --variant selected --strict-f0
-```
+````
 
-This command renders the registered report assets. It does not train a model,
-generate a dataset, run a solver, or perform fresh inference. Scientific
-sources—datasets, checkpoints, rollout summaries, per-trajectory exports, and
-analysis tables—remain distinct from plotting and table-building code sources.
-The distinction is recorded with SHA-256 hashes in:
+This command rebuilds the registered report assets from existing results. It
+does not train models, generate datasets, run the reference solvers, or perform
+new inference. The source artifacts and generated report assets are linked by
+SHA-256 hashes in
 
-- `results/figures/report/figure_manifest.json`; and
-- `results/tables/report/table_manifest.json`.
+* `results/figures/report/figure_manifest.json`
+* `results/tables/report/table_manifest.json`
 
-The figure manifest names the exact source artifacts, selectors, aggregation,
-uncertainty interpretation, code files, output variants, and build command for
-F0–F5 and the appendix example. The table manifest performs the corresponding
-mapping for T1 and the two appendix tables. Scientific artifact registration is
-checked independently with:
+The figure manifest records the source artifacts, aggregation choices, code
+files, output variants, and build command for the report figures and appendix
+example. The table manifest provides the corresponding information for the
+report and appendix tables. Registered scientific artifacts can be checked
+independently with
 
 ```bash
 .venv/bin/python scripts/artifacts.py verify --hash
 ```
 
-At the first-draft checkpoint, that verification covers 176 checkpoint hashes,
-24 dataset hashes, and 368 rollout hashes. Report rendering uses Quarto for
-HTML and PDF; generated `report.html` and `report.pdf` are local review outputs
-and are intentionally excluded from version control.
+The report itself is rendered with Quarto to HTML and PDF. Generated
+`report.html` and `report.pdf` files are local build outputs and are not stored
+in version control.
 
-The recorded asset environment uses Python 3.12.3, NumPy 2.4.5, pandas 3.0.3,
-and Matplotlib 3.10.9. PDF generation additionally records the local
-`latexmk`, pdfTeX, and `pdftocairo` tool versions in the figure manifest.
-These versions define the rendering environment, not a claim that every
-scientific result depends on bit-identical typography.
+The recorded asset-building environment uses Python 3.12.3, NumPy 2.4.5,
+pandas 3.0.3, and Matplotlib 3.10.9. The figure manifest also records the local
+PDF-tool versions used during rendering.
