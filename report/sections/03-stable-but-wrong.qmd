@@ -66,8 +66,9 @@ trajectories, 13 localized-bump trajectories, and 24 multi-tanh-interface trajec
 This does not mean that every random-Fourier case fails, but it shows that the largest 
 errors are concentrated in that family.
 
-The selected trajectory makes this pattern visible. Its generator uses Fourier
-modes 15–23 and a spectral-decay parameter of $0.303$. The fraction of its
+The selected trajectory makes this pattern visible. It was produced by the
+random-Fourier generator with sampled minimum and maximum modes 15 and 23 and
+a spectral-decay parameter of $0.303$. The fraction of its
 spectral power above mode 18 is $0.323$, or $32.3\%$. Across the 64 trajectories 
 evaluated with the seed-5101 model, this high-frequency power fraction has a Spearman 
 rank correlation of $0.975$ with terminal error. The association is descriptive rather
@@ -77,11 +78,12 @@ variable-coefficient wave equation reports a related loss of FNO accuracy under
 unseen high-frequency inputs [@xie2026frequencybias].
 
 Parameter shift and initial-condition shift must be evaluated separately. The
-Residual FNOs trained on the original support have mean terminal errors near
-$10^{-3}$ on ID and both $\varepsilon$-shift evaluations, whereas their
-three-seed mean on OOD-IC is $0.372$. The parameter-shift sets preserve the
-initial-condition families and sampling ranges used in training. OOD-IC changes
-the initial-condition distribution while keeping $\varepsilon$ within its
+Residual FNOs trained on the original training distribution have mean terminal
+errors near $10^{-3}$ on ID and both $\varepsilon$-shift evaluations,
+whereas their three-seed mean on OOD-IC is $0.372$. The parameter-shift sets
+preserve the generator-family mixture and initial-condition generator domains
+used in training. OOD-IC instead changes the generator-family mixture, one or
+more generator domains, or both, while keeping $\varepsilon$ within its
 training range. Good performance under one type of shift therefore does not
 imply good performance under the other.
 
@@ -89,6 +91,6 @@ This result answers RQ1 within the benchmark: strong one-step accuracy and
 decreasing saved-time energy can coexist with severe autoregressive state
 error. It does not yet identify the cause. The association with high-frequency
 content could reflect missing training coverage, the training objective, the
-model architecture, or a combination of these factors. The next section
-separates these explanations by changing the objective, adding more data from
-the same support, and expanding initial-condition coverage.
+model architecture, or a combination of these factors. The next section probes these explanations by changing the objective, adding
+more trajectories from unchanged generator domains, and broadening the
+initial-condition generator domains.

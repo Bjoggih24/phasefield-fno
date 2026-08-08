@@ -1,221 +1,300 @@
-# Fixed-budget support breadth and empirical reliability
+# Support breadth at fixed dataset size and empirical reliability
 
-The exploratory intervention changes several initial-condition families, so it
-cannot by itself isolate which widening matters. The formal Allen–Cahn ladder
-uses a stricter construction. Four support datasets share one trajectory
-budget and one split, and all non-Fourier initial conditions are held
-byte-identical. Only the random-Fourier generator domain changes. This makes
-the ladder a controlled test of where training examples are placed under fixed
-resources, a question related in spirit—but not method—to recent work on
-scientific training-distribution design [@guerra2025learningwhere].
+The exploratory Widened-512 experiment changes several initial-condition
+families at once, so it cannot show which change is responsible for the large
+OOD-IC improvement. The Allen–Cahn support ladder uses a more controlled
+comparison. Four datasets contain the same number of trajectories and use the
+same train/validation/test split. The same non-Fourier trajectories are used
+in every dataset, while only the random-Fourier generator domain is widened.
+This isolates the effect of broader random-Fourier coverage while holding
+dataset size and the other initial-condition families fixed. The question is
+closely related to recent work on how the placement of training examples
+affects scientific machine-learning models [@guerra2025learningwhere].
 
-Appendix D gives the formal generator-domain, shell, and matched-dataset
-definitions used in this section.
+Appendix D defines the generator domains, evaluation shells, and matched
+datasets used in this section.
 
-## Matched-budget support ladder
+## Fixed-size support ladder
 
-The training supports are narrow/original $\mathsf S_0$, first-broadened
-$\mathsf S_1$, broad $\mathsf S_2$, and widest-tested $\mathsf S_3$. Their
-declared random-Fourier domains are:
+The four training conditions use progressively broader random-Fourier
+generator domains. $\mathsf S_0$ is the original and narrowest condition,
+followed by $\mathsf S_1$, $\mathsf S_2$, and the widest tested condition
+$\mathsf S_3$. Their random-Fourier generator domains are:
 
-| Training support | Minimum-mode range | Maximum-mode range | Spectral-decay range |
+| Training condition | Minimum-mode range | Maximum-mode range | Spectral-decay range |
 |:--|:--:|:--:|:--:|
 | $\mathsf S_0$ | $[1,4]$ | $[8,18]$ | $[0.8,2.0]$ |
 | $\mathsf S_1$ | $[1,6]$ | $[8,22]$ | $[0.6,2.0]$ |
 | $\mathsf S_2$ | $[1,10]$ | $[8,30]$ | $[0.4,2.0]$ |
 | $\mathsf S_3$ | $[1,16]$ | $[8,36]$ | $[0.2,2.0]$ |
 
-Every support dataset contains 512 trajectories with a 358/76/78
-train/validation/test split. Only the training split is used to fit each model.
-Family counts are fixed at 70 localized-bump, 115 multi-tanh, 151
-random-Fourier, and 176 smooth-random trajectories. The audited maximum
-absolute difference between corresponding non-Fourier trajectories and
-$\mathsf S_0$ is zero; breadth changes only through the random-Fourier
-component. Each support trains three Residual FNOs with the same model family
-and selection procedure.
+Each dataset contains 512 trajectories with the same 358/76/78
+train/validation/test split, and only the training split is used to fit the
+models. The family counts are also fixed: 70 localized-bump, 115
+multi-tanh-interface, 151 random-Fourier, and 176 smooth-random trajectories.
+The corresponding non-Fourier trajectories are identical across all four
+datasets, so the only change is in the random-Fourier component. Each training
+condition is used to train three Residual FNOs with the same architecture and
+checkpoint-selection procedure.
 
-Evaluation uses five frozen random-Fourier shells
-$\mathsf A_0$–$\mathsf A_4$, ordered by increasingly demanding generator
-domains. Each shell contains 128 trajectories on the same 128-point grid, with
-101 saved states through $t=0.1$ and saved step $0.001$. The shells are
-categorical generator levels, not equal bins of a geometric distance. Their
-generation seeds are distinct, while the model seeds are fixed across the four
-training supports. This is also why simulation-shift frameworks are only
-contextual comparators: their tasks, adaptation assumptions, and target
-information differ from this frozen synthetic ladder [@setinek2025simshift].
-That work is a preprint submitted to, not an accepted paper at, ICLR 2026.
+Evaluation uses five fixed random-Fourier shells
+$\mathsf A_0$–$\mathsf A_4$, ordered from the original generator domain
+toward progressively broader regions of generator-parameter space. Each shell
+contains 128 trajectories on the same 128-point grid, with 101 saved states
+through $t=0.1$ at intervals of $0.001$. The shell labels are ordered
+categories rather than equal-width intervals of the empirical support distance
+introduced later. Each shell contains independently generated evaluation
+trajectories, and the same three training seeds are used for every training
+condition.
 
-![Matched-budget Allen–Cahn support ladder. Rows are training supports $\mathsf S_0$–$\mathsf S_3$ and columns are increasingly demanding random-Fourier evaluation shells $\mathsf A_0$–$\mathsf A_4$. Every support dataset contains 512 trajectories with the same 358/76/78 train/validation/test split, and every shell contains 128 evaluation trajectories. For each trajectory, the scalar rollout error is averaged across the three trained-model seeds; the resulting seed-mean trajectory errors are then averaged over the 128 trajectories in the shell. Only random-Fourier training support changes. Panels show terminal, saved-time mean, and maximum relative error on one common logarithmic color scale. Stars mark the lowest mean separately for each shell and target. $\mathsf S_2$ is not universally optimal: $\mathsf S_3$ is best on $\mathsf A_4$ for $e_{\rm mean}$ and $e_{\max}$.](../results/figures/report/f3_support_ladder.png){#fig-support-ladder fig-alt="Three four-by-five heatmaps show terminal, time-mean, and maximum Allen–Cahn relative errors for training supports S0 through S3 against evaluation shells A0 through A4. Stars mark per-column minima, showing S1 best on inner shells, S2 on outer terminal error, and S3 on the outermost shell for time-mean and maximum error." width=100%}
+![Fixed-size Allen–Cahn support ladder. Rows represent training conditions
+$\mathsf S_0$–$\mathsf S_3$, and columns represent the ordered
+random-Fourier evaluation shells $\mathsf A_0$–$\mathsf A_4$. Every
+training dataset contains 512 trajectories with the same 358/76/78
+train/validation/test split, and every evaluation shell contains 128
+trajectories. Each cell reports the mean error across the 128 trajectories and
+three independently trained models. Across training conditions, only the
+random-Fourier generator domain changes. The panels show terminal, saved-time
+mean, and maximum relative error using a shared logarithmic color scale. Stars
+mark the lowest mean within each evaluation shell and error summary. The best
+training condition depends on the target: $\mathsf S_2$ gives the lowest
+terminal error on the three outer shells, while $\mathsf S_3$ gives the
+lowest time-mean and maximum error on $\mathsf A_4$.](../results/figures/report/f3_support_ladder.png){#fig-support-ladder fig-alt="Three four-by-five heatmaps show terminal, time-mean, and maximum Allen–Cahn relative errors for training conditions S0 through S3 evaluated on random-Fourier shells A0 through A4. Stars mark the lowest mean in each column, showing that narrower training conditions perform best on inner shells, while broader conditions perform best on outer shells." width=100%}
 
-For each trajectory in @fig-support-ladder, the scalar rollout metric is first
-calculated separately for each trained-model seed and then averaged across the
-three seeds. Each cell averages those seed-mean scalar metrics over the 128
-shell trajectories. The predicted fields are not averaged into an ensemble
-field before error is calculated. The figure therefore shows frozen means, not
-cell confidence intervals. One common logarithmic color scale makes absolute
-changes comparable across panels.
+Each cell in @fig-support-ladder summarizes errors from three independently
+trained models evaluated on 128 shell trajectories. The rollout metric is
+computed separately for every model–trajectory pair and then averaged across
+the three models and 128 trajectories. Predicted fields are not averaged
+before the error is calculated, so these values do not represent an ensemble
+prediction. All three panels use the same logarithmic color scale, allowing
+error magnitudes to be compared directly across the different rollout
+summaries.
 
-The terminal panel has a clear crossover: $\mathsf S_1$ is best on the two
-inner shells $\mathsf A_0$–$\mathsf A_1$, whereas $\mathsf S_2$ is best on
-$\mathsf A_2$–$\mathsf A_4$. The time-mean and maximum panels change the
-outermost ranking. $\mathsf S_1$ remains best on the inner two shells and
-$\mathsf S_2$ on the next two, but $\mathsf S_3$ is best on
-$\mathsf A_4$. The difference is meaningful because $e_T$ sees only the
-final saved state, $e_{\mathrm{mean}}$ averages the full saved trajectory, and
-$e_{\max}$ records its largest departure. There is no universal support
-optimum: the preferable breadth depends jointly on evaluation shell and target.
+The terminal-error panel shows a clear crossover: $\mathsf S_1$ performs best
+on the two inner shells, $\mathsf A_0$ and $\mathsf A_1$, whereas
+$\mathsf S_2$ performs best on $\mathsf A_2$–$\mathsf A_4$. The ranking
+changes on the outermost shell when time-mean or maximum error is considered.
+For these two metrics, $\mathsf S_1$ remains best on the inner two shells and
+$\mathsf S_2$ on the next two, but $\mathsf S_3$ performs best on
+$\mathsf A_4$. This difference reflects what the three metrics measure:
+$e_T$ uses only the final saved state, $e_{\mathrm{mean}}$ summarizes error
+over the full saved trajectory, and $e_{\max}$ records its largest error.
+There is therefore no single best training breadth; the preferred condition
+depends on both the evaluation shell and the rollout metric.
 
-This fixed-budget result makes the coverage tradeoff more precise. Widening
-from $\mathsf S_0$ to $\mathsf S_1$ greatly improves the first shifted shell
-without sacrificing the innermost terminal result. Further breadth protects
-the outer shells, but its examples are spread across a larger generator range
-under the same count. The widest support is consequently less accurate near
-the original regime. “More breadth” is not monotonically better; it
-redistributes a finite sampling budget.
+This fixed-size comparison makes the coverage tradeoff clearer. Moving from
+$\mathsf S_0$ to $\mathsf S_1$ greatly reduces the error on the first
+shifted shell while leaving the innermost terminal result essentially
+unchanged. Broader generator domains continue to reduce error on the outer
+shells, but the same 151 random-Fourier training trajectories must then cover
+a wider range. As a result, the broadest condition is less accurate near the
+original regime. Broader coverage is therefore not uniformly better: with the
+number of trajectories fixed, it shifts accuracy from the inner shells toward
+the outer ones.
 
-The three targets disagree because they compress different temporal patterns.
-A rollout may depart early and partly recover by the final state, making
-$e_T$ smaller than its worst excursion. Another may remain accurate for most
-of the horizon and fail only near the end, giving a relatively favorable
-$e_{\mathrm{mean}}$ but a poor terminal value. Allen–Cahn smoothing can also
-change the reference norm and erase fine structure over time, so the same
-absolute discrepancy need not have the same relative effect at every saved
-state. Reporting the full trio prevents one temporal summary from defining
-“best support” by itself.
+The three error summaries can rank the training conditions differently because
+they emphasize different parts of a rollout. A prediction can depart from the
+reference early and partially recover by the final state, producing a modest
+$e_T$ despite larger errors earlier in the trajectory. Another can remain
+accurate for most of the horizon and fail only near the end, leaving
+$e_{\mathrm{mean}}$ relatively low while $e_T$ or $e_{\max}$ is large.
+Allen–Cahn dynamics also damp fine-scale structure and change the norm of the
+reference state over time, so the same absolute state discrepancy can
+correspond to different relative errors at different saved times. Reporting
+$e_T$, $e_{\mathrm{mean}}$, and $e_{\max}$ therefore gives a fuller
+picture than any one summary alone.
 
-The control of non-Fourier states is essential to the fixed-budget
-interpretation. Had every family been regenerated at each level, differences
-could reflect chance changes in interface locations, bump widths, or smooth-
-random coefficients rather than random-Fourier breadth. Here those states are
-paired exactly, the family counts are identical, and only the declared
-random-Fourier domains widen. Optimization noise remains through the three
-model seeds, but data-composition noise outside the intervention is removed.
+Keeping the non-Fourier trajectories fixed is important for interpreting this
+comparison. If every initial-condition family had been regenerated at each
+level, differences could also arise from new interface locations, bump widths,
+or smooth-random coefficients rather than from the broader random-Fourier
+domain. Here, the same non-Fourier trajectories and family counts are used in
+all four datasets; only the random-Fourier generator domain changes. Training
+stochasticity remains, represented by the three model seeds, but variation
+from resampling the non-Fourier data is removed.
 
 ## Frozen empirical support coordinate
 
-Shell labels describe how the data were generated, but not how far an
-individual initial condition lies from a model's observed training examples.
-To obtain a common empirical coordinate, metric development considered a
-larger candidate feature library and selected the five-component map
+Shell labels describe how trajectories were generated, but they do not measure
+how close an individual initial condition is to the examples observed during
+training. To compare initial conditions in a common feature space, the metric
+development considered a larger set of candidate features and retained the
+five-component map
 
 $$
 \phi(u_0)
 =
 \left(
 R_{\mathrm{HF}}(u_0),
-\lVert D_xu_0\rVert_2,
+\lVert D_xu_0\rVert_{2,h},
 k_{95}(u_0),
 \lVert u_0\rVert_\infty,
 \overline{u_0}
 \right).
 $$ {#eq-feature-map}
 
-$R_{\mathrm{HF}}$ is the one-sided Parseval-correct power ratio in modes
-$k>18$; $D_x$ is the spectral derivative; and $k_{95}$ is the smallest
-nonnegative mode containing 95% of one-sided spectral power. The remaining
-features measure peak magnitude and discrete mean. These quantities are not
-claimed to be a sufficient description of dynamics. They form a compact,
-interpretable coordinate chosen during a separate development stage.
+Here, $R_{\mathrm{HF}}$ is the fraction of one-sided spectral power in modes
+$k>18$, using Parseval-consistent weights. $D_x$ is the periodic spectral
+derivative, and $k_{95}$ is the smallest nonnegative mode needed to contain
+$95\%$ of the one-sided spectral power. The final two features measure peak
+magnitude and the discrete mean. These quantities are not intended to provide
+a complete description of the dynamics. They form a compact, interpretable
+feature representation from which the empirical distance below is constructed.
+Appendix D gives the exact conventions and the feature-selection procedure.
 
-All states use one support-independent standardization,
+Every initial condition is embedded using the same fixed centering and
+scaling:
 
 $$
 z(u_0)
 =
 \operatorname{diag}(\sigma_\star)^{-1}
 \left[\phi(u_0)-\mu_\star\right].
-$$ {#eq-frozen-embedding}
+$$
+{#eq-frozen-embedding}
 
-The fixed $(\mu_\star,\sigma_\star)$ were fitted on 716 pooled training rows
-from the original and exploratory-wide development datasets. They were not
-refitted on the formal $\mathsf S_0$–$\mathsf S_3$ supports or
-$\mathsf A_0$–$\mathsf A_4$ shells. This separation prevents the
-confirmatory ladder from choosing its coordinate after seeing its own
-distance–error relation.
-
-Synthetic family labels are known in this experiment. Let
-$\mathcal Z_{s,c}$ be the embedded training states from support
-$\mathsf S_s$ and family $c$, and let $\mathcal N_5$ return the five nearest
-family-matched rows. The frozen empirical support coordinate is
+Here, $\mu_\star$ and $\sigma_\star$ contain the feature-wise means and
+standard deviations computed from 716 development initial conditions pooled
+from the Original-512 and exploratory Widened-512 training splits.
+Equivalently, each standardized feature is
 
 $$
-d_s(u_0)
+z_j(u_0)
+=
+\frac{\phi_j(u_0)-\mu_{\star,j}}
+{\sigma_{\star,j}},
+\qquad j=1,\ldots,5.
+$$
+
+The same values of $\mu_\star$ and $\sigma_\star$ are then used for all four
+ladder training conditions, $\mathsf S_0$–$\mathsf S_3$, and all five
+evaluation shells, $\mathsf A_0$–$\mathsf A_4$. Freezing this scaling before
+analyzing the ladder prevents the feature space from being adjusted using the
+same data on which the distance–error relationship is evaluated.
+
+Generator-family labels are known in this controlled benchmark. For training
+condition $\mathsf S_s$ and family $c$, let
+
+$$
+\mathcal Z_{s,c}
+=
+\left(
+z(u_0(\tau))
+\right)_{\tau\in\mathcal I_{s,c}^{\mathrm{train}}}
+$$
+
+denote the embedded initial conditions from the family-$c$ portion of the
+training split. Let $\mathcal N_5(z;\mathcal Z)$ return the five nearest
+entries to $z$ in the cloud $\mathcal Z$. The empirical support coordinate
+is
+
+$$
+d_s(u_0,c)
 =
 \frac15
-\sum_{v\in\mathcal N_5(z(u_0);\mathcal Z_{s,c(u_0)})}
-\lVert z(u_0)-v\rVert_2 .
-$$ {#eq-support-distance}
+\sum_{v\in\mathcal N_5(z(u_0);\mathcal Z_{s,c})}
+\left\lVert z(u_0)-v\right\rVert_2 .
+$$
+{#eq-support-distance}
 
-The geometry is common, while the reference cloud is model-specific: a
-trajectory evaluated under $\mathsf S_s$ is compared with that model's own
-training split. The statistic is the raw mean distance to five neighbors. It
-is not normalized by a post hoc radius. Family conditioning prevents a
-nearest example from an unrelated synthetic family from defining proximity,
-but it also relies on labels that would not generally be available in
-deployment.
+Thus, $d_s(u_0,c)$ is the mean Euclidean distance from the standardized
+feature vector of $u_0$ to its five nearest same-family training examples.
+The feature transformation and distance geometry are shared across all four
+training conditions, while the reference cloud $\mathcal Z_{s,c}$ comes from
+the training split of condition $\mathsf S_s$. The same initial condition can
+therefore have a different distance for each training condition.
 
-This arrangement separates a ruler from the points measured by it.
-$z(u_0)$ maps every query and training state with the same feature centering
-and scaling; widening support does not stretch an axis to make new states look
-artificially close. What changes with $s$ is only the observed training cloud
-$\mathcal Z_{s,c}$. Consequently, a single evaluation state can have four
-different $d_s$ values, each answering how far it lies from the examples used
-for one support-specific model. That is the comparison needed for a reliability
-coordinate tied to empirical coverage.
+No additional condition-specific rescaling is applied. Conditioning on the
+generator family prevents examples from a different initial-condition
+construction from determining proximity. The family label is available from
+the generator metadata in this controlled experiment, although such a label
+would not necessarily be known for an arbitrary deployment input. All
+evaluation shells used here are random-Fourier, so their distances are computed
+against the random-Fourier portion of each training split.
 
-The resulting $d_s$ is best read as empirical distance to an observed training
-cloud. It is not exact topological support, a calibrated OOD probability, or a
-safety threshold. Conventional capacity and generalization bounds for FNOs
-address a different theoretical question [@kim2024rademacher]; they do not
-turn this local coordinate into a guarantee.
+The standardization $z$ defines the same five-dimensional feature geometry
+for every training and evaluation initial condition. In particular,
+$z(u_0)$ does not depend on the training condition: the same initial
+condition has the same standardized coordinates under
+$\mathsf S_0$–$\mathsf S_3$. What changes with $s$ is the same-family
+reference cloud $\mathcal Z_{s,c}$. A fixed evaluation initial condition can
+therefore have four different values of $d_s(u_0,c)$, because it is compared
+with the examples observed in four different training splits. This allows
+rollout error to be related to proximity to the examples actually used under
+each training condition.
 
-![Terminal Allen–Cahn rollout error against the frozen same-family mean-5NN distance in a standardized five-feature IC space. Each point represents one evaluation trajectory, with terminal relative error averaged across the three trained-model seeds; color and marker identify the random-Fourier shell. Curves are stored shell-adjusted relations evaluated without refitting. $\mathsf S_0$ has a reportable flattening knee and $\mathsf S_1$ a qualified knee, with shaded shell-stratified trajectory-bootstrap intervals; $\mathsf S_2$ has no reportable breakpoint and $\mathsf S_3$ uses its frozen linear relation with no breakpoint. The intervals are conditional on the three trained models and do not represent retraining uncertainty. The distance is an empirical coordinate to observed training examples, not exact distributional support or a deployment threshold.](../results/figures/report/f4_reliability.png){#fig-reliability fig-alt="Four log-log panels plot terminal Allen–Cahn error against the frozen same-family five-neighbor distance for supports S0 through S3. S0 and S1 have fitted flattening relations with breakpoint uncertainty bands, S2 shows raw points without a reportable breakpoint, and S3 shows a selected linear relation." width=100%}
+The coordinate $d_s(u_0,c)$ should therefore be interpreted as a local
+empirical proximity measure in the chosen five-feature space. It is the mean
+distance to five observed same-family training examples, not a distance to the
+exact support of the induced initial-condition law. It is also not a calibrated
+probability that an input is out of distribution or that a rollout will fail.
+Theoretical analyses based on Rademacher complexity instead give
+capacity-based bounds on FNO generalization error
+[@kim2024rademacher]; they do not calibrate this query-specific nearest-neighbor
+coordinate. Here, $d_s$ is used as an empirical variable for organizing the
+observed distance–error relationship, not as a universal reliability threshold.
 
-@fig-reliability plots one point per evaluation trajectory. Its y-coordinate is
-the terminal relative-error scalar averaged across the three trained-model
-seeds; no ensemble-mean predicted field is formed. Shell color remains visible
-because pooled distance–error association can partly reflect shell difficulty.
-The stored formal comparisons therefore include shell terms, and the curves
-shown are the frozen shell-adjusted relations rather than fresh fits to the
-rendered figure.
+![Terminal Allen–Cahn rollout error against the frozen same-family mean-5NN
+distance in the standardized five-feature initial-condition space. Each point
+represents one evaluation trajectory. Terminal relative error is computed
+separately for each of the three trained models and then averaged across the
+three models. Color and marker indicate the random-Fourier evaluation shell.
+The plotted curves are the frozen shell-adjusted relations from the stored
+analysis and were not refitted for this figure. The $\mathsf S_0$ panel has a
+reportable flattening knee, while the $\mathsf S_1$ panel has a qualified
+knee. No breakpoint is reported for $\mathsf S_2$, and a linear relation is
+preferred for $\mathsf S_3$. Shaded regions show shell-stratified trajectory
+bootstrap intervals. These intervals are conditional on the three trained
+models and do not include uncertainty from retraining. The horizontal
+coordinate measures empirical proximity to observed same-family training
+examples. It is not a distance to the exact distributional support or a
+deployment threshold.](../results/figures/report/f4_reliability.png){#fig-reliability fig-alt="Four log-log panels show terminal Allen–Cahn rollout error against the frozen same-family five-neighbor distance for training conditions S0 through S3. S0 has a reportable flattening knee, S1 has a qualified knee, S2 has no reportable breakpoint, and S3 uses a linear relation. Colors and markers identify evaluation shells A0 through A4." width=100%}
 
-The development/confirmation split limits, but does not eliminate, adaptive
-analysis. Feature definitions, standardization, family conditioning, and the
-neighbor count were frozen before the formal ladder. The ladder then tests
-whether that coordinate organizes errors for new support levels and frozen
-shells. The subsequent choice among linear and segmented reliability relations
-does inspect formal-ladder outcomes, so breakpoint evidence is presented as
-post-diagnostic classification with conditional uncertainty, not as a
-preregistered confirmatory threshold.
+@fig-reliability contains one point for each evaluation trajectory. Its
+horizontal coordinate is the empirical distance $d_s(u_0,\mathrm{RF})$, and
+its vertical coordinate is the terminal relative error computed separately for
+each trained model and then averaged across the three models. Shell membership
+is shown because the evaluation shells differ systematically in both distance
+and difficulty. A pooled association between distance and error could therefore
+partly arise from differences between shells. The stored regression comparisons
+include shell as an adjustment term, and the plotted curves are those frozen
+shell-adjusted relations rather than new fits to the displayed points.
 
-For $\mathsf S_0$, the terminal relation is classified as a strong flattening
-knee. Its shell-stratified trajectory-bootstrap median is $4.842$, with a 95%
-interval $[3.065,6.678]$. For $\mathsf S_1$, the evidence is qualified rather
-than strong: the median is $8.429$ and the interval is much wider,
-$[1.003,11.615]$. In both panels, the vertical line represents the
-full-sample fitted breakpoint, while the shaded region represents the
-bootstrap interval; the line therefore need not coincide with the bootstrap
-median quoted in prose. The classes are descriptive evidence tiers, not extra
-hypothesis tests.
+The empirical distance coordinate was fixed before the support-ladder analysis.
+The five features, common standardization, same-family comparison, and choice
+of five neighbors were selected using separate development data. The ladder
+therefore evaluates this previously defined coordinate on new training
+conditions and evaluation shells. The form of the distance and error relation,
+however, was assessed after examining the ladder results by comparing linear
+and segmented fits. The reported knees should therefore be interpreted as
+descriptive features of the observed results rather than thresholds specified
+before the experiment. Their bootstrap intervals describe variation across
+evaluation trajectories while holding the trained models and the main analysis
+choices fixed.
 
-No terminal breakpoint is reported for $\mathsf S_2$. Its segmented candidate
-has an unstable steepening-tail interpretation and is deliberately neither
-quoted nor drawn as a threshold. For $\mathsf S_3$, the frozen model
-comparison prefers a linear relation, so there is no terminal knee. The
-absence of a reportable breakpoint does not mean distance becomes irrelevant;
-it means the selected evidence does not support a defensible flattening
-threshold for that support-target pair.
+For terminal error, the fitted relation shows a clear flattening knee for
+$\mathsf S_0$ and a less stable one for $\mathsf S_1$. The
+shell-stratified bootstrap gives median breakpoint estimates of $4.842$, with
+a 95% interval of $[3.065,6.678]$, and $8.429$, with an interval of
+$[1.003,11.615]$, respectively. No terminal breakpoint is reported for
+$\mathsf S_2$, whose segmented fit does not show a stable flattening pattern,
+or for $\mathsf S_3$, where a linear relation is preferred. These knees are
+descriptive features of the observed distance and error relations, not
+thresholds specified before the experiment. The intervals use 1,000 bootstrap
+resamples of trajectories within each shell after averaging each trajectory's
+error across the three trained models. They therefore describe variation
+across the evaluation trajectories conditional on those models. Appendix E
+gives the corresponding sensitivity results for the other error summaries and
+compares pooled with shell-adjusted analyses.
 
-Breakpoint uncertainty is estimated with 1,000 shell-stratified trajectory-
-bootstrap replicates after each trajectory's scalar metric has been averaged
-across the three model seeds. The intervals are therefore conditional on those
-three trained models. They describe trajectory sampling under the frozen
-models, not the uncertainty that would arise from retraining a population of
-neural operators. Appendix E compares pooled and shell-adjusted fits and
-retains the time-mean and maximum targets.
-
-Together, @fig-support-ladder and @fig-reliability answer RQ3. Under a matched
-budget, breadth reallocates accuracy across shells and across definitions of
-rollout error. The development-frozen coordinate organizes error strongly for
-narrow supports and more gradually for broad ones, but neither the coordinate
-nor its fitted knees provides a universal boundary or deployment detector.
+Together, @fig-support-ladder and @fig-reliability answer RQ3. With 512
+trajectories in every training dataset, broadening the random-Fourier generator
+domain improves accuracy on the more distant evaluation shells but reduces
+accuracy near the original training regime. The best training condition also
+depends on the rollout metric: terminal, time-mean, and maximum error do not
+always rank the four conditions in the same way. The frozen empirical distance
+helps organize terminal error for the narrower training conditions, while the
+relation becomes weaker and more gradual as the training coverage broadens.
+It is therefore useful for describing how empirical coverage relates to error
+in this benchmark, but it does not define a single distance beyond which a
+rollout should be considered unreliable.

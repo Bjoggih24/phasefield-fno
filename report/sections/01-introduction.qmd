@@ -20,8 +20,9 @@ State accuracy measures how close the predicted field is to the reference
 solution. Visual smoothness only describes how regular the plotted field
 appears. Structural diagnostics check whether selected properties, such as
 decreasing energy or conservation of the discrete mean, hold at the saved
-times. Support generalization concerns how the model behaves when the initial
-state or parameters differ from those seen during training. Success on one of
+times. Generalization under distribution shift concerns how the model behaves when
+the initial state or physical parameters differ from those represented in the
+training data. Success on one of
 these measures does not guarantee success on the others. Work on long rollouts
 has also shown that neglected non-dominant spatial frequencies can become
 important during autoregressive prediction [@lippe2023pderefiner]. Here,
@@ -54,10 +55,11 @@ and it provides a strong one-step baseline. The central Allen–Cahn observation
 then exposes the gap between one-step accuracy and rollout reliability: under
 an initial-condition shift, a smooth-looking prediction whose energy decreases
 at the saved steps can still move toward the wrong state. The failure is not
-spread uniformly across the shifted initial-condition families. For the
-baseline model, it is concentrated in random-Fourier states whose spectra
-extend beyond the range represented by the baseline training support, while
-parameter shifts and other initial-condition families behave differently. A
+spread uniformly across the shifted initial-condition families. For the baseline model, the largest errors are concentrated in random-Fourier
+states drawn from broader generator ranges and containing substantially more
+high-frequency spectral power than the states represented in the baseline
+training data. Parameter shifts and the other shifted initial-condition
+families behave differently. A
 recent preprint reports a related sensitivity to unseen high-frequency inputs
 for FNOs on a variable-coefficient wave equation [@xie2026frequencybias].
 
@@ -76,13 +78,15 @@ This study asks four questions:
    structural diagnostics coexist with severe autoregressive state error?
 
 2. **RQ2.** For the Allen–Cahn initial-condition-shift failure studied here,
-   how do changes to the training objective and increased sampling within the
-   same support compare with broadening the initial-condition support?
+   how do changes to the training objective and additional trajectories drawn
+   from unchanged initial-condition ranges compare with broadening those
+   ranges?
 
-3. **RQ3.** With 512 trajectories in each support dataset, how does broadening
-   the random-Fourier support change terminal, time-mean, and maximum rollout
-   error across the $\mathsf A_0$–$\mathsf A_4$ shells, and how do those errors
-   vary with the frozen empirical support coordinate?
+3. **RQ3.** With 512 trajectories in each training dataset, how does
+   broadening the random-Fourier generator domain change terminal, time-mean,
+   and maximum rollout error across the $\mathsf A_0$–$\mathsf A_4$
+   shells, and how do those errors vary with the frozen empirical support
+   coordinate?
 
 4. **RQ4.** In the tested Cahn–Hilliard models, does hard preservation of the
    discrete mean imply lower rollout state error across in-distribution and
@@ -92,26 +96,26 @@ The contributions follow the logic of those questions. First, the report
 establishes controlled Direct and Residual one-step baselines for both
 phase-field equations. Second, it documents an illustrative Allen–Cahn rollout
 that is operationally stable by the narrow definition above but develops large
-state error. Third, it compares gradient, PDE-residual, short-rollout, and
-combined objectives with two data interventions: adding more trajectories from
-the same initial-condition support and widening that support. Fourth, it constructs 
-a fixed-size support ladder in which only the random-Fourier sampling range changes. 
-Fifth,  it applies a family-conditioned empirical distance, fixed before the 
-support-ladder analysis, to study how rollout error varies with training support, 
-evaluation shell, and the chosen error target. Sixth, it separates invariant 
+state error. Third, it compares gradient, PDE-residual, short-rollout, and combined
+objectives with two data interventions: adding more trajectories from
+unchanged initial-condition ranges and broadening those ranges. Fourth, it
+constructs a fixed-size support ladder in which only the random-Fourier
+generator domain changes. Fifth, it applies a family-conditioned empirical
+distance to the finite training cloud, fixed before the support-ladder
+analysis, to study how rollout error varies with the training condition,
+evaluation shell, and chosen error target. Sixth, it separates invariant 
 enforcement from state prediction in a dedicated Cahn–Hilliard study. The report also 
 links its numerical claims, figures, and compact tables to the underlying artifacts 
 and source hashes for reproducibility.
 
 The central claim is therefore limited to these controlled benchmarks: **a
 neural-operator rollout can look smooth and pass the structural checks used
-here while still moving toward the wrong state. In Allen–Cahn, the
-initial-condition failure studied here is consistent with a limitation in the
-represented training support. Widening the represented range of initial
-conditions is far more effective than adding more trajectories from the same
-support. When dataset size is held fixed, broader support improves performance
-on more distant initial conditions but can reduce accuracy near the original
-training regime. In the Cahn–Hilliard experiments, hard preservation of the
+here while still moving toward the wrong state. In Allen–Cahn, the initial-condition failure studied here is consistent with
+limited coverage in the original training data. Broadening the represented
+range of initial conditions is far more effective than adding more
+trajectories from unchanged generator ranges. When the number of trajectories
+is held fixed, broader generator domains improve performance on more distant
+initial conditions but can reduce accuracy near the original training regime. In the Cahn–Hilliard experiments, hard preservation of the
 discrete mean reduces drift to floating-point scale without consistently
 improving state accuracy.**
 

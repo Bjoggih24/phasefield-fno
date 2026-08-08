@@ -3,9 +3,9 @@
 The study follows a three-stage pipeline. Semi-implicit spectral solvers first
 generate reference trajectories. Consecutive saved states form the one-step
 training pairs, and the trained FNO is then applied repeatedly to produce
-autoregressive rollouts. The workflow in @fig-workflow summarizes the evaluation, 
-which considers state error, structural diagnostics, and the relation of
-each initial condition to the training support. These views measure different
+autoregressive rollouts. The workflow in @fig-workflow summarizes the evaluation, which considers state
+error, structural diagnostics, and the empirical relation of each initial
+condition to the finite training data. These views measure different
 properties and are not treated as substitutes for one another.
 
 ![Workflow of the study. Semi-implicit phase-field solvers generate saved state
@@ -151,16 +151,27 @@ input channels: the current field value, the spatial coordinate, and the
 interface parameter, $(u_n(x),x,\varepsilon)$. Mobility is fixed and is
 therefore not supplied as an input channel.
 
-Initial conditions are sampled from several families rather than from a single
-template. Allen–Cahn training includes smooth-random, random-Fourier,
-multi-interface, and localized-bump families. Cahn–Hilliard training also
-places greater emphasis on small random perturbations appropriate to the regime
-studied here. For every trajectory, the stored metadata records the
-initial-condition family and its generator parameters. This later allows
-failures to be compared across families and related to spectral features. An
-initial-condition shift is therefore defined by changing the initial-condition
-families or their sampling ranges, rather than by selecting difficult
-trajectories after evaluation.
+Initial conditions are sampled from several parameterized numerical
+generators rather than from a single template. Allen–Cahn training includes
+smooth-random, random-Fourier, multi-interface, and localized-bump generator
+families. Cahn–Hilliard training places greater emphasis on small random
+perturbations appropriate to the regime studied here.
+
+For each family, the **generator domain** is the admissible set of controlled
+parameter values from which initial conditions may be produced. Sampling
+those parameters, together with the remaining random inputs, and passing them
+through the numerical generator induces a probability distribution over
+discrete initial states. The finite initial states observed in a particular
+training split are only one sampled realization of that distribution. For
+every trajectory, the stored metadata records its generator-family label and
+sampled generator parameters, allowing failures to be compared across
+families and related to spectral features.
+
+An initial-condition shift is therefore introduced by changing the mixture of
+generator families or their generator domains, rather than by selecting
+difficult trajectories after evaluation. Appendix @sec-app-coordinate
+formalizes the distinction between generator domains, induced state laws,
+generator-reachable sets, and finite empirical training clouds.
 
 The one-dimensional FNO lifts the input channels to a hidden representation,
 combines learned spectral convolutions with pointwise channel mixing, and
@@ -311,25 +322,25 @@ $\Delta E_{\max}^{+}$ does not show that energy decreases by the correct
 amount. Similarly, a small mean drift does not imply that the spatial structure
 of the field is accurate.
 
-Evaluation regimes are defined relative to the training distribution. **ID**
-uses held-out trajectories generated from the same initial-condition families
-and parameter ranges as the training data. **High-$\varepsilon$** and
-**low-$\varepsilon$** keep the initial-condition distribution fixed while
-shifting the interface-parameter range. **OOD-IC** keeps $\varepsilon$ within
-the training range while changing the initial-condition families or their
-sampling ranges. Thus, a state is only described as out of distribution
-relative to a specified training distribution. Related PDE benchmarks likewise
-vary physical parameters, initial or boundary conditions, and evaluation
-metrics [@takamoto2022pdebench].
+Evaluation regimes are defined relative to a specified training distribution.
+**ID** uses held-out trajectories drawn from the same generator-family mixture,
+generator domains, and physical-parameter ranges as the training data.
+**High-$\varepsilon$** and **low-$\varepsilon$** retain the
+initial-condition distribution while shifting the interface-parameter range.
+**OOD-IC** keeps $\varepsilon$ within its training range while changing the
+generator-family mixture, one or more generator domains, or both. A trajectory
+is therefore described as out of distribution only relative to the particular
+training distribution being considered. Related PDE benchmarks likewise vary
+physical parameters, initial or boundary conditions, and evaluation metrics
+[@takamoto2022pdebench].
 
-Appendix D formalizes the distinction between generator domains, induced
-initial-condition laws, finite training clouds, and empirical support distance.
 
-The formal Allen–Cahn study later introduces four training-support levels
-$\mathsf S_0$–$\mathsf S_3$ and five increasingly demanding random-Fourier
-evaluation shells $\mathsf A_0$–$\mathsf A_4$. These labels describe ordered
-initial-condition sampling regimes, not equally spaced values of empirical
-distance. Their construction and the frozen support coordinate used to compare
-them are defined in Section 5. Throughout the analysis, one-step accuracy,
-rollout state error, structural diagnostics, and support shift are treated as
-separate forms of evidence.
+The formal Allen–Cahn study later introduces four complete training conditions,
+$\mathsf S_0$–$\mathsf S_3$, that differ only in the random-Fourier
+generator domain, together with five random-Fourier evaluation shells
+$\mathsf A_0$–$\mathsf A_4$. The shell labels denote ordered categories in
+generator-parameter space; they are not equal-width bins of the empirical
+distance. Their construction and the frozen empirical coordinate used to
+compare them are defined in Section 5 and Appendix @sec-app-coordinate.
+Throughout the analysis, one-step accuracy, rollout state error, structural
+diagnostics, and distribution shift are treated as separate forms of evidence.
