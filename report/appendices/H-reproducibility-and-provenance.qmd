@@ -1,34 +1,62 @@
-# Appendix H — Reproducibility and provenance {.unnumbered #sec-app-provenance}
+# Appendix H: Reproducibility and provenance {.unnumbered #sec-app-provenance}
 
-Report figures and tables can be rebuilt from the tracked result artifacts with
+Run these commands from the repository root. The first checks the artifact
+hashes. The second prints the retrospective comparisons in Sections 3
+through 6 and Appendix E from saved data, coefficients and intervals.
+Both are read-only.
+
+```bash
+.venv/bin/python scripts/artifacts.py verify --hash
+.venv/bin/python scripts/check_report_sensitivities.py
+```
+
+The checks and Appendices C through F use these paths. Indented entries
+are relative to the directory above them.
+
+```
+results/support_geometry/allen_cahn/support_ladder/
+  rollouts/support_ladder_rollouts_by_seed.csv
+  geometry/shell_support_distances.csv
+  reliability/paired_support_bootstrap.csv
+  breakpoints/shell_adjusted/shell_adjusted_breakpoint_model_comparison.csv
+results/support_geometry/allen_cahn/metric_selection/
+  frozen_metric_spec.json
+  comparison/predictive_cv_primary.csv
+results/ablations/allen_cahn/training_support/diagnostics/
+  ood_initial_conditions_by_ic_kind/ic_diagnostics_by_trajectory.csv
+results/ablations/allen_cahn/combined_methods/
+  interaction_combination_candidates/
+results/tables/report/
+  appendix_allen_cahn_interventions_full.csv
+  appendix_cahn_hilliard_structure.csv
+artifacts/datasets/allen_cahn/support_ladder/shells/
+artifacts/rollouts/
+  support_ladder/allen_cahn/
+  seed_sensitivity/cahn_hilliard/
+  ablations/mean_free_residual/cahn_hilliard/
+  ablations/mass_projection/cahn_hilliard/
+```
+
+To rebuild the selected assets and render both formats, use a separate
+copy of the repository. The builder writes figures, CSVs and manifests
+from existing results without training, inference or refitting.
 
 ```bash
 .venv/bin/python scripts/build_report_assets.py \
   --asset all --variant selected --strict-f0
+make report
 ```
 
-This command rebuilds the registered report assets from existing results. It
-does not train models, generate datasets, run the reference solvers, or perform
-new inference. The source artifacts and generated report assets are linked by
-SHA-256 hashes in
+The manifests record SHA-256 hashes for the inputs, code and outputs.
+The table manifest covers four CSV exports. Quarto typesets the
+manuscript tables separately.
 
-* `results/figures/report/figure_manifest.json`
-* `results/tables/report/table_manifest.json`
-
-The figure manifest records the source artifacts, aggregation choices, code
-files, output variants, and build command for the report figures and appendix
-example. The table manifest provides the corresponding information for the
-report and appendix tables. Registered scientific artifacts can be checked
-independently with
-
-```bash
-.venv/bin/python scripts/artifacts.py verify --hash
+```
+results/figures/report/figure_manifest.json
+results/tables/report/table_manifest.json
 ```
 
-The report itself is rendered with Quarto to HTML and PDF. Generated
-`report.html` and `report.pdf` files are local build outputs and are not stored
-in version control.
-
-The recorded asset-building environment uses Python 3.12.3, NumPy 2.4.5,
-pandas 3.0.3, and Matplotlib 3.10.9. The figure manifest also records the local
-PDF-tool versions used during rendering.
+The asset build used Python 3.12.3, NumPy 2.4.5, pandas 3.0.3 and
+Matplotlib 3.10.9. The workflow diagram requires latexmk, pdfLaTeX
+and pdftocairo. The HTML report uses MathJax and relative paths to
+the figures and supporting files.

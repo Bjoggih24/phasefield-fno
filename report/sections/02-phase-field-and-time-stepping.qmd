@@ -1,12 +1,9 @@
 # Phase-field dynamics and learned time stepping
 
-The study follows a three-stage pipeline. Semi-implicit spectral solvers first
-generate reference trajectories. Consecutive saved states form the one-step
-training pairs, and the trained FNO is then applied repeatedly to produce
-autoregressive rollouts. The workflow in @fig-workflow summarizes the evaluation, which considers state
-error, structural diagnostics, and the empirical relation of each initial
-condition to the finite training data. These views measure different
-properties and are not treated as substitutes for one another.
+The workflow in @fig-workflow starts with reference trajectories from
+semi-implicit spectral solvers. We train on consecutive saved states, apply
+the learned map recursively, and compare state errors and physical diagnostics
+across evaluation regimes.
 
 ![Workflow of the study. Semi-implicit phase-field solvers generate saved state
 pairs for Direct or Residual one-step learning. Repeated application of the
@@ -37,12 +34,12 @@ E_\varepsilon[u]
 $$ {#eq-energy}
 
 This diffuse-interface construction and the distinction between conserved and
-nonconserved gradient flows trace to the classical Cahn–Hilliard and
-Allen–Cahn models [@cahn1958freeenergy; @allen1979antiphase]. The experiments
+nonconserved gradient flows trace to the classical Cahn-Hilliard and
+Allen-Cahn models [@cahn1958freeenergy; @allen1979antiphase]. The experiments
 use nondimensional forms of these models, with the specific discretization and
 diagnostics defined below.
 
-For Allen–Cahn, the study uses
+For Allen-Cahn, the study uses
 
 $$
 \partial_t u
@@ -50,15 +47,22 @@ $$
 M\left(\varepsilon^2 u_{xx}+u-u^3\right).
 $$ {#eq-ac}
 
-With chemical potential
-$\mu=-\varepsilon^2u_{xx}+u^3-u$, this is
-$\partial_tu=-M\mu$: a nonconserved gradient flow. Under periodic boundary
+For smooth periodic $u$ and variation $v$, integration by parts gives
+
+$$
+\left.\frac{d}{ds} E_\varepsilon[u+sv]\right|_{s=0}
+=\int_\Omega (-\varepsilon^2u_{xx}+u^3-u)v\,dx.
+$$
+
+Thus the chemical potential is $\mu=\delta E_\varepsilon/\delta u
+=-\varepsilon^2u_{xx}+u^3-u$, and Allen-Cahn is the nonconserved
+gradient flow $\partial_tu=-M\mu$. Under periodic boundary
 conditions the continuous model satisfies
 $dE_\varepsilon/dt=-M\int_\Omega|\mu|^2\,dx\leq0$. Its spatial mean may
 change, so mean drift is not interpreted as a conservation error for
-Allen–Cahn.
+Allen-Cahn.
 
-For Cahn–Hilliard, the study uses
+For Cahn-Hilliard, the study uses
 
 $$
 \partial_t u
@@ -69,7 +73,7 @@ M\partial_{xx}\mu,
 $$ {#eq-ch}
 
 This fourth-order conserved gradient flow dissipates free energy and conserves
-total mass under periodic boundary conditions:
+total mass under periodic boundary conditions.
 
 $$
 \frac{dE_\varepsilon}{dt}
@@ -92,28 +96,21 @@ $$ {#eq-mean}
 
 On the fixed uniform grid, the corresponding discrete mass is
 $L\overline u$, so preserving the mean is equivalent to preserving the
-discrete mass. Related work has used adaptive PINNs to solve the Allen–Cahn
-and Cahn–Hilliard equations, while Phase-Field DeepONet uses a
+discrete mass. Related work has used adaptive PINNs to solve the Allen-Cahn
+and Cahn-Hilliard equations, while Phase-Field DeepONet uses a
 minimizing-movement formulation to control free-energy evolution in learned
 phase-field time stepping
 [@wight2020adaptive; @li2023phasefielddeeponet]. These studies provide useful
 context for evaluating conservation and energy behavior alongside state error.
 
-The two dissipation identities reflect different gradient-flow geometries.
-For Allen–Cahn, substituting $\partial_tu=-M\mu$ into
-$dE/dt=\int_\Omega\mu\,\partial_tu\,dx$ gives
-$dE/dt=-M\|\mu\|_{L^2}^2$. For Cahn–Hilliard, substituting
-$\partial_tu=M\mu_{xx}$ and integrating by parts gives
-$dE/dt=-M\|\mu_x\|_{L^2}^2$. The same free energy can therefore produce different conservation behavior. The fourth-order Cahn–Hilliard dynamics are also numerically stiffer than the second-order Allen–Cahn dynamics. This distinction motivates using both equations: a diagnostic that is meaningful for one equation, such as conservation of $\overline u$, is not automatically a requirement for the other.
-
-The energy diagnostic in this report is computed on the discrete periodic grid
-using a spectral derivative and compared only between saved states. If the
-maximum positive saved-step increment is zero, no energy increase was detected
-between those states. This is weaker than a proof of continuous-time
-monotonicity, says nothing about unresolved times between snapshots, and does
-not determine whether the energy decreases at the correct rate. The same
-distinction applies to Cahn–Hilliard mean preservation: matching one invariant
-does not determine the full field.
+Both dissipation identities follow from
+$dE_\varepsilon/dt=\int_\Omega\mu\,\partial_tu\,dx$. Substitution gives
+$-M\|\mu\|_{L^2}^2$ for Allen-Cahn. For Cahn-Hilliard, integration by
+parts gives $-M\|\mu_x\|_{L^2}^2$, and the integral of $\mu_{xx}$ vanishes
+by periodicity. These are continuum identities. We evaluate the discrete
+energy $E_{\varepsilon,h}$ defined in Appendix A only at saved times.
+A decrease between snapshots establishes neither monotonicity between
+them nor unconditional energy stability of the time discretization.
 
 ## Reference data and learned maps
 
@@ -130,32 +127,32 @@ $$ {#eq-reference-map}
 
 Each transition between saved states contains several internal
 reference-solver steps, with
-$\Delta T=m\,\delta t_{\mathrm{solver}}$. For the Allen–Cahn reference
+$\Delta T=m\,\delta t_{\mathrm{solver}}$. For the Allen-Cahn reference
 trajectories, $\delta t_{\mathrm{solver}}=10^{-4}$ and
-$\Delta T=10^{-3}$; for Cahn–Hilliard, they are $10^{-6}$ and
+$\Delta T=10^{-3}$. For Cahn-Hilliard, they are $10^{-6}$ and
 $2\times10^{-5}$. The distinction matters because the learned operator
 advances between stored states rather than between individual internal solver
-states. The Allen–Cahn update treats spectral diffusion implicitly and the
-reaction term explicitly. The Cahn–Hilliard update treats the fourth-order
-linear term implicitly and the nonlinear term explicitly; its zero Fourier
+states. The Allen-Cahn update treats spectral diffusion implicitly and the
+reaction term explicitly. The Cahn-Hilliard update treats the fourth-order
+linear term implicitly and the nonlinear term explicitly. Its zero Fourier
 mode is unchanged, which preserves the discrete mean. Full update formulas
 and dataset ranges appear in Appendix A.
 
-The baseline Allen–Cahn and Cahn–Hilliard datasets each contain 512 trajectories
+The baseline Allen-Cahn and Cahn-Hilliard datasets each contain 512 trajectories
 on a 128-point periodic grid.
 The fixed split contains 358 training, 76 validation, and 78 test trajectories.
 All saved states from a given simulation are assigned to the same split. This
 prevents highly related states from one trajectory from appearing in both the
 training and evaluation data. Consecutive saved states form one-step
 input-target pairs $(u_n,u_{n+1})$. At each grid point, the FNO receives three
-input channels: the current field value, the spatial coordinate, and the
+input channels for the current field, spatial coordinate and
 interface parameter, $(u_n(x),x,\varepsilon)$. Mobility is fixed and is
 therefore not supplied as an input channel.
 
 Initial conditions are sampled from several parameterized numerical
-generators rather than from a single template. Allen–Cahn training includes
+generators rather than from a single template. Allen-Cahn training includes
 smooth-random, random-Fourier, multi-tanh-interface, and localized-bump generator
-families. Cahn–Hilliard training places greater emphasis on small random
+families. Cahn-Hilliard training places greater emphasis on small random
 perturbations appropriate to the regime studied here.
 
 For each family, the **generator domain** is the admissible set of controlled
@@ -170,7 +167,7 @@ families and related to spectral features.
 
 An initial-condition shift is therefore introduced by changing the mixture of
 generator families or their generator domains, rather than by selecting
-difficult trajectories after evaluation. Appendix @sec-app-coordinate
+difficult trajectories after evaluation. [Appendix D](#sec-app-coordinate)
 formalizes the distinction between generator domains, induced state laws,
 generator-reachable sets, and finite empirical training clouds.
 
@@ -200,13 +197,13 @@ $$
 u_n+\mathcal G_\theta(u_n,x,\varepsilon).
 $$ {#eq-residual}
 
-Because the interval between saved states is short, the reference map is close
-to the identity and persistence, $\widehat u_{n+1}=u_n$, can already be
+For slowly varying fields the saved-step map is close to the identity,
+so persistence, $\widehat u_{n+1}=u_n$, can already be
 competitive. The Residual model builds this identity component into the output
 and asks the FNO to learn only the change over one saved interval. This is an
 output parameterization and does not by itself guarantee stable rollouts.
 
-Models are trained using mean squared error on the predicted next state. For a
+The one-step baselines minimize mean squared error on the predicted next state. For a
 batch of size $B$ and the single output channel used in the reported models,
 
 $$
@@ -226,12 +223,15 @@ next state, so the output parameterization changes but the target does not.
 The checkpoint with the lowest validation loss is reloaded for evaluation on
 the held-out test set, while the final-epoch checkpoint is retained
 separately. One-step performance is reported using mean per-sample relative
-$L^2$ error rather than the training MSE.
+$L^2$ error rather than the training MSE. The Direct and Residual baselines use different
+seeds and learning rates ($10^{-3}$ and $3\times10^{-4}$, respectively).
+The comparison measures their fitted performance and cannot isolate the
+effect of parameterization alone.
 
 | Equation | Persistence | Direct FNO | Residual FNO | Persistence / Residual | Direct / Residual |
 |:--|--:|--:|--:|--:|--:|
-| Allen–Cahn | $9.451\times10^{-4}$ | $1.439\times10^{-3}$ (epoch 191) | $2.713\times10^{-5}$ (epoch 172) | $34.8\times$ | $53.0\times$ |
-| Cahn–Hilliard | $3.794\times10^{-3}$ | $1.067\times10^{-3}$ (epoch 197) | $1.209\times10^{-4}$ (epoch 191) | $31.4\times$ | $8.83\times$ |
+| Allen-Cahn | $9.451\times10^{-4}$ | $1.439\times10^{-3}$ (epoch 191) | $2.713\times10^{-5}$ (epoch 172) | $34.8\times$ | $53.0\times$ |
+| Cahn-Hilliard | $3.794\times10^{-3}$ | $1.067\times10^{-3}$ (epoch 197) | $1.209\times10^{-4}$ (epoch 191) | $31.4\times$ | $8.83\times$ |
 
 : Mean per-sample relative $L^2$ error on the held-out one-step test split.
 The last two columns give the error ratio relative to the Residual FNO, so
@@ -239,10 +239,10 @@ values above one indicate lower error for the Residual parameterization. Each
 learned entry represents one trained model for the named equation. {#tbl-one-step}
 
 @tbl-one-step establishes the Residual FNO as a strong one-step baseline for
-both equations. For Allen–Cahn, the Direct model performs worse than
+both equations. For Allen-Cahn, the Direct model performs worse than
 persistence, while the Residual model reduces the error by factors of
 approximately $34.8$ and $53.0$ relative to persistence and Direct prediction,
-respectively. For Cahn–Hilliard, the Residual model is also the best of the
+respectively. For Cahn-Hilliard, the Residual model is also the best of the
 three one-step predictors. These results come from one trained model per
 learned entry and therefore do not establish seed robustness, long-horizon
 accuracy, or universal superiority of Residual prediction across equations and
@@ -251,7 +251,7 @@ time scales.
 ## Rollout diagnostics and evaluation regimes
 
 Starting from the reference initial state, the learned map is applied
-autoregressively:
+autoregressively.
 
 $$
 \widehat u_0=u_0,
@@ -273,7 +273,7 @@ $$ {#eq-relative-error}
 
 The small constant in the denominator prevents division by a value close to
 zero. For final saved index $K$, each trajectory is summarized by its terminal,
-time-mean, and maximum error:
+time-mean, and maximum error.
 
 $$
 e_T=e_K,
@@ -297,14 +297,14 @@ $$
 =
 \max_{0\leq n<K}
 \max\!\left(
-E_\varepsilon[\widehat u_{n+1}]
+E_{\varepsilon,h}(\widehat u_{n+1})
 -
-E_\varepsilon[\widehat u_n],
+E_{\varepsilon,h}(\widehat u_n),
 0
 \right).
 $$
 
-For Cahn–Hilliard, the maximum drift in the discrete mean is
+For Cahn-Hilliard, the maximum drift in the discrete mean is
 
 $$
 \max_{0\leq n\leq K}
@@ -324,11 +324,14 @@ amount. Similarly, a small mean drift does not imply that the spatial structure
 of the field is accurate.
 
 Evaluation regimes are defined relative to a specified training distribution.
-**ID** uses held-out trajectories drawn from the same generator-family mixture,
-generator domains, and physical-parameter ranges as the training data.
-**High-$\varepsilon$** and **low-$\varepsilon$** retain the
-initial-condition distribution while shifting the interface-parameter range.
-**OOD-IC** keeps $\varepsilon$ within its training range while changing the
+The baseline **ID** evaluations use held-out trajectories from the training
+law. Section 4 retains this same test set across interventions, so ID there
+always refers to the original distribution. The out-of-distribution (OOD)
+**high-$\varepsilon$** and **low-$\varepsilon$** tests shift the interface
+parameter while retaining the configured family weights and generator
+settings. The induced initial-state law can still change because the
+Allen-Cahn multi-tanh interface width depends on $\varepsilon$.
+The initial-condition shift (**OOD-IC**) keeps $\varepsilon$ within its training range while changing the
 generator-family mixture, one or more generator domains, or both. A trajectory
 is therefore described as out of distribution only relative to the particular
 training distribution being considered. Related PDE benchmarks likewise vary
@@ -336,12 +339,9 @@ physical parameters, initial or boundary conditions, and evaluation metrics
 [@takamoto2022pdebench].
 
 
-The formal Allen–Cahn study later introduces four complete training conditions,
+The formal Allen-Cahn study later introduces four complete training conditions,
 $\mathsf S_0$ through $\mathsf S_3$, that differ only in the random-Fourier
 generator domain, together with five random-Fourier evaluation shells
 $\mathsf A_0$ through $\mathsf A_4$. The shell labels denote ordered categories in
-generator-parameter space; they are not equal-width bins of the empirical
-distance. Their construction and the frozen empirical coordinate used to
-compare them are defined in Section 5 and Appendix @sec-app-coordinate.
-Throughout the analysis, one-step accuracy, rollout state error, structural
-diagnostics, and distribution shift are treated as separate forms of evidence.
+generator-parameter space. Their widths in empirical distance can vary. Their construction and the frozen empirical coordinate used to
+compare them are defined in Section 5 and [Appendix D](#sec-app-coordinate).

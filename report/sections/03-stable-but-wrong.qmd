@@ -1,13 +1,13 @@
 # When a plausible rollout is the wrong state
 
-The Residual FNO is a strong one-step baseline. On the Allen–Cahn held-out
+The Residual FNO is a strong one-step baseline. On the Allen-Cahn held-out
 one-step test split, its mean per-sample relative error is
 $2.713\times10^{-5}$, far below both persistence and the Direct FNO in
-@tbl-one-step. The next question is whether this advantage carries over to
-autoregressive rollouts under an initial-condition shift. @fig-stable-wrong
-shows a clear case where it does not.
+@tbl-one-step. This ID measure does not test the first step on a shifted
+input. @fig-stable-wrong illustrates what can happen when the same model
+is rolled out from such an input.
 
-![Illustrative Allen–Cahn OOD-initial-condition rollout for trajectory 1 from
+![Illustrative Allen-Cahn OOD-IC rollout for trajectory 1 from
 the reported Residual FNO (training seed 5101, best checkpoint epoch 172).
 Panels (a) and (b) share a symmetric state scale, while panel (c) shows the
 absolute state error. Panel (d) shows the relative $L^2$ error, which reaches
@@ -16,43 +16,24 @@ decrease, although the prediction dissipates too slowly. Panel (f) places
 trajectory 1 within the 64-trajectory OOD-IC evaluation bundle and also marks
 trajectory 0 and the bundle maximum. A smooth rollout with decreasing
 saved-time energy can still be far from the correct
-state.](../results/figures/report/f1_stable_wrong.png){#fig-stable-wrong fig-alt="Six-panel Allen–Cahn rollout comparison. Reference and prediction heatmaps remain smooth, the absolute error grows, terminal relative L2 error reaches 0.737, both saved-time energies decrease but the prediction decreases too slowly, and a final panel locates the example among 64 terminal errors from one model." width=95%}
+state.](../results/figures/report/f1_stable_wrong.png){#fig-stable-wrong fig-alt="Six-panel Allen-Cahn rollout comparison. Reference and prediction heatmaps remain smooth, the absolute error grows, terminal relative L2 error reaches 0.737, both saved-time energies decrease but the prediction decreases too slowly, and a final panel locates the example among 64 terminal errors from one model." width=95%}
 
-The selected example uses a random-Fourier initial condition. Over the $0.05$
-horizon, the predicted field remains bounded and visually smooth.
-Nevertheless, the prediction separates from the reference: it retains
-oscillations that the reference dynamics damp more quickly, and the terminal
-relative state error reaches $0.737$.
+Both fields start from the same random-Fourier state, with
+$\max_j |u_j|=0.496$ to three decimals. Neither exceeds this bound over the
+saved horizon. The measured energy decreases at every step, from $0.500$ to
+$0.272$ for the reference and to $0.415$ for the prediction. Both maximum
+positive increments are zero. Despite this agreement in direction, the
+model retains oscillations that the reference damps more quickly. At
+$t=0.05$, the grid-weighted $L^2$ error is $0.0786$ and the relative error
+is $0.737$. Panel (d) uses a logarithmic error scale and omits $e_0=0$.
 
-The energy history shows why saved-time dissipation and state accuracy must be
-evaluated separately. Both trajectories begin with the same energy because
-they start from the same state. At the saved times, both energies decrease
-monotonically, with a maximum measured positive increment of zero. Yet the
-predicted energy remains much higher at the end of the rollout because it
-dissipates too slowly. Here, “stable” is used only in a limited, descriptive
-sense: the rollout remains bounded, appears smooth, and has no positive
-saved-step energy increment. It does not imply formal numerical stability,
-the correct rate of dissipation, or an accurate state. Prior work has shown
-that autoregressive neural PDE solvers can accumulate error and become
-unstable, and that poor modeling of non-dominant spatial frequencies can limit
-long-horizon accuracy [@mccabe2023stability; @lippe2023pderefiner]. The example
-here is narrower: the rollout remains bounded over the evaluated horizon while
-moving far from the reference state.
-
-Panel (f) places the selected trajectory among all 64 OOD-IC trajectories
-evaluated with the same trained model. Trajectory 0, trajectory 1, and the
-bundle maximum are marked, with the largest terminal error reaching about
-$4.93$. The points represent different initial conditions, not different
-training seeds. Trajectory 1 was selected as a clear illustration rather than
-as the worst case; Appendix G shows the milder trajectory-0 example from the
-same model.
-
-The figure also separates visual appearance from numerical state error.
-Reference and prediction use the same state scale, while absolute error uses a
-separate zero-based scale. The relative-error curve is computed directly from
-the complete predicted and reference fields at each saved time, not from image
-similarity or from the rendered heatmaps. The rollout can therefore appear
-plausible while still having a large numerical state error.
+Panel (f) shows all 64 shifted inputs for seed 5101. Trajectory 25
+has the largest terminal relative error ($4.93$). Its absolute
+grid-weighted error is smaller than that of trajectory 1 ($0.0647$
+versus $0.0786$), but so is its reference norm ($0.0131$ versus
+$0.1066$). We selected trajectory 1 to illustrate the slow damping
+of oscillations. Appendix G shows the milder case of trajectory 0
+from the same model.
 
 ## Localizing the failure
 
@@ -61,21 +42,26 @@ differ sharply. The same 64 trajectories are evaluated with three independently
 trained baseline Residual FNOs, using seeds 5101 through 5103. Across the resulting 192
 model-trajectory evaluations, random-Fourier initial conditions have mean
 terminal error $0.864$, compared with $0.0329$ for localized bumps and
-$0.00262$ for multi-tanh interfaces. The bundle contains 27 unique random-Fourier 
-trajectories, 13 localized-bump trajectories, and 24 multi-tanh-interface trajectories. 
-This does not mean that every random-Fourier case fails, but it shows that the largest 
-errors are concentrated in that family.
+$0.00262$ for multi-tanh interfaces. The bundle contains 27 unique random-Fourier
+trajectories, 13 localized-bump trajectories, and 24 multi-tanh-interface trajectories.
+In each of the three models, all 27 random-Fourier rollouts have terminal
+error above $0.2$ with no positive saved-step energy increment. This
+descriptive count does not assess visual smoothness or set a failure threshold.
 
-The selected trajectory makes this pattern visible. It was produced by the
-random-Fourier generator with sampled minimum and maximum modes 15 and 23 and
-a spectral-decay parameter of $0.303$. The fraction of its
-spectral power above mode 18 is $0.323$, or $32.3\%$. Across the 64 trajectories 
-evaluated with the seed-5101 model, this high-frequency power fraction has a Spearman 
-rank correlation of $0.975$ with terminal error. The association is descriptive rather
-than causal, but it matches the observed rollout behavior: the reference rapidly damps 
-spectral content that the learned model retains. A recent preprint on a 
-variable-coefficient wave equation reports a related loss of FNO accuracy under 
-unseen high-frequency inputs [@xie2026frequencybias].
+Trajectory 1 has minimum and maximum modes 15 and 23 and spectral decay
+$0.303$. The original failure analysis sums squared real-FFT magnitudes
+over modes $k>18$ and divides by the sum over $k=0,\ldots,64$, with unit
+weight for each bin. This ratio is $0.323$ for trajectory 1. Its Spearman
+correlation with terminal error across the 64 seed-5101 rollouts is $0.975$.
+With the Parseval weights of [Appendix D](#sec-app-coordinate), the fraction
+of total power above mode 18 is $0.408$ and the correlation is $0.974$.
+
+Using those weights, the power above mode 18 falls from $0.0122$ to
+$0.000762$ in the reference but only to $0.0112$ in the prediction.
+In a checkpoint replay, terminal power in this band was higher in the
+prediction than in the reference for all 27 random-Fourier cases.
+This is consistent with slow damping in this band. The correlation alone
+cannot establish a cause.
 
 Parameter shift and initial-condition shift must be evaluated separately. The
 Residual FNOs trained on the original training distribution have mean terminal
@@ -87,10 +73,8 @@ more generator domains, or both, while keeping $\varepsilon$ within its
 training range. Good performance under one type of shift therefore does not
 imply good performance under the other.
 
-This result answers RQ1 within the benchmark: strong one-step accuracy and
-decreasing saved-time energy can coexist with severe autoregressive state
-error. It does not yet identify the cause. The association with high-frequency
-content could reflect missing training coverage, the training objective, the
-model architecture, or a combination of these factors. The next section probes these explanations by changing the objective, adding
-more trajectories from unchanged generator domains, and broadening the
-initial-condition generator domains.
+For RQ1, strong ID one-step accuracy and decreasing saved-time energy can
+coexist with severe autoregressive state error. The association with
+high-frequency content could reflect limited training coverage, the
+training objective, the architecture or a combination of factors.
+Section 4 examines the first two possibilities.

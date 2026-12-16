@@ -11,8 +11,10 @@ data:
   training:
     - artifacts/datasets/allen_cahn/reported/mixture_large.npz
   evaluation:
-    - artifacts/datasets/allen_cahn/reported/mixture_large.npz
+    - artifacts/datasets/allen_cahn/ood/epsilon_high.npz
+    - artifacts/datasets/allen_cahn/ood/epsilon_low.npz
     - artifacts/datasets/allen_cahn/ood/initial_conditions.npz
+    - artifacts/datasets/allen_cahn/reported/mixture_large.npz
 config_sets:
   training:
     - configs/training/ablations/short_rollout/allen_cahn/short_rollout_k*/**/*.yaml

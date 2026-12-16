@@ -1,4 +1,4 @@
-# Appendix B — Baselines, checkpoints, and seeds {.unnumbered #sec-app-baselines}
+# Appendix B: Baselines, checkpoints, and seeds {.unnumbered #sec-app-baselines}
 
 ## Metric and checkpoint distinctions {.unnumbered}
 
@@ -12,12 +12,9 @@ $$
 {\max(\lVert u_i\rVert_2,10^{-12})}.
 $$
 
-This differs from computing one relative error after concatenating all samples,
-which would weight samples differently when their reference norms vary. It is
-also distinct from the training MSE, validation loss, and rollout metrics.
-Checkpoint selection uses validation loss only. After the best checkpoint is
-selected and reloaded, the one-step metric is computed on the held-out test
-set.
+Here $i$ indexes one-step pairs and $u_i$ denotes the target state of pair
+$i$. Concatenating all samples before taking the norm ratio would give more
+weight to samples with larger reference norms.
 
 Persistence is evaluated on the same one-step pairs as the learned models and
 has no checkpoint or training seed. Its prediction is simply the current
@@ -26,69 +23,78 @@ persistence can already be a competitive baseline. Beating it shows that the
 model has learned a nontrivial one-step update, but does not establish accurate
 autoregressive rollouts.
 
-The reported Allen–Cahn and Cahn–Hilliard baseline datasets each contain 512
-trajectories and 101 saved states. Their 358/76/78 trajectory split gives
+The Allen-Cahn and Cahn-Hilliard baseline datasets both contain 512
+trajectories with 101 saved states per trajectory. The 358/76/78
+trajectory split gives
 35,800 training pairs, 7,600 validation pairs, and 7,800 test pairs because
 each trajectory contributes 100 adjacent transitions. Splitting is performed
 at the trajectory level, so transitions from one trajectory cannot appear in
 different splits.
 
-For @tbl-one-step, the Allen–Cahn Direct model uses seed 5001 and best epoch
+For @tbl-one-step, the Allen-Cahn Direct model uses seed 5001 and best epoch
 191, while the Residual model uses seed 5101 and best epoch 172.
-Cahn–Hilliard uses Direct seed 6002 at epoch 197 and Residual seed 6102 at
-epoch 191. Each learned table entry therefore reports one trained model rather
-than an average across seeds. The Direct error is 53.04 times the Residual
-error for Allen–Cahn and 8.83 times the Residual error for Cahn–Hilliard.
+Cahn-Hilliard uses Direct seed 6002 at epoch 197 and Residual seed 6102 at
+epoch 191. Each learned entry reports one trained model. The Direct error
+is 53.04 times the Residual error for Allen-Cahn and 8.83 times the Residual
+error for Cahn-Hilliard. The runs also differ in seed and learning rate, so
+these ratios do not isolate the effect of the prediction mode.
 
 The final epoch checkpoint is stored separately. Its mean per-sample test error
-is $2.500\times10^{-4}$ for the Allen–Cahn Residual model and
-$1.411\times10^{-3}$ for the Cahn–Hilliard Residual model, both larger than
-the errors from their validation-selected best checkpoints. The report
-therefore distinguishes between the best and final checkpoints.
+is $2.500\times10^{-4}$ for the Allen-Cahn Residual model and
+$1.411\times10^{-3}$ for the Cahn-Hilliard Residual model, both larger than
+the errors from their validation-selected best checkpoints. The table uses
+the test rows in `results/baselines/one_step/` for the best checkpoints.
+The older Direct runs' `test_metrics.json` files record the final epoch.
 
-Best-checkpoint epochs vary across seeds and interventions because each run
-selects the epoch with the lowest validation loss. Rollout evaluations use the
-selected best checkpoint for each run rather than a common epoch. Test and
-rollout metrics are computed only after checkpoint selection.
+For each run the selected checkpoint minimizes the validation objective
+used in training. Test errors and full-horizon rollout errors do not enter checkpoint
+selection.
 
 ## Rollout seeds and aggregation {.unnumbered}
 
-The later baseline rollout comparisons use three independently trained
-Residual FNOs for each equation. Allen–Cahn uses seeds 5101 through 5103, and
-Cahn–Hilliard uses seeds 6102 through 6104. The table below reports the mean
+The baseline rollout comparisons use three independently trained
+Residual FNOs for each equation. Allen-Cahn uses seeds 5101 through 5103, and
+Cahn-Hilliard uses seeds 6102 through 6104. @tbl-baseline-rollouts reports the mean
 and sample standard deviation across the three trained models after first
 averaging terminal error over the trajectories within each evaluation set.
 
 | Equation      | Evaluation         | Mean terminal relative $L^2$ (SD) |
 | :------------ | :----------------- | --------------------------------: |
-| Allen–Cahn    | ID                 |             $0.00193\ (0.000269)$ |
-| Allen–Cahn    | high $\varepsilon$ |             $0.00297\ (0.000492)$ |
-| Allen–Cahn    | low $\varepsilon$  |             $0.00249\ (0.000214)$ |
-| Allen–Cahn    | OOD-IC             |                $0.372\ (0.00520)$ |
-| Cahn–Hilliard | ID                 |              $0.00779\ (0.00119)$ |
-| Cahn–Hilliard | high $\varepsilon$ |               $0.0134\ (0.00500)$ |
-| Cahn–Hilliard | low $\varepsilon$  |               $0.0182\ (0.00251)$ |
-| Cahn–Hilliard | OOD-IC             |             $0.00313\ (0.000310)$ |
+| Allen-Cahn    | ID                 |             $0.00193\ (0.000269)$ |
+| Allen-Cahn    | high $\varepsilon$ |             $0.00297\ (0.000492)$ |
+| Allen-Cahn    | low $\varepsilon$  |             $0.00249\ (0.000214)$ |
+| Allen-Cahn    | OOD-IC             |                $0.372\ (0.00520)$ |
+| Cahn-Hilliard | ID                 |              $0.00779\ (0.00119)$ |
+| Cahn-Hilliard | high $\varepsilon$ |               $0.0134\ (0.00500)$ |
+| Cahn-Hilliard | low $\varepsilon$  |               $0.0182\ (0.00251)$ |
+| Cahn-Hilliard | OOD-IC             |             $0.00313\ (0.000310)$ |
+
+: Terminal relative error for the baseline Residual FNOs. Parentheses show
+sample standard deviations across model seeds. {#tbl-baseline-rollouts}
 
 The largest baseline error occurs on different evaluations for the two
-equations. For Allen–Cahn, the OOD-IC shift is by far the most difficult of
-the four evaluations, whereas the Cahn–Hilliard OOD-IC result remains smaller
+equations. For Allen-Cahn, the OOD-IC shift is by far the most difficult of
+the four evaluations, whereas the Cahn-Hilliard OOD-IC result remains smaller
 than either $\varepsilon$ shift.
 
-ID uses the held-out 78-trajectory test split, while each shifted evaluation
-contains 64 trajectories. For Cahn–Hilliard, the ID rollout contains 100
-learned steps and each shifted rollout contains 50. The Allen–Cahn baseline
-shift evaluations contain 50 learned steps, while the formal support-ladder
-evaluations in Section 5 contain 100. Appendix A gives the corresponding saved
-time steps and final times.
+For each equation, ID uses the 78 held-out test trajectories over 100
+learned steps. Each shifted evaluation contains 64 trajectories over 50
+steps. Terminal errors across these regimes therefore cover different
+horizons (Appendix A).
 
-The stable-but-wrong figure uses only the Allen–Cahn seed-5101 model, so its
+The stable-but-wrong figure uses only the Allen-Cahn seed-5101 model, so its
 64 trajectory points represent different initial conditions for one trained
-model. The support-intervention and Cahn–Hilliard figures instead show results
-from all three trained models and summarize their variation with sample
-standard deviations.
+model. In the intervention figures the terminal error bars summarize
+variation across three trained models.
 
-For the formal support ladder, each rollout metric is first computed separately
-for every model and trajectory. The three model values are then averaged for
-each trajectory, and the resulting trajectory values are averaged within each
-evaluation shell.
+The four support-ladder conditions use the same three-step training
+objective, batch size 16, and model seeds 5101 through 5103. Each of the
+358 training trajectories yields 98 overlapping windows, giving 35,084
+windows per epoch. $\mathsf S_0$ reuses the three original three-step
+checkpoints from Section 4. The validation split has the same indices in
+all conditions, but its 19 random-Fourier trajectories change with the
+generator. In seed order the selected epochs are $(198,198,170)$ for
+$\mathsf S_0$, $(183,194,196)$ for $\mathsf S_1$, $(73,101,89)$ for
+$\mathsf S_2$, and $(34,43,34)$ for $\mathsf S_3$. All runs completed
+200 epochs. Each shell result averages the three models' errors for
+each trajectory, then averages over the 128 evaluation trajectories.

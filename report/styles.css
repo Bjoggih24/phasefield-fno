@@ -304,3 +304,30 @@ hr {
   color: var(--accent) !important;
   border: 1px solid var(--border);
 }
+/* Keep wide scientific tables and equations scrollable on small screens. */
+main figure.quarto-float-tbl,
+main p:has(.math.display) {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+main :not(pre) > code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Scroll dense panels independently of their captions on small screens. */
+@media screen {
+  .quarto-figure:where(:not(#fig-workflow)) figure > div {
+    overflow-x: auto;
+  }
+
+  .quarto-figure:where(:not(#fig-workflow)) img {
+    min-width: 750px;
+  }
+
+  #fig-support-ladder img,
+  #fig-reliability img {
+    min-width: 780px;
+  }
+}

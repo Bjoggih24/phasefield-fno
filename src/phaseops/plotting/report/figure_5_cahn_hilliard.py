@@ -47,7 +47,7 @@ def build(inputs: SeedComparison) -> FigureBuild:
             frame = inputs.by_seed.loc[inputs.by_seed["eval_dataset"] == evaluation]
             for row, (metric, label) in enumerate(
                 (
-                    ("pred_mass_drift_mean", "mean absolute mass drift"),
+                    ("pred_mass_drift_mean", "mean peak absolute drift"),
                     ("model_final_relL2", r"terminal relative error $e_T$"),
                 )
             ):
@@ -137,7 +137,7 @@ def build(inputs: SeedComparison) -> FigureBuild:
             bbox={"facecolor": "white", "edgecolor": COLORS["grid"], "pad": 2.0},
         )
         figure.suptitle(
-            "Cahn–Hilliard mean enforcement",
+            "Cahn-Hilliard mean enforcement",
             fontsize=10,
             x=0.01,
             ha="left",

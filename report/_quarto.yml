@@ -20,6 +20,8 @@ format:
 
   pdf:
     documentclass: article
+    filters:
+      - pdf-figures.lua
     toc: true
     number-sections: true
     colorlinks: true

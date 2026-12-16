@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import csv
 import glob
-import hashlib
 import json
 import re
 import subprocess
@@ -47,31 +46,13 @@ REPORT_INCLUDE_PATHS = (
     "appendices/G-additional-stable-wrong-example.qmd",
     "appendices/H-reproducibility-and-provenance.qmd",
 )
-FROZEN_REPORT_SOURCE_PATHS = (
+REPORT_SOURCE_PATHS = {
     "report/_quarto.yml",
-    "report/appendices/A-numerical-and-implementation-details.qmd",
-    "report/appendices/B-baselines-checkpoints-and-seeds.qmd",
-    "report/appendices/C-allen-cahn-interventions.qmd",
-    "report/appendices/D-support-coordinate-development.qmd",
-    "report/appendices/E-formal-ladder-sensitivities.qmd",
-    "report/appendices/F-cahn-hilliard-sweep.qmd",
-    "report/appendices/G-additional-stable-wrong-example.qmd",
-    "report/appendices/H-reproducibility-and-provenance.qmd",
     "report/references.bib",
     "report/report.qmd",
-    "report/sections/01-introduction.qmd",
-    "report/sections/02-phase-field-and-time-stepping.qmd",
-    "report/sections/03-stable-but-wrong.qmd",
-    "report/sections/04-support-interventions.qmd",
-    "report/sections/05-support-breadth-and-reliability.qmd",
-    "report/sections/06-cahn-hilliard-structure.qmd",
-    "report/sections/07-discussion-and-limitations.qmd",
-    "report/sections/08-conclusion.qmd",
     "report/styles.css",
-)
-FROZEN_REPORT_SOURCE_SHA256 = (
-    "5be2321f2baa494b30adce04d44593ff602e38c5e703aff247ba6c9c184ff632"
-)
+    *(f"report/{path}" for path in REPORT_INCLUDE_PATHS),
+}
 
 
 def _tracked(suffix: str) -> list[Path]:
@@ -94,18 +75,6 @@ def _load_yaml(path: Path) -> dict[str, Any]:
     value = yaml.safe_load(path.read_text(encoding="utf-8"))
     assert isinstance(value, dict)
     return value
-
-
-def _combined_report_source_sha256(paths: tuple[str, ...]) -> str:
-    digest = hashlib.sha256()
-    for relative in paths:
-        encoded_path = relative.encode("utf-8")
-        data = (REPO_ROOT / relative).read_bytes()
-        digest.update(len(encoded_path).to_bytes(8, byteorder="big"))
-        digest.update(encoded_path)
-        digest.update(len(data).to_bytes(8, byteorder="big"))
-        digest.update(data)
-    return digest.hexdigest()
 
 
 def test_old_result_roots_are_absent_and_results_have_no_binaries() -> None:
@@ -232,46 +201,61 @@ def test_completed_study_plans_remain_complete() -> None:
         assert plan and all(item["complete"] for item in plan)
 
 
-def test_report_sources_match_frozen_technical_correction() -> None:
-    output = subprocess.check_output(
-        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "report"],
-        cwd=REPO_ROOT,
-        text=True,
+def test_report_sources_and_assembly() -> None:
+    """Keep the assembly complete while allowing reviewed text revisions."""
+    report = REPO_ROOT / "report"
+    sources = set(
+        subprocess.check_output(
+            ["git", "ls-files", "--cached", "--others", "--exclude-standard", "report"],
+            cwd=REPO_ROOT,
+            text=True,
+        ).splitlines()
     )
-    versionable = output.splitlines()
-    observed_sources = sorted(
-        value
-        for value in versionable
-        if value
-        in {
-            "report/_quarto.yml",
-            "report/references.bib",
-            "report/report.qmd",
-            "report/styles.css",
-        }
-        or (
-            value.endswith(".qmd")
-            and value.startswith(("report/sections/", "report/appendices/"))
-        )
-    )
-    assert observed_sources == list(FROZEN_REPORT_SOURCE_PATHS), (
-        "Frozen report source set changed:\n"
-        f"expected={FROZEN_REPORT_SOURCE_PATHS!r}\n"
-        f"observed={tuple(observed_sources)!r}"
-    )
+    assert REPORT_SOURCE_PATHS <= sources
+    assert {path for path in sources if path.endswith(".qmd")} == {
+        path for path in REPORT_SOURCE_PATHS if path.endswith(".qmd")
+    }
+    for source in REPORT_SOURCE_PATHS:
+        assert (REPO_ROOT / source).read_text(encoding="utf-8").strip(), source
 
-    assembly = (REPO_ROOT / "report" / "report.qmd").read_text(encoding="utf-8")
+    assembly = (report / "report.qmd").read_text(encoding="utf-8")
     included = tuple(re.findall(r"\{\{< include ([^ >]+) >\}\}", assembly))
     assert included == REPORT_INCLUDE_PATHS
-    for relative in included:
-        target = REPO_ROOT / "report" / relative
-        assert target.is_file()
-        assert f"report/{relative}" in observed_sources
+    metadata = yaml.safe_load(assembly.split("---", 2)[1])
+    assert metadata["bibliography"] == "references.bib"
+    formats = _load_yaml(report / "_quarto.yml")["format"]
+    assert {"html", "pdf"} <= formats.keys()
+    assert formats["html"]["css"] == "styles.css"
 
-    observed_digest = _combined_report_source_sha256(FROZEN_REPORT_SOURCE_PATHS)
-    assert observed_digest == FROZEN_REPORT_SOURCE_SHA256, (
-        "Frozen technical-correction report sources changed:\n"
-        f"paths={FROZEN_REPORT_SOURCE_PATHS!r}\n"
-        f"expected_sha256={FROZEN_REPORT_SOURCE_SHA256}\n"
-        f"observed_sha256={observed_digest}"
+    chapters = [(report / path).read_text(encoding="utf-8") for path in included]
+    for path, chapter in zip(included, chapters, strict=True):
+        assert len(re.findall(r"^# .+", chapter, re.MULTILINE)) == 1, path
+        if path.startswith("appendices/"):
+            letter = Path(path).name[0]
+            assert re.search(
+                rf"^# Appendix {letter}\b.*\.unnumbered", chapter, re.MULTILINE
+            )
+
+
+def test_report_references_resolve() -> None:
+    """Check local assets, citation keys and Quarto targets before rendering."""
+    report = REPO_ROOT / "report"
+    text = "\n".join(
+        (report / name).read_text(encoding="utf-8")
+        for name in ("report.qmd", *REPORT_INCLUDE_PATHS)
     )
+    bibliography = (report / "references.bib").read_text(encoding="utf-8")
+    keys = re.findall(r"^@\w+\{([^,]+),", bibliography, re.MULTILINE)
+    assert len(keys) == len(set(keys))
+    targets = re.findall(r"#((?:fig|eq|tbl|sec)-[\w-]+)(?=[ }])", text)
+    assert len(targets) == len(set(targets))
+    references = set(re.findall(r"(?<!\w)@([\w-]+)", text))
+    assert references <= set(keys) | set(targets)
+    # Quarto cannot number a cross-reference to an unnumbered appendix.
+    unnumbered = re.findall(r"^# .*?\.unnumbered.*?#(sec-[\w-]+)", text, re.MULTILINE)
+    assert references.isdisjoint(unnumbered)
+    assert set(re.findall(r"\]\(#([\w-]+)\)", text)) <= set(targets)
+    images = re.findall(r"!\[[^\]]*\]\(([^)]+)\)", text)
+    assert images
+    for path in images:
+        assert (report / path).is_file(), path

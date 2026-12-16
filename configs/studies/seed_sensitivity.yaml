@@ -21,8 +21,14 @@ data:
     - artifacts/datasets/allen_cahn/reported/mixture_large.npz
     - artifacts/datasets/cahn_hilliard/reported/mixture_large.npz
   evaluation:
+    - artifacts/datasets/allen_cahn/ood/epsilon_high.npz
+    - artifacts/datasets/allen_cahn/ood/epsilon_low.npz
     - artifacts/datasets/allen_cahn/ood/initial_conditions.npz
+    - artifacts/datasets/allen_cahn/reported/mixture_large.npz
+    - artifacts/datasets/cahn_hilliard/ood/epsilon_high.npz
+    - artifacts/datasets/cahn_hilliard/ood/epsilon_low.npz
     - artifacts/datasets/cahn_hilliard/ood/initial_conditions.npz
+    - artifacts/datasets/cahn_hilliard/reported/mixture_large.npz
 config_sets:
   training:
     - configs/training/allen_cahn/seed_sensitivity/*.yaml

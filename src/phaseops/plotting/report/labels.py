@@ -4,8 +4,8 @@ from __future__ import annotations
 
 EQUATIONS = ("allen_cahn", "cahn_hilliard")
 EQUATION_LABELS = {
-    "allen_cahn": "Allen–Cahn",
-    "cahn_hilliard": "Cahn–Hilliard",
+    "allen_cahn": "Allen-Cahn",
+    "cahn_hilliard": "Cahn-Hilliard",
 }
 SUPPORT_LEVELS = ("s0", "s1", "s2", "s3")
 SHELLS = ("a0", "a1", "a2", "a3", "a4")
@@ -30,10 +30,10 @@ SHELL_LABELS = {
     "a4": r"$\mathsf{A}_4$",
 }
 BREAKPOINT_EVIDENCE_LABELS = {
-    "strong_flattening_knee": "Reportable flattening knee",
-    "qualified_flattening_knee": "Qualified flattening knee",
+    "strong_flattening_knee": "Clear slope reduction",
+    "qualified_flattening_knee": "Bend location uncertain",
     "unstable_steepening_tail": "No reportable breakpoint",
-    "linear_preferred": "Linear relation preferred",
+    "linear_preferred": "Linear fit preferred",
 }
 EVALUATION_LABELS = {
     "id": "ID",

@@ -46,6 +46,22 @@ comparison:
   reference_method: baseline_original_512
   output_dir: results/ablations/allen_cahn/training_support/support_sweep_original512_same1024_wide512
   methods: [baseline_original_512, gradient_10, same_ic_1024, wide_ic_512]
+analysis_workflow:
+  - name: ood_ic_diagnostics
+    command:
+      - python
+      - scripts/analyze_ac_data_support_ood_ic_diagnostics.py
+      - --method
+      - baseline_original_512=artifacts/rollouts/seed_sensitivity/allen_cahn
+      - --method
+      - gradient_10=artifacts/rollouts/ablations/gradient_loss/allen_cahn/gradient_10
+      - --method
+      - same_ic_1024=artifacts/rollouts/ablations/training_support/allen_cahn/same_ic_1024
+      - --method
+      - wide_ic_512=artifacts/rollouts/ablations/training_support/allen_cahn/wide_ic_512
+      - --output-dir
+      - results/ablations/allen_cahn/training_support/diagnostics/ood_initial_conditions_by_ic_kind
+    output: results/ablations/allen_cahn/training_support/diagnostics/ood_initial_conditions_by_ic_kind/ic_diagnostics_mean_std.csv
 resume_policy:
   training: skip_if_best_model_exists
   evaluation: skip_if_rollout_summary_exists

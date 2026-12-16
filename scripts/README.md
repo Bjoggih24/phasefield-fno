@@ -73,6 +73,7 @@ declared output path before running any writing or expensive command.
 
 | Script | Purpose and key arguments | Writes / cost | Minimal example |
 |---|---|---|---|
+| `check_report_sensitivities.py` | Reproduce the report’s retrospective comparisons, paired counts and rank correlations from saved data. | Read-only, prints summaries. | `python scripts/check_report_sensitivities.py` |
 | `analyze_rollout_failure_modes.py` | Join rollout errors to IC/spectral features for one run or `--analyze-all`; `--show-table` enables terminal tables. | Writes diagnostic CSV/JSON; full-tree mode can be expensive. | `python scripts/analyze_rollout_failure_modes.py --rollout-dir <rollout-dir> --dataset-path <data.npz>` |
 | `probe_ac_pde_loss_scale.py` | Measure Allen--Cahn data/PDE loss scales for a trained checkpoint using bounded batches. | Writes one JSON; model inference can be costly. | `python scripts/probe_ac_pde_loss_scale.py --dataset <data.npz> --checkpoint <best_model.pt> --output-json <probe.json>` |
 

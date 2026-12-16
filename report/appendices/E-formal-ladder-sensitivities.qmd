@@ -1,27 +1,14 @@
-# Appendix E — Formal-ladder sensitivities {.unnumbered #sec-app-ladder}
+# Appendix E: Support-ladder sensitivities {.unnumbered #sec-app-ladder}
 
-## Design summary {.unnumbered}
-
-Each formal-ladder training dataset contains 512 trajectories with the same
-358/76/78 train, validation, and test split and the same initial-condition
-family counts. The 361 non-Fourier trajectories are identical across the four
-training conditions: 70 localized bumps, 115 multi-tanh interfaces, and 176
-smooth-random fields. Only the 151 random-Fourier trajectories change, using
-the generator domains defined in Section 5.
-
-Each of the five evaluation shells contains 128 random-Fourier trajectories
-and is reused for every training condition and model seed. The shells use
-generation seeds 4101 through 4105. The labels $\mathsf A_0$ through
-$\mathsf A_4$ indicate progressively broader regions of generator-parameter
-space and are not equal intervals of the empirical distance.
+The five evaluation shells use generation seeds 4101 through 4105.
+Each contains the same 128 trajectories across all training conditions
+and model seeds. Appendix D details the matched training design.
 
 ## Accuracy matrices {.unnumbered}
 
 For each model and trajectory, the rollout metric is computed separately.
 The three model values are then averaged for each trajectory, followed by an
 average over the 128 trajectories in each shell.
-
-**Terminal relative $L^2$ error.**
 
 | Support        |  $\mathsf A_0$ |  $\mathsf A_1$ |  $\mathsf A_2$ |  $\mathsf A_3$ |  $\mathsf A_4$ |
 | :------------- | --------------: | --------------: | --------------: | --------------: | --------------: |
@@ -30,7 +17,7 @@ average over the 128 trajectories in each shell.
 | $\mathsf S_2$ |     0.003050806 |     0.003599314 | **0.005148269** | **0.007500839** | **0.011626960** |
 | $\mathsf S_3$ |     0.007188627 |     0.008619837 |     0.012757253 |     0.017170993 |     0.020689969 |
 
-**Saved-time mean relative $L^2$ error.**
+: Mean terminal relative $L^2$ error. {#tbl-ladder-terminal}
 
 | Support        |  $\mathsf A_0$ |  $\mathsf A_1$ |  $\mathsf A_2$ |  $\mathsf A_3$ |  $\mathsf A_4$ |
 | :------------- | --------------: | --------------: | --------------: | --------------: | --------------: |
@@ -39,7 +26,7 @@ average over the 128 trajectories in each shell.
 | $\mathsf S_2$ |     0.001722369 |     0.002215699 | **0.004045321** | **0.011615219** |     0.039487321 |
 | $\mathsf S_3$ |     0.003964286 |     0.005029410 |     0.008406502 |     0.015229439 | **0.038605986** |
 
-**Maximum relative $L^2$ error over the rollout.**
+: Mean of the saved-time mean relative $L^2$ errors. {#tbl-ladder-time}
 
 | Support        |  $\mathsf A_0$ |  $\mathsf A_1$ |  $\mathsf A_2$ |  $\mathsf A_3$ |  $\mathsf A_4$ |
 | :------------- | --------------: | --------------: | --------------: | --------------: | --------------: |
@@ -48,19 +35,34 @@ average over the 128 trajectories in each shell.
 | $\mathsf S_2$ |     0.003051376 |     0.003612721 | **0.006693833** | **0.023874223** |     0.094226428 |
 | $\mathsf S_3$ |     0.007188627 |     0.008626349 |     0.014309247 |     0.027604384 | **0.084867581** |
 
-Bold marks the lowest error within each evaluation shell. The matrices show
-the same tradeoff as @fig-support-ladder: $\mathsf S_1$ performs best on the
-two inner shells, while broader training conditions perform better on the
-outer shells. The preferred condition also depends on the rollout metric:
-$\mathsf S_2$ has the lowest terminal error on $\mathsf A_2$ through
-$\mathsf A_4$, while $\mathsf S_3$ has the lowest time-mean and maximum error
-on $\mathsf A_4$.
+: Mean maximum relative $L^2$ error. {#tbl-ladder-max}
 
-### Pooled and shell-adjusted relations
+Bold marks the lowest mean in each shell. For terminal error,
+$\mathsf S_2$ has the lowest three-model average on 79, 112 and 114 of
+the 128 individual trajectories in $\mathsf A_2$, $\mathsf A_3$ and
+$\mathsf A_4$, respectively.
 
-A pooled correlation between $d_s$ and rollout error can partly reflect the
-fact that both tend to increase from inner to outer evaluation shells. The
-pooled Spearman correlations are:
+On $\mathsf A_4$, $\mathsf S_3$ improves on $\mathsf S_2$ for 70 of 128
+trajectories by time-mean error and 86 by maximum error, after averaging
+over models. Its time-mean error is lower for two of three paired seeds
+and its maximum error is lower for all three. Dividing the shell mean for
+$\mathsf S_3$ by that for $\mathsf S_2$ gives
+$1.779\ [1.574,2.063]$ for terminal error,
+$0.978\ [0.935,1.030]$ for time-mean error and
+$0.901\ [0.867,0.944]$ for maximum error.
+The 95% percentile intervals use 5,000 resamples of paired trajectories
+with the trained models held fixed. Only the time-mean interval includes one.
+
+The two counts of 114 on $\mathsf A_4$ have different meanings.
+Here we count how often $\mathsf S_2$ gives the lowest terminal error
+among all four conditions. Section 5 counts how often the distance
+decreases from $\mathsf S_2$ to $\mathsf S_3$.
+
+## Pooled and shell-adjusted relations {.unnumbered}
+
+Across the five shells, distance and error can both increase with shell
+difficulty. The pooled correlations in @tbl-pooled-ranks include this
+variation.
 
 | Support       | Terminal | Time mean | Maximum | Rows |
 | :------------ | -------: | --------: | ------: | ---: |
@@ -69,48 +71,116 @@ pooled Spearman correlations are:
 | $\mathsf S_2$ |    0.440 |     0.795 |   0.767 |  640 |
 | $\mathsf S_3$ |    0.378 |     0.730 |   0.706 |  640 |
 
-These values describe the pooled rank relation and do not adjust for
-evaluation shell. The formal analysis therefore also includes shell-adjusted
-fits. For each rollout target, the selected specification allows the relation
-with distance to depend on the training condition while accounting for shell.
-Breakpoint classifications below are based on these shell-adjusted fits rather
-than on the pooled correlations alone.
+: Pooled Spearman correlations between training distance and error. {#tbl-pooled-ranks}
 
-### Evidence classes across targets
+### Sensitivity to error normalization {.unnumbered}
 
-The table below summarizes the breakpoint classifications. A dash indicates
-that no breakpoint is reported for that support and target.
+As a retrospective check, we also measure absolute terminal error
+$a_T=\lVert\widehat u_K-u_K\rVert_{2,h}=\sqrt{\mathrm{MSE}_T}$ on the
+unit interval. We take the square root separately for each model and
+trajectory, then average the three errors for that trajectory.
+The mean reference norm falls from $0.224$ on $\mathsf A_0$ to
+$0.117$ on $\mathsf A_4$. The denominator floor in @eq-relative-error
+is inactive. Normalization can change how different inputs rank. For
+one input, all conditions share the same reference norm, so their
+terminal error ranking cannot change.
 
-| Support       | Target    | Evidence class                           | Bootstrap median and 95% interval |
+| Condition | Pooled $e_T$ | Pooled $a_T$ | Within $e_T$ | Within $a_T$ | Within $k_{95},e_T$ |
+|:--|--:|--:|--:|--:|--:|
+| $\mathsf S_0$ | 0.901 | 0.879 | 0.647 | 0.624 | 0.658 |
+| $\mathsf S_1$ | 0.819 | 0.789 | 0.416 | 0.424 | 0.634 |
+| $\mathsf S_2$ | 0.440 | 0.047 | 0.268 | 0.127 | 0.378 |
+| $\mathsf S_3$ | 0.378 | $-0.037$ | 0.222 | 0.159 | 0.410 |
+
+: Rank correlations for terminal relative ($e_T$) and absolute ($a_T$)
+error. The first four columns of numbers use $d_s$. The last compares
+$k_{95}$ directly with relative error. {#tbl-error-normalization}
+
+For each condition, the pooled columns in @tbl-error-normalization use
+Spearman correlations over 640 inputs. For the within-shell columns,
+we rank each variable separately in each shell, average tied ranks,
+then compute the Pearson correlation of the concatenated ranks.
+For $\mathsf S_2$ and $\mathsf S_3$, pooled distance correlations
+are near zero for absolute error. The within-shell correlations remain
+positive. These comparisons describe sensitivity to normalization
+and shell composition. They do not isolate the cause of the association.
+
+### Model comparison {.unnumbered}
+
+Among nine linear models, condition-specific slopes and intercepts
+with common shell offsets gave the lowest five-fold root mean squared
+log error for each target. All four versions of each trajectory
+stayed in the same fold.
+
+The breakpoint analysis fits each condition and target separately. Write $x=\ln(1+d_s)$ and
+$y=\log_{10}(\max(\overline e_{\bullet,s,a,i},10^{-12}))$.
+The shell-adjusted continuous model is
+
+$$
+y=\beta_a+b x+c\max(0,x-q)+\eta,
+$$
+
+where $\beta_a$ is the shell intercept, $\eta$ is the residual and
+$c$ is the slope change. The breakpoint in distance units is $\exp(q)-1$.
+The linear model omits the hinge term. The discontinuous model also
+allows a jump at $q$. Pooled fits use a single intercept and unstratified folds.
+
+The search minimizes residual sum of squares (RSS) over midpoints between
+distinct consecutive $x$ values, keeping at least 64 observations on each
+side. The shell-adjusted analysis selects the continuous model if it reduces
+both shell-stratified five-fold root mean squared prediction error and
+the Bayesian information criterion (BIC), the latter by at least two.
+Each fold repeats the breakpoint search using only its training rows.
+For $n$ observations the criterion is $n\ln(\mathrm{RSS}/n)+p\ln n$,
+with $p$ counting the fitted coefficients and any searched breakpoint.
+
+The model with a jump has the lowest BIC in 11 of 12 comparisons.
+For terminal error under $\mathsf S_0$ and $\mathsf S_1$, the continuous
+model has the lowest cross-validated error. Its slope on the transformed
+scales falls from $1.251$ to $0.507$ and from $0.874$ to $0.381$,
+respectively. Both slopes remain positive. The evidence for flattening
+depends on the assumption of continuity.
+
+\newpage
+
+## Evidence classes across targets {.unnumbered}
+
+Blank estimates indicate
+that no breakpoint is reported for that condition and target.
+
+| Support       | Target    | Evidence class                           | Median and 95% interval |
 | :------------ | :-------- | :--------------------------------------- | :-------------------------------- |
-| $\mathsf S_0$ | Terminal  | Strong flattening knee                   | $4.842\ [3.065,6.678]$            |
-| $\mathsf S_0$ | Time mean | Strong flattening knee                   | $4.608\ [2.552,5.684]$            |
-| $\mathsf S_0$ | Maximum   | Strong flattening knee                   | $4.610\ [2.994,5.720]$            |
-| $\mathsf S_1$ | Terminal  | Qualified flattening knee                | $8.429\ [1.003,11.615]$           |
-| $\mathsf S_1$ | Time mean | Strong flattening knee                   | $6.343\ [3.715,11.331]$           |
-| $\mathsf S_1$ | Maximum   | Qualified flattening knee                | $8.539\ [3.395,11.354]$           |
-| $\mathsf S_2$ | Terminal  | Non-reportable steepening-tail candidate | —                                 |
-| $\mathsf S_2$ | Time mean | Qualified flattening knee                | $4.953\ [2.184,8.004]$            |
-| $\mathsf S_2$ | Maximum   | Strong flattening knee                   | $5.776\ [3.225,11.428]$           |
-| $\mathsf S_3$ | Terminal  | Linear preferred                         | —                                 |
-| $\mathsf S_3$ | Time mean | Linear preferred                         | —                                 |
-| $\mathsf S_3$ | Maximum   | Non-reportable segmented candidate       | —                                 |
+| $\mathsf S_0$ | $e_T$ | Strong flattening knee                   | $4.842\ [3.065,6.678]$            |
+| $\mathsf S_0$ | $e_{\mathrm{mean}}$ | Strong flattening knee                   | $4.608\ [2.552,5.684]$            |
+| $\mathsf S_0$ | $e_{\max}$ | Strong flattening knee                   | $4.610\ [2.994,5.720]$            |
+| $\mathsf S_1$ | $e_T$ | Qualified flattening knee                | $8.429\ [1.003,11.615]$           |
+| $\mathsf S_1$ | $e_{\mathrm{mean}}$ | Strong flattening knee                   | $6.343\ [3.715,11.331]$           |
+| $\mathsf S_1$ | $e_{\max}$ | Qualified flattening knee                | $8.539\ [3.395,11.354]$           |
+| $\mathsf S_2$ | $e_T$ | Non-reportable steepening-tail candidate |                                   |
+| $\mathsf S_2$ | $e_{\mathrm{mean}}$ | Qualified flattening knee                | $4.953\ [2.184,8.004]$            |
+| $\mathsf S_2$ | $e_{\max}$ | Strong flattening knee                   | $5.776\ [3.225,11.428]$           |
+| $\mathsf S_3$ | $e_T$ | Linear preferred                         |                                   |
+| $\mathsf S_3$ | $e_{\mathrm{mean}}$ | Linear preferred                         |                                   |
+| $\mathsf S_3$ | $e_{\max}$ | Non-reportable segmented candidate       |                                   |
 
-The labels strong, qualified, and non-reportable summarize the fitted shape,
-breakpoint location, model preference, and bootstrap behavior. They are
-descriptive categories rather than hypothesis-test significance levels. No
-terminal breakpoint is reported for $\mathsf S_2$, and the terminal
-relation for $\mathsf S_3$ is better described by a linear fit.
+: Shell-adjusted breakpoint classifications and conditional bootstrap locations. {#tbl-breakpoints}
 
-For reportable breakpoints, 1,000 bootstrap samples are formed by resampling
-trajectories within each shell. Each trajectory metric has already been
-averaged across the three trained model seeds before resampling. The resulting
-intervals therefore describe variation across evaluation trajectories for the
-three fixed trained models; they do not include uncertainty from retraining
-additional models.
+For each of the ten selected continuous fits, we drew 1,000 bootstrap
+samples of trajectories with replacement within each shell, after
+averaging errors over model seeds. To limit computation the search used at most 128
+evenly spaced candidate indices per sample. Intervals span the 2.5th to
+97.5th percentiles of valid fitted locations. All 10,000 fits were valid.
+The procedure holds the model form and trained networks fixed, so it
+excludes uncertainty from model selection and retraining.
 
-Overall, empirical distance is most informative for the narrower training
-conditions, but the form of its relation with rollout error changes with the
-training condition and error metric. The reported breakpoints are therefore
-descriptive features of these experiments rather than universal reliability
-thresholds.
+A strong knee requires a BIC gain of at least two in at least 90% of
+resamples, flattening ($c<0$) in at least 95%, a segment at the 64-row
+limit in at most 5%, and both segments containing at least 15% of the
+sample in at least 80%. The corresponding criteria for a qualified
+knee are 75%, 90%, 10% and 75%. These labels summarize stability under
+resampling and carry no significance level.
+
+For $\mathsf S_2$ terminal error, only 1.4% of resamples show flattening.
+For $\mathsf S_3$ terminal error, the continuous fit slightly reduces
+cross-validated error but fails the BIC criterion. The linear label
+records this selection rule, without ruling out curvature.

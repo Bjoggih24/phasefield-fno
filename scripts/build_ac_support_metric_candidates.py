@@ -352,7 +352,7 @@ def main() -> None:
 
     require_file(geometry_summary_path)
 
-    geometry_summary = json.loads(geometry_summary_path.read_text(encoding="utf-8"))
+    geometry_metadata = json.loads(geometry_summary_path.read_text(encoding="utf-8"))
 
     original_train = load_csv(features_dir / "original_train.csv")
 
@@ -379,7 +379,7 @@ def main() -> None:
 
     rollout_metrics = load_csv(rollouts_dir / "selected_rollout_metrics_by_seed.csv")
 
-    raw_method_specs = geometry_summary.get("methods", {})
+    raw_method_specs = geometry_metadata.get("methods", {})
 
     if not isinstance(raw_method_specs, dict):
         raise ValueError(

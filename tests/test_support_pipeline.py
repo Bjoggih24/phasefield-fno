@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+import json
+import sys
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
+import pytest
 
 from phaseops.analysis.support_geometry import (
     fit_empirical_support_model,
@@ -16,6 +21,49 @@ from phaseops.analysis.support_pipeline import (
     score_feature_table_across_supports,
     score_feature_table_against_family_support,
 )
+from scripts import build_ac_support_metric_candidates as candidates
+
+
+def test_candidate_builder_writes_pooled_geometry_and_matched_scores(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    features = tmp_path / "features"
+    features.mkdir()
+    rollouts = tmp_path / "rollout_geometry"
+    rollouts.mkdir()
+    methods = {"model": {"training_support": "wide"}}
+    (tmp_path / "support_geometry_summary.json").write_text(
+        json.dumps({"methods": methods}), encoding="utf-8"
+    )
+
+    # Six rows per cloud allow five neighbors after leave-one-out exclusion.
+    values = np.arange(12) / 12
+    rows = pd.DataFrame({name: values for name in candidates.IC_FEATURE_SETS["full"]})
+    rows["ic_kind"] = "random_fourier"
+    rows.iloc[:6].to_csv(features / "original_train.csv", index=False)
+    rows.iloc[6:].to_csv(features / "wide_train.csv", index=False)
+    query = rows.tail(1).assign(trajectory_index=0)
+    for name in candidates.EVALUATION_FEATURE_FILES:
+        query.assign(eval_dataset=name).to_csv(features / f"{name}.csv", index=False)
+    query.assign(
+        eval_dataset="id",
+        method="model",
+        equation="allen_cahn",
+        seed=1,
+        model_relative_l2_final=0.2,
+    ).to_csv(rollouts / "selected_rollout_metrics_by_seed.csv", index=False)
+
+    monkeypatch.setattr(sys, "argv", ["builder", "--analysis-root", str(tmp_path)])
+    candidates.main()
+    output = tmp_path / "candidates"
+    spec = json.loads((output / "metric_candidate_specifications.json").read_text())
+    geometry = spec["feature_sets"]["reduced"]["geometry"]
+    assert geometry["n_fit_rows"] == 12
+    np.testing.assert_allclose(geometry["mean"], values.mean())
+    scores = pd.read_csv(output / "rollout_metric_candidates_by_trajectory.csv")
+    assert len(scores) == 2 * len(candidates.IC_FEATURE_SETS)
+    assert (scores["training_support"] == "wide").all()
+    assert (scores["support_distance_nn"] == 0).all()
 
 
 def test_scoring_across_supports_adds_prefixed_columns() -> None:

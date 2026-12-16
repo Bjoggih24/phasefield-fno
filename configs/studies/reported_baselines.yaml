@@ -9,19 +9,21 @@ question: >
   How do Direct and Residual FNO one-step predictors compare with persistence,
   and how does the Residual FNO behave under long autoregressive rollout?
 seeds:
-  allen_cahn: [5101]
-  cahn_hilliard: [6102]
+  allen_cahn: [5001, 5101]
+  cahn_hilliard: [6002, 6102]
 data:
   training:
     - artifacts/datasets/allen_cahn/reported/mixture_large.npz
     - artifacts/datasets/cahn_hilliard/reported/mixture_large.npz
   evaluation:
-    - artifacts/datasets/allen_cahn/ood/epsilon_low.npz
     - artifacts/datasets/allen_cahn/ood/epsilon_high.npz
+    - artifacts/datasets/allen_cahn/ood/epsilon_low.npz
     - artifacts/datasets/allen_cahn/ood/initial_conditions.npz
-    - artifacts/datasets/cahn_hilliard/ood/epsilon_low.npz
+    - artifacts/datasets/allen_cahn/reported/mixture_large.npz
     - artifacts/datasets/cahn_hilliard/ood/epsilon_high.npz
+    - artifacts/datasets/cahn_hilliard/ood/epsilon_low.npz
     - artifacts/datasets/cahn_hilliard/ood/initial_conditions.npz
+    - artifacts/datasets/cahn_hilliard/reported/mixture_large.npz
 config_sets:
   generation:
     - configs/data/allen_cahn/reported/mixture_large.yaml
@@ -50,11 +52,146 @@ methods:
 resume_policy:
   training: skip_if_best_model_exists
   evaluation: skip_if_rollout_summary_exists
+analysis_workflow:
+  - name: allen_cahn_persistence
+    command:
+      - python
+      - scripts/evaluate_one_step_baselines.py
+      - --dataset
+      - artifacts/datasets/allen_cahn/reported/mixture_large.npz
+      - --output-json
+      - results/baselines/one_step/allen_cahn/persistence.json
+      - --output-csv
+      - results/baselines/one_step/allen_cahn/persistence.csv
+    output: results/baselines/one_step/allen_cahn/persistence.json
+  - name: allen_cahn_direct_fno_best
+    command:
+      - python
+      - scripts/evaluate_fno_one_step.py
+      - --dataset
+      - artifacts/datasets/allen_cahn/reported/mixture_large.npz
+      - --checkpoint
+      - artifacts/checkpoints/reported/allen_cahn/direct_fno/best_model.pt
+      - --output-json
+      - results/baselines/one_step/allen_cahn/direct_fno_best.json
+      - --output-csv
+      - results/baselines/one_step/allen_cahn/direct_fno_best.csv
+    output: results/baselines/one_step/allen_cahn/direct_fno_best.json
+  - name: allen_cahn_residual_fno_best
+    command:
+      - python
+      - scripts/evaluate_fno_one_step.py
+      - --dataset
+      - artifacts/datasets/allen_cahn/reported/mixture_large.npz
+      - --checkpoint
+      - artifacts/checkpoints/reported/allen_cahn/residual_fno/best_model.pt
+      - --output-json
+      - results/baselines/one_step/allen_cahn/residual_fno_best.json
+      - --output-csv
+      - results/baselines/one_step/allen_cahn/residual_fno_best.csv
+    output: results/baselines/one_step/allen_cahn/residual_fno_best.json
+  - name: allen_cahn_direct_fno_last
+    command:
+      - python
+      - scripts/evaluate_fno_one_step.py
+      - --dataset
+      - artifacts/datasets/allen_cahn/reported/mixture_large.npz
+      - --checkpoint
+      - artifacts/checkpoints/reported/allen_cahn/direct_fno/last_model.pt
+      - --output-json
+      - results/baselines/one_step/allen_cahn/direct_fno_last.json
+      - --output-csv
+      - results/baselines/one_step/allen_cahn/direct_fno_last.csv
+    output: results/baselines/one_step/allen_cahn/direct_fno_last.json
+  - name: allen_cahn_residual_fno_last
+    command:
+      - python
+      - scripts/evaluate_fno_one_step.py
+      - --dataset
+      - artifacts/datasets/allen_cahn/reported/mixture_large.npz
+      - --checkpoint
+      - artifacts/checkpoints/reported/allen_cahn/residual_fno/last_model.pt
+      - --output-json
+      - results/baselines/one_step/allen_cahn/residual_fno_last.json
+      - --output-csv
+      - results/baselines/one_step/allen_cahn/residual_fno_last.csv
+    output: results/baselines/one_step/allen_cahn/residual_fno_last.json
+  - name: cahn_hilliard_persistence
+    command:
+      - python
+      - scripts/evaluate_one_step_baselines.py
+      - --dataset
+      - artifacts/datasets/cahn_hilliard/reported/mixture_large.npz
+      - --output-json
+      - results/baselines/one_step/cahn_hilliard/persistence.json
+      - --output-csv
+      - results/baselines/one_step/cahn_hilliard/persistence.csv
+    output: results/baselines/one_step/cahn_hilliard/persistence.json
+  - name: cahn_hilliard_direct_fno_best
+    command:
+      - python
+      - scripts/evaluate_fno_one_step.py
+      - --dataset
+      - artifacts/datasets/cahn_hilliard/reported/mixture_large.npz
+      - --checkpoint
+      - artifacts/checkpoints/reported/cahn_hilliard/direct_fno/best_model.pt
+      - --output-json
+      - results/baselines/one_step/cahn_hilliard/direct_fno_best.json
+      - --output-csv
+      - results/baselines/one_step/cahn_hilliard/direct_fno_best.csv
+    output: results/baselines/one_step/cahn_hilliard/direct_fno_best.json
+  - name: cahn_hilliard_residual_fno_best
+    command:
+      - python
+      - scripts/evaluate_fno_one_step.py
+      - --dataset
+      - artifacts/datasets/cahn_hilliard/reported/mixture_large.npz
+      - --checkpoint
+      - artifacts/checkpoints/reported/cahn_hilliard/residual_fno/best_model.pt
+      - --output-json
+      - results/baselines/one_step/cahn_hilliard/residual_fno_best.json
+      - --output-csv
+      - results/baselines/one_step/cahn_hilliard/residual_fno_best.csv
+    output: results/baselines/one_step/cahn_hilliard/residual_fno_best.json
+  - name: cahn_hilliard_direct_fno_last
+    command:
+      - python
+      - scripts/evaluate_fno_one_step.py
+      - --dataset
+      - artifacts/datasets/cahn_hilliard/reported/mixture_large.npz
+      - --checkpoint
+      - artifacts/checkpoints/reported/cahn_hilliard/direct_fno/last_model.pt
+      - --output-json
+      - results/baselines/one_step/cahn_hilliard/direct_fno_last.json
+      - --output-csv
+      - results/baselines/one_step/cahn_hilliard/direct_fno_last.csv
+    output: results/baselines/one_step/cahn_hilliard/direct_fno_last.json
+  - name: cahn_hilliard_residual_fno_last
+    command:
+      - python
+      - scripts/evaluate_fno_one_step.py
+      - --dataset
+      - artifacts/datasets/cahn_hilliard/reported/mixture_large.npz
+      - --checkpoint
+      - artifacts/checkpoints/reported/cahn_hilliard/residual_fno/last_model.pt
+      - --output-json
+      - results/baselines/one_step/cahn_hilliard/residual_fno_last.json
+      - --output-csv
+      - results/baselines/one_step/cahn_hilliard/residual_fno_last.csv
+    output: results/baselines/one_step/cahn_hilliard/residual_fno_last.json
+  - name: rollout_failure_modes
+    command: [python, scripts/analyze_rollout_failure_modes.py, --analyze-all]
+    output: results/failure_analysis/combined/summary.json
 canonical_outputs:
+  - results/baselines/one_step/allen_cahn/persistence.json
+  - results/baselines/one_step/cahn_hilliard/persistence.json
+  - results/baselines/one_step/allen_cahn/direct_fno_best.json
+  - results/baselines/one_step/cahn_hilliard/direct_fno_best.json
+  - results/failure_analysis/combined/summary.json
   - results/baselines/one_step/allen_cahn/residual_fno_best.json
   - results/baselines/one_step/cahn_hilliard/residual_fno_best.json
   - artifacts/rollouts/reported/allen_cahn/id/rollout_summary.json
   - artifacts/rollouts/reported/cahn_hilliard/id/rollout_summary.json
 notes:
   - Full canonical Direct-FNO long rollouts were not produced.
-  - Report-facing evaluations use best_model.pt.
+  - The main table uses best_model.pt. Last checkpoints provide a separate sensitivity check.

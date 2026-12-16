@@ -1,19 +1,13 @@
 # Introduction
 
-A learned time-stepper for a partial differential equation is rarely used only
-once. It is composed with itself: each predicted state becomes the input
-for the next step, so errors can be fed back into the model and accumulate over
-time [@mccabe2023stability]. This makes neural PDE simulation different from a
-single regression prediction. A low held-out one-step loss indicates that the
-model approximates the one-step update well on held-out data, but it does not
-guarantee that repeated predictions will remain close to the reference
-trajectory. Machine learning for PDEs includes a broad family of
-operator-learning approaches [@brunton2023mlpde;
-@kovachki2023neuraloperator]. Fourier Neural Operators (FNOs) are well suited
-to regular periodic grids because they represent nonlocal interactions using
-learned Fourier-space kernels [@li2021fno]. The practical reliability question
-begins once the model is rolled out: what happens when it is applied to states
-it generated itself?
+A learned time-stepper for a partial differential equation (PDE) often uses its
+own predictions as inputs. Errors can accumulate even when the model predicts
+one step accurately on held-out data [@mccabe2023stability]. Operator learning
+aims to approximate maps between functions, such as the evolution of a field
+over a fixed time interval [@brunton2023mlpde; @kovachki2023neuraloperator].
+Fourier Neural Operators (FNOs) represent nonlocal interactions through
+learned Fourier-space kernels [@li2021fno]. Here we test repeated application
+of these models on a fixed periodic grid.
 
 Several properties that are easy to conflate should be considered separately.
 State accuracy measures how close the predicted field is to the reference
@@ -32,10 +26,10 @@ and whose evaluated free energy does not increase at any saved step, even
 though its state error becomes large.
 
 Phase-field dynamics provide a controlled setting in which to examine these
-distinctions. The Allen–Cahn and Cahn–Hilliard equations are classical
+distinctions. The Allen-Cahn and Cahn-Hilliard equations are classical
 diffuse-interface models [@cahn1958freeenergy; @allen1979antiphase]. They
-share a free-energy structure but differ in a fundamental property:
-Allen–Cahn is a nonconserved gradient flow, whereas Cahn–Hilliard conserves
+share a free-energy structure but differ in conservation properties.
+Allen-Cahn is a nonconserved gradient flow, whereas Cahn-Hilliard conserves
 the spatial mean of the field. Their transition layers, dissipation, and
 stiffness create meaningful tests for learned dynamics without requiring a
 high-dimensional application domain. Earlier work has studied adaptive neural
@@ -48,36 +42,26 @@ and autoregressive phase-field prediction
 controlled phase-field benchmarks to ask what a physically plausible rollout
 actually tells us about state accuracy and generalization.
 
-The controlled experiments begin with Direct and Residual FNO one-step
-baselines for both equations. Residual prediction explicitly builds the
-near-identity part of a short saved-time map into the output parameterization,
-and it provides a strong one-step baseline. The central Allen–Cahn observation
-then exposes the gap between one-step accuracy and rollout reliability: under
-an initial-condition shift, a smooth-looking prediction whose energy decreases
-at the saved steps can still move toward the wrong state. The failure is not
-spread uniformly across the shifted initial-condition families. For the baseline model, the largest errors are concentrated in random-Fourier
-states drawn from broader generator ranges and containing substantially more
-high-frequency spectral power than the states represented in the baseline
-training data. Parameter shifts and the other shifted initial-condition
-families behave differently. A
-recent preprint reports a related sensitivity to unseen high-frequency inputs
-for FNOs on a variable-coefficient wave equation [@xie2026frequencybias].
+Our main example involves a shift toward higher initial frequencies in
+Allen-Cahn. A related sensitivity to unseen high-frequency inputs has been
+reported for FNOs on a variable-coefficient wave equation
+[@xie2026frequencybias].
 
 Recent work has broadened the evaluation of scientific machine-learning
 surrogates through multi-equation benchmarks, controlled distribution shifts,
 and deliberate design of training distributions
 [@takamoto2022pdebench; @setinek2025simshift;
-@guerra2025learningwhere]. These directions motivate a central principle of
-our experimental design: the training distribution, evaluation distribution,
-and amount of training data should be stated and varied separately.
+@guerra2025learningwhere]. We distinguish the training distribution, the number of training examples
+and the distribution used for evaluation.
 
-This study asks four questions:
+We refer to testing under the original training law as in-distribution (ID)
+testing. We organize the experiments around four questions.
 
-1. **RQ1.** In these one-dimensional periodic Allen–Cahn and Cahn–Hilliard
-   FNO benchmarks, can strong one-step accuracy and favorable saved-step
+1. **RQ1.** In these one-dimensional periodic Allen-Cahn and Cahn-Hilliard
+   FNO benchmarks, can strong ID one-step accuracy and favorable saved-step
    structural diagnostics coexist with severe autoregressive state error?
 
-2. **RQ2.** For the Allen–Cahn initial-condition-shift failure studied here,
+2. **RQ2.** For the Allen-Cahn initial-condition-shift failure studied here,
    how do changes to the training objective and additional trajectories drawn
    from unchanged initial-condition ranges compare with broadening those
    ranges?
@@ -85,44 +69,17 @@ This study asks four questions:
 3. **RQ3.** With 512 trajectories in each training dataset, how does
    broadening the random-Fourier generator domain change terminal, time-mean,
    and maximum rollout error across the $\mathsf A_0$ through $\mathsf A_4$
-   shells, and how do those errors vary with the frozen empirical support
-   coordinate?
+   shells, and how do those errors vary with the fixed empirical training
+   distance?
 
-4. **RQ4.** In the tested Cahn–Hilliard models, does hard preservation of the
+4. **RQ4.** In the tested Cahn-Hilliard models, does hard preservation of the
    discrete mean imply lower rollout state error across in-distribution and
    shifted evaluations?
 
-The contributions follow the logic of those questions. First, the report
-establishes controlled Direct and Residual one-step baselines for both
-phase-field equations. Second, it documents an illustrative Allen–Cahn rollout
-that is operationally stable by the narrow definition above but develops large
-state error. Third, it compares gradient, PDE-residual, short-rollout, and combined
-objectives with two data interventions: adding more trajectories from
-unchanged initial-condition ranges and broadening those ranges. Fourth, it
-constructs a fixed-size support ladder in which only the random-Fourier
-generator domain changes. Fifth, it applies a family-conditioned empirical
-distance to the finite training cloud, fixed before the support-ladder
-analysis, to study how rollout error varies with the training condition,
-evaluation shell, and chosen error target. Sixth, it separates invariant 
-enforcement from state prediction in a dedicated Cahn–Hilliard study. The report also 
-links its numerical claims, figures, and compact tables to the underlying artifacts 
-and source hashes for reproducibility.
-
-The central claim is therefore limited to these controlled benchmarks: **a
-neural-operator rollout can look smooth and pass the structural checks used
-here while still moving toward the wrong state. In Allen–Cahn, the initial-condition failure studied here is consistent with
-limited coverage in the original training data. Broadening the represented
-range of initial conditions is far more effective than adding more
-trajectories from unchanged generator ranges. When the number of trajectories
-is held fixed, broader generator domains improve performance on more distant
-initial conditions but can reduce accuracy near the original training regime. In the Cahn–Hilliard experiments, hard preservation of the
-discrete mean reduces drift to floating-point scale without consistently
-improving state accuracy.**
-
-The report first introduces the phase-field equations, reference solver,
-learned one-step maps, and evaluation measures. It then presents the
-stable-but-wrong example, compares changes to the training objective and data,
-studies support breadth at fixed dataset size, and examines Cahn–Hilliard mean
-enforcement. The final sections discuss the results and their limitations,
-while the appendices provide implementation details, extended comparisons,
-sensitivity analyses, and provenance.
+We first establish one-step baselines, then examine a selected rollout and
+the broader pattern of errors across initial conditions. Two Allen-Cahn
+studies compare changes to training objectives and data, then isolate the
+effect of changing the random-Fourier generator domain at fixed dataset size.
+The Cahn-Hilliard experiments test whether enforcing one conserved quantity
+also improves the field prediction. The appendices give implementation
+details, sensitivity analyses and the sources for the comparisons.

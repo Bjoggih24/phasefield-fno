@@ -123,16 +123,14 @@ def infer_dataset_path(rollout_dir: Path, data_root: Path) -> Path:
 
     if equation in {"allen_cahn", "cahn_hilliard"}:
         relative_paths = {
-            "id": Path("reported") / equation / "mixture_large.npz",
-            "ood_epsilon_low": Path("ood") / equation / "epsilon_low.npz",
-            "ood_epsilon_high": Path("ood") / equation / "epsilon_high.npz",
-            "ood_initial_conditions": (
-                Path("ood") / equation / "initial_conditions.npz"
-            ),
+            "id": "reported/mixture_large.npz",
+            "ood_epsilon_low": "ood/epsilon_low.npz",
+            "ood_epsilon_high": "ood/epsilon_high.npz",
+            "ood_initial_conditions": "ood/initial_conditions.npz",
         }
         relative_path = relative_paths.get(name)
         if relative_path is not None:
-            return data_root / relative_path
+            return data_root / equation / relative_path
 
     # Backward-compatible fallback for the original flat rollout layout.
     prefixes = {
@@ -208,7 +206,11 @@ def flatten_metadata(metadata: dict[str, Any]) -> dict[str, Any]:
 
 
 def spectral_features(u: np.ndarray, *, cutoff: int) -> dict[str, float | int]:
-    """Compute simple physical-space and Fourier-space features of u."""
+    """Reproduce the original failure analysis with unweighted real FFT bins.
+
+    The support-distance features use Parseval weights instead. Here the
+    dominant mode is the strongest positive-frequency bin, or zero if absent.
+    """
     coeffs = np.fft.rfft(u)
     power = np.abs(coeffs) ** 2
     modes = np.arange(power.shape[0])
@@ -223,7 +225,7 @@ def spectral_features(u: np.ndarray, *, cutoff: int) -> dict[str, float | int]:
         high_power = float(np.sum(power[cutoff + 1 :]))
         high_frequency_ratio = high_power / total_power
         spectral_centroid = float(np.sum(modes * power) / total_power)
-        dominant_mode = int(np.argmax(power[1:]) + 1) if power.shape[0] > 1 else 0
+        dominant_mode = int(np.argmax(power[1:]) + 1) if np.any(power[1:] > 0) else 0
 
     return {
         "initial_mean": float(np.mean(u)),

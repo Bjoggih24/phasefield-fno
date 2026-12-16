@@ -928,7 +928,7 @@ def run_reliability_analysis(
         "n_coefficient_rows": int(len(coefficients)),
         "n_paired_bootstrap_rows": int(len(paired)),
         "n_shell_controlled_correlations": int(len(correlations)),
-        "best_compare_boundary_models": dataframe_records(best_models),
+        "best_cross_validated_models": dataframe_records(best_models),
         "s2_to_s3_paired_results": dataframe_records(s2_to_s3),
         "shell_controlled_correlations": dataframe_records(correlations),
         "selection_status": (

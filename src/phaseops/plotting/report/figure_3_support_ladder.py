@@ -18,6 +18,18 @@ from phaseops.plotting.report.style import PAGE_WIDTH_IN, panel_title, report_st
 from phaseops.plotting.report.types import FigureBuild, SupportMatrices
 
 
+def _label_color(rgb: tuple[float, float, float]) -> str:
+    """Choose the higher-contrast ink using linearized sRGB luminance."""
+    channels = np.asarray(rgb)
+    linear = np.where(
+        channels <= 0.04045, channels / 12.92, ((channels + 0.055) / 1.055) ** 2.4
+    )
+    luminance = linear @ [0.2126, 0.7152, 0.0722]
+    black = (luminance + 0.05) / 0.05
+    white = 1.05 / (luminance + 0.05)
+    return "black" if black >= white else "white"
+
+
 def build(inputs: SupportMatrices, *, variant: str = "selected") -> FigureBuild:
     """Build the selected labelled heatmaps or reduced-text review variant."""
     if variant not in {"selected", "reduced_text"}:
@@ -36,7 +48,7 @@ def build(inputs: SupportMatrices, *, variant: str = "selected") -> FigureBuild:
         figure, axes = plt.subplots(
             1,
             3,
-            figsize=(PAGE_WIDTH_IN, 2.55),
+            figsize=(PAGE_WIDTH_IN, 2.96),
             sharex=True,
             sharey=True,
             constrained_layout=True,
@@ -64,6 +76,8 @@ def build(inputs: SupportMatrices, *, variant: str = "selected") -> FigureBuild:
             axis.set_xlabel("evaluation shell")
             if panel == 0:
                 axis.set_ylabel("training support")
+            else:
+                axis.tick_params(axis="y", left=False)
             for column, shell in enumerate(SHELLS):
                 row = SUPPORT_LEVELS.index(best[target][shell])
                 axis.scatter(
@@ -76,17 +90,21 @@ def build(inputs: SupportMatrices, *, variant: str = "selected") -> FigureBuild:
                     linewidth=0.55,
                 )
             if variant == "selected":
-                for row in range(4):
-                    for column in range(5):
-                        value = float(matrix.iloc[row, column])
+                for column in range(5):
+                    errors = matrix.iloc[:, column].to_numpy(dtype=float)
+                    labels = [f"{value:.2g}" for value in errors]
+                    for row, value in enumerate(errors):
+                        label = labels[row]
+                        if labels.count(label) > 1:
+                            label = f"{value:.3g}"
                         axis.text(
                             column,
                             row,
-                            f"{value:.2g}",
+                            label,
                             ha="center",
                             va="center",
-                            fontsize=5.6,
-                            color="white" if norm(value) > 0.45 else "black",
+                            fontsize=6.4,
+                            color=_label_color(image.to_rgba(value)[:3]),
                         )
         if image is None:
             raise RuntimeError("F3 did not render a heatmap.")
@@ -94,7 +112,9 @@ def build(inputs: SupportMatrices, *, variant: str = "selected") -> FigureBuild:
             image,
             ax=axes,
             label="relative error (common logarithmic scale)",
-            fraction=0.025,
+            location="bottom",
+            fraction=0.06,
+            pad=0.04,
         )
         figure.text(
             0.99,

@@ -1,6 +1,6 @@
 ---
 title: "Stable but Wrong? Support-Limited Reliability of Neural Operators for Phase-Field Dynamics"
-subtitle: "A Controlled Study of FNO Time-Steppers for One-Dimensional Allen–Cahn and Cahn–Hilliard Equations"
+subtitle: "A Controlled Study of FNO Time-Steppers for One-Dimensional Allen-Cahn and Cahn-Hilliard Equations"
 author: "Björgvin Hrafn Sigurðsson"
 date: today
 bibliography: references.bib
@@ -14,35 +14,38 @@ execute:
 ::: {.content-visible when-format="html"}
 <div class="download-row">
   <a class="download-button" href="report.pdf" download="phasefield-neural-operators-report.pdf">Download PDF</a>
-  <a class="download-button secondary" href="https://github.com/Bjoggih24/phasefield-neural-operators" target="_blank">View GitHub Repo</a>
 </div>
 :::
+
+\newpage
 
 # Abstract {.unnumbered}
 
 ::: {.abstract}
-Neural PDE surrogates are often trained as one-step predictors and then applied autoregressively.
-A small one-step error does not guarantee an accurate
-rollout. We study this problem using Fourier Neural Operator time-steppers for
-controlled one-dimensional periodic Allen–Cahn and Cahn–Hilliard benchmarks.
-Residual prediction gives a strong one-step baseline. In the Allen–Cahn case, however, 
-some rollouts remain bounded over the evaluated horizon, look smooth, and even show decreasing energy at every saved 
-step, while still moving toward the wrong state. The largest errors occur
-under an initial-condition shift involving high-frequency random-Fourier
-states. Adding more training trajectories from the same support has little
-effect, while widening the support at the same dataset size reduces the mean
-terminal error by 97.84%. A separate fixed-budget study shows the tradeoff:
-broader support improves robustness on more distant evaluation shells but can
-reduce accuracy near the original support. The best training breadth also
-depends on whether terminal, time-mean, or maximum rollout error is used. A
-family-conditioned distance from the training data, fixed before the
-support-ladder analysis, organizes error well for narrow supports. Its
-breakpoint evidence weakens as support broadens, so it does not define a
-universal reliability boundary. For Cahn–Hilliard, hard preservation of the
-discrete mean reduces drift to floating-point scale without consistently
-improving state accuracy. These finite-grid, finite-horizon results show that
-one-step error, rollout error, structural diagnostics, and controlled support
-shifts should be evaluated together. No single measure can replace the others.
+Can a model predict one step accurately and still give a poor rollout?
+We train Fourier Neural Operators on one-dimensional periodic Allen-Cahn
+and Cahn-Hilliard trajectories. Residual models give low one-step errors
+on held-out data. Yet in a selected Allen-Cahn rollout from a shifted
+initial condition, the prediction stays bounded and smooth-looking and
+its energy decreases at every saved step, while terminal relative error
+reaches $0.737$. The largest errors occur on high-frequency
+random-Fourier inputs. Across three models per condition, doubling the
+dataset within the original generator ranges reduces mean terminal
+relative error on the shifted mixture by $4.40\%$. Changing the ranges
+at the original dataset size reduces it by $97.84\%$. In a separate
+experiment with fixed dataset size, an intermediate training range gives
+the lowest mean terminal error on the three outer evaluation shells.
+On the outermost shell, widening the range further reduces the distance
+to training examples but increases terminal error for 105 of 128 inputs.
+Within a training condition, distance to training
+examples correlates most strongly with terminal relative error for the
+narrowest ranges. For Cahn-Hilliard, projection with the baseline weights
+lowers mean terminal error on all four evaluations. A separately trained
+mean-free model also preserves the mean, yet has higher error than the
+baseline on the low-$\varepsilon$ shift. These finite-grid results show
+why rollout tests should measure both state accuracy and physical
+consistency over the horizon of interest.
+
 :::
 
 {{< include sections/01-introduction.qmd >}}
@@ -76,5 +79,7 @@ shifts should be evaluated together. No single measure can replace the others.
 {{< include appendices/F-cahn-hilliard-sweep.qmd >}}
 
 {{< include appendices/G-additional-stable-wrong-example.qmd >}}
+
+\newpage
 
 {{< include appendices/H-reproducibility-and-provenance.qmd >}}

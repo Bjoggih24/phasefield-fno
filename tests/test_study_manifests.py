@@ -142,3 +142,14 @@ def test_active_manifests_have_no_legacy_path_groups() -> None:
         manifest = _load_yaml(path)
         groups = [value for key, value in _walk(manifest) if key == "legacy_path_group"]
         assert not groups, f"{path} retains legacy_path_group"
+
+
+def test_study_data_covers_every_planned_run() -> None:
+    for path in _manifest_paths():
+        manifest = _load_yaml(path)
+        for section in ("training", "evaluation"):
+            datasets = set(manifest["data"][section])
+            for pattern in manifest["config_sets"][section]:
+                for config in REPO_ROOT.glob(pattern):
+                    dataset = _load_yaml(config)["dataset_path"]
+                    assert dataset in datasets, f"{path}: missing {section} {dataset}"

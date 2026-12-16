@@ -1,7 +1,4 @@
-# Appendix A — Numerical and implementation details {.unnumbered #sec-app-numerics}
-
-This appendix summarizes the numerical and implementation conventions used in
-the reported experiments.
+# Appendix A: Numerical and implementation details {.unnumbered #sec-app-numerics}
 
 ## Periodic grid and FFT convention {.unnumbered}
 
@@ -13,8 +10,10 @@ x_j=\frac{jL}{N},
 $$
 
 with the endpoint $L$ excluded. The reported domain has $L=1$ and $N=128$, so
-$\Delta x=L/N$. The reference solvers use NumPy's FFT routines. If
-$\widehat u_k$ denotes the Fourier coefficients and
+$\Delta x=L/N$. The reference solvers use NumPy's unnormalized forward
+FFT and an inverse transform scaled by $1/N$. The mode order is
+$0,1,\ldots,N/2-1,-N/2,\ldots,-1$. Let $\widehat u_k$ denote the FFT
+coefficients and
 
 $$
 \kappa_k
@@ -22,7 +21,8 @@ $$
 2\pi\,[\operatorname{fftfreq}(N,\Delta x)]_k
 $$
 
-denotes the corresponding angular frequency, spectral differentiation gives
+the corresponding angular frequencies. Away from the Nyquist mode,
+spectral differentiation gives
 
 $$
 \widehat{u_x}_k
@@ -34,48 +34,54 @@ i\kappa_k\widehat u_k,
 -\kappa_k^2\widehat u_k.
 $$
 
-The energy diagnostic uses the same spectral first derivative and evaluates
-the periodic integral with a uniform grid sum.
+The solvers take the real part after each inverse FFT and store states
+in double precision. This removes the Nyquist contribution to odd
+derivatives on the even grid. Even derivatives retain that mode, with
+multipliers $-\kappa_k^2$ and $\kappa_k^4$ for orders two and four.
+Consequently, applying the first derivative twice need not give the
+implemented second derivative.
 
-The solver states are stored as real-valued 64-bit arrays, while each time
-step is computed in Fourier space. After the inverse FFT, the real part is
-stored as 64-bit floating point. For Cahn–Hilliard, $\kappa_0=0$, so the
-zero Fourier mode is unchanged by the numerical update up to floating-point
-roundoff.
+The saved-state energy uses the first derivative $D_x$ and $h=\Delta x$,
+
+$$
+E_{\varepsilon,h}(u)=\Delta x\sum_{j=0}^{N-1}
+\left[\frac{\varepsilon^2}{2}|(D_x u)_j|^2+
+\frac14(u_j^2-1)^2\right].
+$$
+
+This diagnostic omits the Nyquist contribution to gradient energy.
+The continuum dissipation identities do not establish a decay law for
+this diagnostic or unconditional stability of the discrete updates.
 
 ## Semi-implicit reference updates {.unnumbered}
 
-For Allen–Cahn, the diffusion term is treated implicitly and the nonlinear
-reaction term explicitly. With internal time step $\delta t$, the implemented
-update is
+For Allen-Cahn, the diffusion term is treated implicitly and the nonlinear
+reaction term explicitly. With internal step $\delta t=\delta t_{\mathrm{solver}}$
+and internal step index $r$, the update is
 
 $$
-\widehat u^{\,n+1}_k
+\widehat u^{\,r+1}_k
 =
 \frac{
 \mathcal F\!\left[
-u^n+\delta t\,M\left(u^n-(u^n)^3\right)
+u^r+\delta t\,M\left(u^r-(u^r)^3\right)
 \right]_k
 }{
 1+\delta t\,M\varepsilon^2\kappa_k^2
 }.
 $$
 
-The implicit denominator damps high-frequency modes while avoiding a nonlinear
-solve. This discretization is used to generate the reference trajectories and
-supervised training targets.
-
-For Cahn–Hilliard, the fourth-order linear term is treated implicitly and the
-nonlinear chemical-potential contribution explicitly:
+For Cahn-Hilliard, the fourth-order linear term is treated implicitly and the
+nonlinear chemical-potential contribution explicitly,
 
 $$
-\widehat u^{\,n+1}_k
+\widehat u^{\,r+1}_k
 =
 \frac{
-\widehat u^{\,n}_k
+\widehat u^{\,r}_k
 -
 \delta t\,M\kappa_k^2
-\mathcal F\!\left[(u^n)^3-u^n\right]_k
+\mathcal F\!\left[(u^r)^3-u^r\right]_k
 }{
 1+\delta t\,M\varepsilon^2\kappa_k^4
 }.
@@ -91,49 +97,89 @@ steps exactly, so consecutive learning pairs are separated by a uniform
 $\Delta T$ within each dataset. The stored time arrays are used to determine
 the corresponding rollout horizons.
 
-The reference numerics are checked using periodic derivative tests on known
-sine and cosine modes, solver tests for shapes and finite outputs, and
-Cahn–Hilliard tests for preservation of the zero Fourier mode. Checksums are
-also stored for the generated training and evaluation datasets. These checks
-verify consistency of the implemented discrete problem, but they do not
-constitute a convergence study in grid spacing or internal time step.
+Both solvers evaluate the cubic pointwise without dealiasing. Frequencies
+above the grid cutoff can therefore fold into resolved modes. For example,
+a field containing mode 44 can generate mode 132 in the cube, which aliases
+to mode 4 on the 128-point grid.
+
+## Reference refinement checks {.unnumbered}
+
+We repeated 18 trajectories at the original internal step and at half,
+one quarter and one eighth of that step. We also used 256 and 512 points
+at the original and smallest steps. We interpolated each stored initial
+state by its periodic Fourier series, splitting the Nyquist coefficient
+equally between the two signs. At common saved times we compared fields
+on the original nodes, dividing the norm of the difference by the norm
+of the finer solution.
+
+The Allen-Cahn checks used ID trajectory 203, OOD-IC trajectories 0, 1
+and 19, and two trajectories per shell (index 0 and the first with the
+largest $k_{95}$ as defined in Appendix D). Cahn-Hilliard checks used ID
+trajectories 384 and 406, low-$\varepsilon$ trajectory 1 and OOD-IC trajectory 1.
+Successive time-step halvings at 128 points approximately halved the
+terminal differences. At the original step, changing from 128 to 512
+points changed the terminal states by at most $1.80\times10^{-6}$.
+
+With both refinements (512 points and one eighth of the original step),
+the terminal differences for Allen-Cahn OOD-IC trajectories 0 and 1 were
+$1.71\times10^{-4}$ and $5.39\times10^{-4}$, compared with model errors
+of $0.251$ and $0.737$. The ten shell cases changed by at most
+$3.68\times10^{-4}$ at the terminal time. The four Cahn-Hilliard cases
+changed by at most $2.08\times10^{-5}$ at the terminal time, although
+the difference for OOD-IC trajectory 1 reached $8.49\times10^{-4}$
+at the first saved step, comparable to the baseline model's maximum
+error of $9.60\times10^{-4}$ (seed 6102). These checks support the
+scale of the illustrated Allen-Cahn failures. They do not bound
+continuum error across the benchmark.
 
 ## Data and time-scale summary {.unnumbered}
 
-The two equations use different internal solver steps and different intervals
-between saved states.
+The two baseline datasets each contain 358 training, 76 validation and
+78 held-out ID trajectories.
 
 | Dataset role                       | Trajectories | Saved states | Internal step | Saved/model step | Final saved time |
 | :--------------------------------- | -----------: | -----------: | ------------: | ---------------: | ---------------: |
-| Allen–Cahn reported training       |          512 |          101 |     $10^{-4}$ |        $10^{-3}$ |            $0.1$ |
-| Allen–Cahn parameter/IC shifts     |      64 each |           51 |     $10^{-4}$ |        $10^{-3}$ |           $0.05$ |
-| Allen–Cahn formal shells           |     128 each |          101 |     $10^{-4}$ |        $10^{-3}$ |            $0.1$ |
-| Cahn–Hilliard reported training/ID |          512 |          101 |     $10^{-6}$ | $2\times10^{-5}$ |          $0.002$ |
-| Cahn–Hilliard parameter/IC shifts  |      64 each |           51 |     $10^{-6}$ | $2\times10^{-5}$ |          $0.001$ |
+| Allen-Cahn baseline dataset        |          512 |          101 |     $10^{-4}$ |        $10^{-3}$ |            $0.1$ |
+| Allen-Cahn parameter/IC shifts     |      64 each |           51 |     $10^{-4}$ |        $10^{-3}$ |           $0.05$ |
+| Allen-Cahn formal shells           |     128 each |          101 |     $10^{-4}$ |        $10^{-3}$ |            $0.1$ |
+| Cahn-Hilliard baseline dataset     |          512 |          101 |     $10^{-6}$ | $2\times10^{-5}$ |          $0.002$ |
+| Cahn-Hilliard parameter/IC shifts  |      64 each |           51 |     $10^{-6}$ | $2\times10^{-5}$ |          $0.001$ |
 
-For Cahn–Hilliard, the ID rollouts therefore contain 100 learned steps, while
-the shifted evaluations contain 50. The Allen–Cahn and Cahn–Hilliard horizons
+: Trajectory counts, internal steps and saved times for the baseline and shifted datasets. {#tbl-time-scales}
+
+For Cahn-Hilliard, the ID rollouts therefore contain 100 learned steps, while
+the shifted evaluations contain 50. The Allen-Cahn and Cahn-Hilliard horizons
 should be interpreted separately because the equations use different
 nondimensional time scales and have different numerical stiffness.
 
-Mobility is fixed at $M=1$. In the reported Allen–Cahn training data,
+Mobility is fixed at $M=1$. In the baseline Allen-Cahn training data,
 $\varepsilon$ is sampled uniformly from $[0.035,0.070]$. The low and high
 parameter shifts use $[0.025,0.032]$ and $[0.073,0.090]$, respectively.
-For Cahn–Hilliard, the training range is $[0.035,0.060]$, with low and high
-shifts $[0.026,0.032]$ and $[0.063,0.075]$. The OOD-IC datasets keep
-$\varepsilon$ within the corresponding training range and instead change the
-initial-condition generators.
+For Cahn-Hilliard, the training range is $[0.035,0.060]$, with low and high
+shifts $[0.026,0.032]$ and $[0.063,0.075]$. The parameter shifts keep
+the baseline generator rules and mixture weights fixed. In Allen-Cahn,
+$\varepsilon$ also sets the width of multi-tanh interfaces, so its shift
+can change the distribution of initial fields.
 
-Allen–Cahn training initial conditions include smooth-random fields,
+Allen-Cahn training initial conditions include smooth-random fields,
 random-Fourier fields, multi-tanh interfaces, and localized bumps.
-Cahn–Hilliard training includes small random perturbations, smooth-random
-fields, random-Fourier fields, and localized bumps. The original Allen–Cahn
+Cahn-Hilliard training includes small random perturbations, smooth-random
+fields, random-Fourier fields, and localized bumps. The original Allen-Cahn
 random-Fourier generator uses minimum modes in $[1,4]$, maximum modes in
-$[8,18]$, and spectral decay in $[0.8,2.0]$. The OOD-IC version uses
-minimum modes in $[10,16]$, maximum modes in $[20,36]$, and spectral decay
-in $[0.2,1.0]$, together with shifted interface and bump families. The
-formal ladder in Section 5 is a separate experiment in which the non-Fourier
+$[8,18]$, and spectral decay in $[0.8,2.0]$. The OOD-IC datasets change
+family weights and generator ranges while keeping $\varepsilon$ in the
+baseline range. Allen-Cahn OOD-IC uses shifted interface and bump families
+and a random-Fourier generator with minimum modes in $[10,16]$, maximum
+modes in $[20,36]$, and spectral decay in $[0.2,1.0]$. The formal ladder
+in Section 5 is a separate experiment in which the non-Fourier
 trajectories are fixed and only the random-Fourier generator domain changes.
+
+The generator samples parameters and then restarts the pseudorandom
+stream from the same seed to draw the field. For a mixture this is the
+selected family's child seed. The parameters and field draws can therefore
+be dependent. For example, in the Cahn-Hilliard small random perturbations,
+the base value and amplitude determine the first two grid values. The
+reported results concern this joint sampling law.
 
 Each generated dataset is stored as a compressed NPZ file containing the
 trajectories, grid, saved times, physical parameters, trajectory seeds, split
@@ -141,19 +187,9 @@ indices, and initial-condition metadata. Train, validation, and test splits are
 defined at the trajectory level, so all saved states from one reference
 trajectory remain in the same split.
 
-For a trajectory array with shape
-$(n_{\mathrm{traj}},n_{\mathrm{saved}},N)$, one-step pairs are formed from
-`trajectory[:, :-1, :]` and `trajectory[:, 1:, :]`. The trajectory and time-pair
-axes are then flattened while the spatial axis is kept intact. Initial-condition
-metadata, physical parameters, and trajectory indices are retained so that
-predictions can later be grouped into complete rollouts.
-
-Parameter-shift datasets retain the equation-specific training
-initial-condition distribution and change only the $\varepsilon$ range.
-IC-shift datasets keep $\varepsilon$ within its training range and instead
-change the initial-condition generator domains. The formal Allen–Cahn shells
-are a separate random-Fourier-only construction used for the controlled
-training-coverage study in Section 5.
+For each trajectory in the chosen split, the one-step dataset indexes the
+$K$ pairs $(u_n,u_{n+1})$ for $n=0,\ldots,K-1$. Each sample retains its
+trajectory and time indices.
 
 ## FNO architecture and tensor flow {.unnumbered}
 
@@ -172,28 +208,34 @@ permuted to shape $(B,64,N)$ and passed through four Fourier blocks.
 
 Each Fourier block contains a spectral branch and a pointwise branch. The
 spectral branch applies a real FFT along the spatial dimension and learns
-complex weights for the first 24 one-sided Fourier modes across the 64
-channels. Modes above this cutoff are set to zero within the spectral branch.
-In parallel, a pointwise $1\times1$ convolution mixes the channels at each
-grid location. The two outputs are added. GELU activations are applied after
-the first three blocks, but not after the final block.
+a complex $64\times64$ channel matrix for each mode $k=0,\ldots,23$.
+The remaining modes in this branch are set to zero before the inverse
+real FFT. In parallel, a pointwise $1\times1$ convolution mixes the
+channels at each grid location. The two outputs are added. A GELU activation
+follows each of the first three blocks.
 
 Because the spectral branch is combined with pointwise mixing and nonlinear
 activations, the complete network is not restricted to a fixed low-pass
 operation even though each spectral branch retains only 24 modes.
 
 After the four blocks, the tensor is permuted back to shape $(B,N,64)$. A
-pointwise projection MLP maps the 64 channels through a hidden width of 128 to
-one scalar output at each grid point, giving shape $(B,N,1)$. For Direct
-prediction, this output is the predicted next state. For Residual prediction,
-it is added to the current state. The mean-free Cahn–Hilliard model first
-subtracts the spatial mean of the predicted residual before adding it to the
-current state.
+pointwise projection maps the 64 channels through a hidden layer of width
+128 with GELU activation to one scalar output per grid point, giving shape
+$(B,N,1)$. The network stores 25,345 real and 393,216 complex parameters.
+The imaginary part of each zero-mode weight has no effect on the real
+inverse transform.
+
+For Direct prediction the network output is the predicted next state.
+For Residual prediction the output is added to the current state. The
+mean-free Cahn-Hilliard model subtracts the spatial mean of the predicted
+residual before adding it to the current state.
 
 The spatial coordinate is included as an input channel in all reported
 models. This means the full model is not strictly translation equivariant,
 even though the underlying PDEs and numerical grid are periodic.
 
-The reported one-step baselines are trained for at most 200 epochs with batch
-size 32. Residual models use Adam with learning rate $3\times10^{-4}$, and
-the checkpoint with the lowest validation loss is used for evaluation.
+The one-step baselines use AdamW with weight decay $10^{-4}$, batch
+size 32 and 200 epochs. The learning rate is fixed at $10^{-3}$ for Direct
+and $3\times10^{-4}$ for Residual prediction. The comparison thus includes
+a difference in learning rate. The checkpoint with the lowest validation
+loss is used for evaluation.

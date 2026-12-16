@@ -1,17 +1,12 @@
 # Conclusion
 
-This report asked whether an accurate one-step neural-operator time-stepper
-remains reliable when repeatedly composed, and what structural constraints,
-diagnostics, and training coverage reveal about that reliability.
-
-For **RQ1**, the answer is yes. The Allen–Cahn example shows that strong
-one-step accuracy and favorable structural diagnostics can coexist with severe
-autoregressive state error. The selected rollout remains bounded and
-smooth-looking, and its energy decreases at every saved step, yet its terminal
-relative state error reaches $0.737$ because the predicted dynamics dissipate
-too slowly. “Stable but wrong” therefore describes a rollout that passes these
-limited checks while still departing substantially from the reference state;
-it does not refer to formal numerical stability.
+For **RQ1**, strong ID one-step accuracy and favorable saved-step
+diagnostics can coexist with severe autoregressive error. In the selected
+Allen-Cahn example, the prediction remains bounded and smooth-looking
+and its energy decreases at every saved step. Yet it retains too much
+high-frequency power and reaches a terminal relative error of $0.737$.
+This observation concerns the evaluated horizon and implies no formal
+stability guarantee.
 
 For **RQ2**, changing the training objective and changing the training coverage
 have different effects. Gradient, PDE-residual, short-rollout, and combined
@@ -19,41 +14,34 @@ training improve some ID and $\varepsilon$-shift results, but the variants
 trained on the original initial-condition ranges do not substantially reduce
 the main OOD-IC error. Doubling the number of trajectories while keeping those
 ranges unchanged reduces the mean OOD-IC error only from $0.372$ to $0.356$,
-whereas broadening the initial-condition ranges with the original 512
-trajectories reduces it to $0.00805$. For this failure, limited
-initial-condition coverage is therefore the dominant factor among the tested
-interventions. The broader dataset does worsen some other evaluations, so the
-result does not imply that broader coverage is uniformly preferable.
+a relative reduction of $4.40\%$. Changing generator ranges in a new
+512-trajectory dataset reduces it to $0.00805$, a relative reduction of
+$97.84\%$. The largest reduction came with the change in
+coverage. Three-step training on the widened dataset lowers the mean
+further to $0.00765$. Widening alone worsens ID and high-$\varepsilon$
+performance.
 
 For **RQ3**, broadening the random-Fourier generator domain produces a clear
 tradeoff in where the model is accurate. With 512 trajectories in every
 training dataset, narrower conditions perform best on the inner evaluation
 shells, while broader conditions perform best farther from the original
-training regime. The preferred condition also depends on the rollout metric:
-$\mathsf S_2$ gives the lowest terminal error on the three outer shells,
-whereas the widest condition, $\mathsf S_3$, gives the lowest time mean and
-maximum error on the outermost shell. The frozen empirical distance relates
-proximity to observed training examples to terminal rollout error, particularly
-for the narrower conditions, but the relation becomes weaker and more gradual
-as training coverage broadens. It therefore does not provide a single distance
-at which rollouts become unreliable.
+training regime. The preferred condition also depends on the rollout metric.
+$\mathsf S_2$ gives the lowest mean terminal error on the three outer shells,
+whereas the widest condition, $\mathsf S_3$, gives the lowest time-mean and
+maximum errors on average on the outermost shell. The time-mean advantage
+is small and varies across seeds. The rank correlation between training
+distance and terminal relative error is strongest for the narrowest
+condition and weakens as coverage broadens. A shorter
+distance for a given input does not guarantee a better prediction
+after training on a different dataset.
 
-For **RQ4**, the answer is no. Projection and mean-free residual prediction
-preserve the Cahn–Hilliard discrete mean to floating-point precision, and both
-methods improve state accuracy in several evaluations. Hard mean preservation
-does not, however, guarantee lower rollout state error. On the
-low-$\varepsilon$ shift, the mean-free model has mean terminal error
-$0.02572$, compared with $0.01816$ for the baseline, despite essentially
-eliminating mean drift. Preserving the discrete mean therefore verifies one
-important property of the prediction, but it does not determine the accuracy
-of the full field.
+For **RQ4**, both hard constraints preserve the Cahn-Hilliard discrete
+mean to floating-point precision. Projection reuses the baseline weights
+and lowers mean terminal error on all four evaluations. On the
+low-$\varepsilon$ shift, the separately trained mean-free model gives
+$0.02572$ against $0.01816$ for the baseline. Preserving the mean alone
+cannot guarantee a more accurate field.
 
-Across the four research questions, the same distinction recurs: one-step
-accuracy, autoregressive state accuracy, structural correctness, and
-generalization under distribution shift are different properties of a learned
-PDE model. Strong performance on one does not establish strong performance on
-the others. Reliability should therefore be assessed using these forms of
-evidence together, with the training and evaluation distributions stated
-explicitly. In this benchmark, doing so reveals not only where a model fails,
-but also how that failure relates to recursive rollout, training coverage, and
-the limited information provided by individual structural diagnostics.
+Together, these results support testing rollout accuracy alongside
+one-step errors and physical diagnostics, with a clear account of the
+initial conditions and parameters used for training and evaluation.

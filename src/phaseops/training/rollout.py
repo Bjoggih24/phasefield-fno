@@ -159,6 +159,8 @@ def rollout_fno(
 
     if u.ndim != 1:
         raise ValueError("initial_state must have shape (n_grid,).")
+    if not np.isfinite(u).all():
+        raise ValueError("Non-finite initial state at step 0.")
 
     prediction = np.empty((n_steps + 1, u.size), dtype=np.float64)
     prediction[0] = u
@@ -179,13 +181,9 @@ def rollout_fno(
 
         model_output = model(model_input)
 
-        if (
-            model_output.ndim != 3
-            or model_output.shape[0] != 1
-            or model_output.shape[-1] != 1
-        ):
+        if model_output.shape != (1, u.size, 1):
             raise ValueError(
-                "Expected model output shape (1, n_grid, 1), got "
+                f"Expected model output shape (1, {u.size}, 1), got "
                 f"{tuple(model_output.shape)}."
             )
 
@@ -210,6 +208,8 @@ def rollout_fno(
         if mass_projection:
             u = project_to_initial_mean(u, initial_mean=initial_mean)
 
+        if not np.isfinite(u).all():
+            raise ValueError(f"Non-finite rollout state at step {step}.")
         prediction[step] = u
 
     return prediction

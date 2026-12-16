@@ -74,14 +74,15 @@ class RolloutEvaluationConfig:
     @classmethod
     def from_dict(cls, raw: dict[str, Any]) -> RolloutEvaluationConfig:
         """Create config from YAML-loaded dictionary."""
+        n_examples = int(raw.get("n_examples", 3))
         return cls(
             dataset_path=str(raw["dataset_path"]),
             checkpoint_path=str(raw["checkpoint_path"]),
             output_dir=str(raw["output_dir"]),
             device=str(raw.get("device", "auto")),
             split=str(raw.get("split", "test")),
-            n_examples=int(raw.get("n_examples", 3)),
-            max_plots=int(raw.get("max_plots", raw.get("n_examples, 3"))),
+            n_examples=n_examples,
+            max_plots=int(raw.get("max_plots", n_examples)),
             one_step=dict(raw.get("one_step", {})),
             prediction_mode=str(raw.get("prediction_mode", "auto")),
             mass_projection=bool(raw.get("mass_projection", False)),

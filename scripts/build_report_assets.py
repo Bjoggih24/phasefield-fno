@@ -85,8 +85,8 @@ ASSET_TEXT = {
         "and three distinct diagnostic branches.",
     ),
     "f1_stable_wrong": (
-        "Allen–Cahn OOD-IC rollout (trajectory 1)",
-        "A smooth, energy-dissipative Allen–Cahn rollout can still be strongly "
+        "Allen-Cahn OOD-IC rollout (trajectory 1)",
+        "A smooth, energy-dissipative Allen-Cahn rollout can still be strongly "
         "state-inaccurate under an initial-condition support shift.",
     ),
     "f1_appendix_trajectory_000": (
@@ -107,13 +107,12 @@ ASSET_TEXT = {
     ),
     "f4_reliability": (
         "Support distance and terminal rollout error",
-        "Frozen empirical support distance strongly organizes narrow-support "
-        "error, while broader support produces weaker or more gradual "
-        "terminal-error relationships.",
+        "Within each training condition, the rank correlation between "
+        "distance and terminal relative error weakens as coverage broadens.",
     ),
     "f5_cahn_hilliard": (
-        "Cahn–Hilliard mean enforcement",
-        "Hard Cahn–Hilliard mean enforcement suppresses discrete drift to "
+        "Cahn-Hilliard mean enforcement",
+        "Hard Cahn-Hilliard mean enforcement suppresses discrete drift to "
         "floating-point scale without guaranteeing lower state error.",
     ),
 }

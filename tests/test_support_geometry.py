@@ -21,6 +21,22 @@ from phaseops.analysis.support_geometry import (
 from phaseops.data.generate import TrajectoryDataset
 from phaseops.data.splits import SplitIndices
 from phaseops.grids import PeriodicGrid1D
+from scripts.analyze_rollout_failure_modes import spectral_features
+
+
+def test_failure_diagnostic_handles_dc_and_uses_unweighted_fft_bins() -> None:
+    grid = PeriodicGrid1D(n=128)
+    constant = np.ones(grid.n)
+    assert spectral_features(constant, cutoff=18)["dominant_mode"] == 0
+
+    u = constant + np.cos(2 * np.pi * 20 * grid.x)
+    diagnostic = spectral_features(u, cutoff=18)
+    assert diagnostic["dominant_mode"] == 20
+    assert np.isclose(diagnostic["hf_ratio_k_gt_18"], 1 / 5)
+    features = extract_initial_condition_features(
+        u, grid=grid, high_frequency_cutoff=18
+    )
+    assert np.isclose(features["hf_ratio"], 1 / 3)
 
 
 def test_constant_field_has_only_zero_mode() -> None:

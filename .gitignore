@@ -68,3 +68,6 @@ scripts/resume_*.sh
 scripts/*.local.sh
 scripts/local/
 scripts/tmp/
+
+# Local scientific verification only
+/audit-work/

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 import torch
 from torch import nn
 
@@ -18,6 +19,16 @@ from phaseops.training.rollout import (
     rollout_on_trajectory,
     select_trajectory_indices,
 )
+from scripts.evaluate_fno_rollout import RolloutEvaluationConfig
+
+
+def test_plot_limit_defaults_to_example_count_and_respects_zero() -> None:
+    options = dict(dataset_path="data.npz", checkpoint_path="net.pt", output_dir="out")
+    assert RolloutEvaluationConfig.from_dict(options).max_plots == 3
+    selected = {**options, "n_examples": 7}
+    assert RolloutEvaluationConfig.from_dict(selected).max_plots == 7
+    disabled = RolloutEvaluationConfig.from_dict({**selected, "max_plots": 0})
+    assert disabled.max_plots == 0
 
 
 class ZeroOneStepModel(nn.Module):
@@ -96,6 +107,50 @@ def test_rollout_on_trajectory_shapes() -> None:
     assert result.prediction.shape == dataset.trajectories[0].shape
     assert result.x.shape == dataset.x.shape
     assert result.t.shape == dataset.t.shape
+
+
+def test_rollout_rejects_broadcastable_single_point_update() -> None:
+    class SinglePoint(nn.Module):
+        def forward(self, x: torch.Tensor) -> torch.Tensor:
+            return x[:, :1, :1]
+
+    with pytest.raises(ValueError, match="model output shape"):
+        rollout_on_trajectory(
+            model=SinglePoint(),
+            dataset=_make_tiny_dataset(),
+            trajectory_index=0,
+            config=OneStepDatasetConfig(),
+            device=torch.device("cpu"),
+            prediction_mode="residual",
+        )
+
+
+def test_rollout_rejects_nonfinite_prediction_before_feedback() -> None:
+    class InvalidField(nn.Module):
+        def forward(self, x: torch.Tensor) -> torch.Tensor:
+            return torch.full_like(x[..., :1], float("nan"))
+
+    with pytest.raises(ValueError, match="Non-finite.*step 1"):
+        rollout_on_trajectory(
+            model=InvalidField(),
+            dataset=_make_tiny_dataset(),
+            trajectory_index=0,
+            config=OneStepDatasetConfig(),
+            device=torch.device("cpu"),
+        )
+
+
+def test_rollout_rejects_nonfinite_initial_state() -> None:
+    dataset = _make_tiny_dataset()
+    dataset.trajectories[0, 0, 0] = float("inf")
+    with pytest.raises(ValueError, match="Non-finite.*step 0"):
+        rollout_on_trajectory(
+            model=ZeroOneStepModel(),
+            dataset=dataset,
+            trajectory_index=0,
+            config=OneStepDatasetConfig(),
+            device=torch.device("cpu"),
+        )
 
 
 def test_rollout_error_summary() -> None:

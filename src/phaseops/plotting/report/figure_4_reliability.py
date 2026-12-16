@@ -58,10 +58,12 @@ def build(inputs: ReliabilityInputs, *, variant: str = "selected") -> FigureBuil
                 {"support_level": support},
                 source="F4 breakpoint synthesis",
             )
+            reportable = bool(fit["breakpoint_reportable"])
             for shell in SHELLS:
                 shell_frame = frame.loc[frame["shell"] == shell]
+                observed = shell_frame["support_distance_knn_mean"]
                 axis.scatter(
-                    shell_frame["support_distance_knn_mean"],
+                    observed,
                     shell_frame["model_relative_l2_final_seed_mean"],
                     s=6,
                     alpha=0.42,
@@ -71,19 +73,23 @@ def build(inputs: ReliabilityInputs, *, variant: str = "selected") -> FigureBuil
                     rasterized=True,
                     gid=f"f4-{support}-points-{shell}",
                 )
-            low = float(frame["support_distance_knn_mean"].min())
-            high = float(frame["support_distance_knn_mean"].max())
-            distance = np.geomspace(max(low, 1.0e-10), high, 180)
-            reportable = bool(fit["breakpoint_reportable"])
+                if not reportable and support != "s3":
+                    continue
+                distance = np.geomspace(observed.min(), observed.max(), 180)
+                if reportable:
+                    shape = "segmented"
+                    error = evaluate_shell_adjusted_continuous(fit, distance, shell)
+                else:
+                    shape = "linear"
+                    error = evaluate_shell_adjusted_linear(fit, distance, shell)
+                axis.plot(
+                    distance,
+                    error,
+                    color=SHELL_COLORS[shell],
+                    linewidth=1.05,
+                    gid=f"f4-{support}-{shape}-{shell}",
+                )
             if reportable:
-                for shell in SHELLS:
-                    (line,) = axis.plot(
-                        distance,
-                        evaluate_shell_adjusted_continuous(fit, distance, shell),
-                        color=SHELL_COLORS[shell],
-                        linewidth=1.05,
-                    )
-                    line.set_gid(f"f4-{support}-segmented-{shell}")
                 breakpoint_band = axis.axvspan(
                     float(fit["breakpoint_distance_ci_low"]),
                     float(fit["breakpoint_distance_ci_high"]),
@@ -99,15 +105,6 @@ def build(inputs: ReliabilityInputs, *, variant: str = "selected") -> FigureBuil
                     linewidth=0.8,
                 )
                 breakpoint_line.set_gid(f"f4-{support}-breakpoint")
-            elif support == "s3":
-                for shell in SHELLS:
-                    (line,) = axis.plot(
-                        distance,
-                        evaluate_shell_adjusted_linear(fit, distance, shell),
-                        color=SHELL_COLORS[shell],
-                        linewidth=1.05,
-                    )
-                    line.set_gid(f"f4-{support}-linear-{shell}")
             evidence = BREAKPOINT_EVIDENCE_LABELS[str(fit["breakpoint_evidence_class"])]
             if variant == "selected":
                 axis.text(
@@ -214,6 +211,8 @@ def build(inputs: ReliabilityInputs, *, variant: str = "selected") -> FigureBuil
         ),
         variant=variant,
         qualifications=(
+            "Each curve spans the observed distances for its shell and "
+            "training condition.",
             "Breakpoint intervals are shell-stratified trajectory-bootstrap "
             "intervals conditional on three fixed trained models.",
             "S2 receives no fitted relation; S3 receives its frozen selected "

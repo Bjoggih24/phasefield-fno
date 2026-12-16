@@ -27,9 +27,6 @@ runners:
   training: scripts/train_fno.py
   evaluation: scripts/evaluate_fno_rollout.py
 analysis_workflow:
-  - name: feature_extraction
-    command: [python, scripts/analyze_ac_support_geometry.py]
-    output: results/support_geometry/allen_cahn/metric_selection/features
   - name: support_geometry_analysis
     command: [python, scripts/analyze_ac_support_geometry.py]
     output: results/support_geometry/allen_cahn/metric_selection/support_geometry_summary.json
@@ -42,7 +39,16 @@ analysis_workflow:
   - name: metric_freezing
     command: [python, scripts/freeze_ac_support_metric.py]
     output: results/support_geometry/allen_cahn/metric_selection/frozen_metric_spec.json
+  - name: failure_boundary
+    command: [python, scripts/analyze_ac_failure_boundary.py]
+    output: results/support_geometry/allen_cahn/failure_boundary/failure_boundary_summary.json
 methods:
+  short_rollout_k3:
+    rollout_root: artifacts/rollouts/ablations/short_rollout/allen_cahn/short_rollout_k3
+  original_k3_gradient_10:
+    rollout_root: artifacts/rollouts/ablations/combined/allen_cahn/primary_combination_candidates/original_k3_gradient_10
+  wide_ic_k3:
+    rollout_root: artifacts/rollouts/ablations/combined/allen_cahn/primary_combination_candidates/wide_ic_k3
   original_support:
     rollout_root: artifacts/rollouts/seed_sensitivity/allen_cahn
   widened_support:
@@ -52,4 +58,6 @@ canonical_outputs:
   - results/support_geometry/allen_cahn/metric_selection/frozen_metric_spec.json
   - results/support_geometry/allen_cahn/failure_boundary/failure_boundary_summary.json
 notes:
+  - Geometry extraction consumes all five rollout roots. Reuse the baseline seed-sensitivity, short-rollout and combined studies for the additional runs.
+  - The geometry command also writes the feature tables.
   - Candidate comparison is completed before one metric specification is frozen for downstream use.

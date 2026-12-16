@@ -1,12 +1,8 @@
-# Cahn–Hilliard mean preservation
+# Cahn-Hilliard mean preservation
 
-The Allen–Cahn experiments show that one-step accuracy, rollout state accuracy,
-and decreasing energy at the saved times are distinct properties.
-Cahn–Hilliard provides a complementary test because its periodic dynamics
-conserve the spatial mean. A supervised Residual FNO may predict the field
-accurately while accumulating a small error in the mean over repeated steps.
-The question is whether reducing or eliminating that drift also improves the
-predicted field.
+The periodic Cahn-Hilliard equation conserves the spatial mean. A supervised
+Residual FNO can accumulate a small mean drift over repeated steps. Does
+reducing that drift also improve the predicted field?
 
 Four methods are compared. The **baseline** is the supervised Residual FNO. A
 **mass penalty** adds a soft one-step loss that penalizes changes in the
@@ -16,6 +12,7 @@ shifts every predicted state back to the initial mean. If
 $\widetilde u_{n+1}$ is the unprojected prediction, the corrected state is
 
 $$
+\widehat u_{n+1}=
 \widetilde u_{n+1}
 -
 \overline{\widetilde u_{n+1}}
@@ -24,7 +21,7 @@ $$
 $$
 
 Finally, the **mean-free residual** model removes the mean of every learned
-update before adding it to the current state:
+update before adding it to the current state, giving
 
 $$
 \widehat u_{n+1}
@@ -32,95 +29,69 @@ $$
 \widehat u_n
 +
 \left[
-\mathcal G_\theta(\widehat u_n)
+\mathcal G_\theta(\widehat u_n,x,\varepsilon)
 -
-\overline{\mathcal G_\theta(\widehat u_n)}
+\overline{\mathcal G_\theta(\widehat u_n,x,\varepsilon)}
 \right].
-$$
-{#eq-mean-free}
+$$ {#eq-mean-free}
 
-Evaluation-time projection and mean-free residual prediction both enforce the
-discrete mean, but they introduce the constraint at different stages.
-Projection is applied after an already trained baseline produces its next-state
-prediction. It adds a spatially constant correction that restores the initial
-mean and therefore changes only the zero Fourier mode. The mean-free method
-instead removes the mean of every learned residual update during both training
-and evaluation. In each case, the rollout preserves the discrete mean up to
-floating-point roundoff.
+Projection uses the original baseline checkpoints. At each step it changes
+only the zero Fourier mode of the new prediction, but the corrected field
+feeds into the next step and can affect other modes later. The mean-free
+model is trained separately with the update in @eq-mean-free. Neither
+method constrains the entire spectrum or enforces the energy law.
 
-The distinction matters because the mean-free constraint changes the model's
-training problem, while projection leaves the trained baseline unchanged. If
-zero-mode drift were a major source of field error, either construction could
-improve the rollout. If most of the error lies in the nonzero Fourier modes,
-mean preservation alone may have little effect on state accuracy. The
-separately trained mean-free model can also change those modes indirectly
-because the constraint alters optimization. Neither method enforces the full
-Cahn–Hilliard equation, the energy law, or the correct evolution of the
-remaining spectrum.
+Training uses single precision for the states and residual updates.
+During rollout the FNO still takes single-precision inputs and returns a
+single-precision update. The code converts this update to double precision
+before mean subtraction or addition to the current state. Projection, state
+storage, and mean diagnostics also use double precision. This distinction
+matters when interpreting drift near machine precision.
 
 Related work has enforced physical constraints either by projecting model
 outputs onto a constraint manifold [@valente2025projection] or by building
 invariances and conservation laws into neural-operator architectures
 [@liu2023ino]. These approaches provide broader precedents for the two hard
 constructions studied here, where the constrained quantity is the
-Cahn–Hilliard discrete mean.
+Cahn-Hilliard discrete mean.
 
-![Cahn–Hilliard mean preservation across four evaluation sets. The top row
-shows the mean maximum absolute drift in the discrete mean, while the bottom
-row shows terminal relative state error. Colored markers show results from
-three independently trained models, and black diamonds show their means. The
-error bars in the bottom row show sample standard deviations across the three
-models.
-Evaluation-time projection and mean-free residual prediction reduce mean drift
-to floating-point scale, but their state-error rankings vary across evaluation
-sets. On the low-$\varepsilon$ shift, the mean-free model has mean terminal
-error $0.02572$, compared with $0.01816$ for the baseline. Preserving the
-discrete mean therefore does not by itself guarantee a more accurate predicted
-field.](../results/figures/report/f5_cahn_hilliard.png){#fig-cahn-hilliard fig-alt="Eight Cahn–Hilliard panels compare drift in the discrete mean and terminal state error for the baseline, mass penalty, evaluation-time projection, and mean-free residual methods across ID, high-epsilon, low-epsilon, and shifted-initial-condition evaluations. Projection and mean-free prediction reduce drift to floating-point scale, while their state-error ranking varies across evaluations." width=95%}
+![Cahn-Hilliard mean preservation across four evaluation sets. The top row
+shows the maximum absolute drift in the spatial mean over each rollout,
+averaged across trajectories. For display on the logarithmic axis, drift
+values below $10^{-18}$ are plotted at $10^{-18}$. Appendix F reports
+the original values. The bottom row shows terminal relative error.
+Colored markers show three model seeds and black diamonds show their
+means. Error bars show one sample standard deviation across seeds.
+Projection reuses the baseline models. On the low-$\varepsilon$ shift,
+the mean-free model gives a higher mean terminal error than the baseline
+($0.02572$ versus $0.01816$).](../results/figures/report/f5_cahn_hilliard.png){#fig-cahn-hilliard fig-alt="Eight Cahn-Hilliard panels compare drift in the discrete mean and terminal state error for the baseline, mass penalty, evaluation-time projection, and mean-free residual methods across ID, high-epsilon, low-epsilon, and shifted-initial-condition evaluations. Projection and mean-free prediction reduce drift to floating-point scale, while their state-error ranking varies across evaluations." width=95%}
 
-@fig-cahn-hilliard shows drift in the discrete mean in the top row and terminal
-state error in the bottom row. Colored markers show the three independently
-trained models, while black diamonds show their means. Error bars in the bottom
-row show one sample standard deviation across the three models, not confidence
-intervals.
+In @fig-cahn-hilliard, the two hard constraints reduce the average maximum
+absolute drift from about $10^{-4}$ for the baseline to about $10^{-18}$
+across all four evaluations. The latter values measure roundoff in the
+discrete mean. They do not indicate comparable precision in the full field.
 
-Projection and mean-free residual prediction reduce the reported mean drift to
-about $10^{-18}$ across all four evaluation sets, compared with about
-$10^{-4}$ for the baseline. These values are at the scale of floating-point
-roundoff and should not be interpreted as exact continuous conservation. Since
-the reference solver leaves the zero Fourier mode unchanged, both hard methods
-reproduce its discrete mean conservation to numerical precision.
+Projection reuses the baseline weights and lowers mean terminal error
+on all four evaluations. On ID, the mean falls from $0.00779$ to
+$0.00420$. The separately trained mean-free model gives $0.00455$ on
+ID and the lowest error of the four methods on the high-$\varepsilon$
+shift. Both methods also improve the OOD-IC mean.
 
-State accuracy varies across the evaluation sets. On ID data, projection and
-mean-free residual prediction reduce the mean terminal error from $0.00779$
-for the baseline to $0.00420$ and $0.00455$, respectively. Both methods
-also improve the OOD-IC result, and the mean-free model has the lowest mean
-error of the four methods on the high-$\varepsilon$ shift. Mean preservation
-can therefore accompany better state prediction, although the improvement is
-not consistent across all evaluations.
+On the low-$\varepsilon$ shift, projection stays close to the baseline
+($0.01796$ versus $0.01816$). The mean-free model gives $0.02572$,
+with a sample standard deviation of $0.0156$ across the three seeds.
+It has higher mean error than the baseline for seeds 6102 and 6103
+and lower error for seed 6104. In a retrospective paired comparison,
+its error is higher on 49 of the 64 trajectories after averaging each
+trajectory's errors over the three seeds.
 
-The low-$\varepsilon$ result shows why mean preservation alone is not enough.
-Projection remains close to the baseline, with mean terminal errors of
-$0.01796$ and $0.01816$, while the mean-free residual model performs worse
-at $0.02572$. Its mean drift is still reduced to floating-point scale, but
-the predicted field is less accurate. Constraining the zero Fourier mode does
-not determine the interface locations, amplitudes, phases, or the evolution of
-the remaining modes. Exact preservation of the discrete mean can therefore
-coexist with either better or worse state accuracy.
+Compared with the baseline, a soft penalty of weight 1 lowers mean
+terminal error slightly on ID and low $\varepsilon$, lowers it more on
+high $\varepsilon$, and raises it on OOD-IC. As the weight rises from
+1 to 10 to 100, mean terminal error increases on all four evaluations.
+Average maximum drift follows no consistent trend (Appendix F).
 
-The effect of the soft penalty depends on both the evaluation set and its
-weight. With weight 1, the mean terminal error improves on the high- and
-low-$\varepsilon$ shifts relative to the baseline, but drift and state error
-do not improve consistently across all evaluations. Increasing the weight does
-not produce a consistent benefit: Appendix F shows that weights 10 and 100 can
-substantially worsen state accuracy. Because only three penalty weights were
-tested, these results do not support a broader conclusion about soft
-conservation penalties.
-
-The tested models therefore answer RQ4 negatively. Hard preservation of the
-discrete mean does not guarantee lower rollout state error across all
-evaluations. It guarantees one conserved statistic, and it sometimes
-accompanies a more accurate prediction, but it does not determine the full
-field. These experiments did not include a Cahn–Hilliard support ladder, so
-they should be interpreted as a study of mean preservation rather than as a
-Cahn–Hilliard counterpart to the Allen–Cahn support analysis.
+For RQ4, preserving the mean does not guarantee a more accurate field.
+The low-$\varepsilon$ result shows that an increase in error is possible.
+Three seeds on this shift cannot establish that mean preservation
+generally harms accuracy.

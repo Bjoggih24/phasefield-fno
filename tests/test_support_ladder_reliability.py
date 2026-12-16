@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
+import pytest
 
+from phaseops.analysis.support_ladder import workflow
 from phaseops.analysis.support_ladder.reliability import (
     add_shared_stratified_folds,
     bootstrap_shell_controlled_correlations,
@@ -173,3 +178,25 @@ def test_exact_binomial_interval_handles_boundaries() -> None:
 
     assert 0.95 < full_low < 1.0
     assert full_high == 1.0
+
+
+def test_reliability_summary_reports_best_cross_validated_models(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(workflow, "SUPPORT_LADDER_ROOT", tmp_path)
+    rollouts = tmp_path / "rollouts"
+    rollouts.mkdir()
+    _fixture().to_csv(
+        rollouts / "support_ladder_rollouts_by_trajectory.csv", index=False
+    )
+    path = workflow.run_reliability_analysis(
+        n_paired_bootstrap=5, n_correlation_bootstrap=5
+    )
+    summary = json.loads(path.read_text(encoding="utf-8"))
+    selected = summary["best_cross_validated_models"]
+    comparison = pd.read_csv(path.parent / "reliability_model_comparison.csv")
+    minima = comparison.groupby("target")["cv_rmse_log10"].min()
+    assert len(selected) == len(minima) == 3
+    assert {row["target"]: row["cv_rmse_log10"] for row in selected} == pytest.approx(
+        minima.to_dict()
+    )

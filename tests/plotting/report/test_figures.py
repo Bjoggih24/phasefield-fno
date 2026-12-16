@@ -117,14 +117,14 @@ def test_f1_bundles_load_without_inference_and_share_state_norm() -> None:
     assert all(axis.collections[0].get_rasterized() for axis in build.figure.axes[:3])
     assert [axis.get_title(loc="left") for axis in build.figure.axes[:6]] == [
         "(a) Reference",
-        "(b) Prediction — Residual FNO",
+        "(b) Residual FNO prediction",
         "(c) Absolute state error",
         "(d) Relative state error",
         "(e) Free-energy history",
         "(f) OOD-IC bundle context",
     ]
     assert build.figure._suptitle.get_text() == (
-        "Allen–Cahn OOD-IC rollout (trajectory 1)"
+        "Allen-Cahn OOD-IC rollout (trajectory 1)"
     )
     build.figure.canvas.draw()
     renderer = build.figure.canvas.get_renderer()
@@ -234,6 +234,27 @@ def test_f4_draws_only_the_frozen_selected_relations() -> None:
     } == set(SHELL_MARKERS.values())
     evidence = [axis.texts[0].get_text() for axis in panels]
     assert evidence == list(BREAKPOINT_EVIDENCE_LABELS.values())
+    assert evidence == [
+        "Clear slope reduction",
+        "Bend location uncertain",
+        "No reportable breakpoint",
+        "Linear fit preferred",
+    ]
+    plt.close(build.figure)
+
+
+def test_f4_limits_curves_to_observed_distances_in_each_shell() -> None:
+    inputs = load_f4_inputs(ReportPaths.discover())
+    build = build_f4(inputs)
+    for index, shape in ((0, "segmented"), (1, "segmented"), (3, "linear")):
+        support = f"s{index}"
+        lines = {line.get_gid(): line for line in build.figure.axes[index].lines}
+        rows = inputs.trajectories.loc[inputs.trajectories["support_level"] == support]
+        for shell, group in rows.groupby("shell"):
+            observed = group["support_distance_knn_mean"]
+            x = lines[f"f4-{support}-{shape}-{shell}"].get_xdata()
+            assert np.all(np.diff(x) > 0)
+            np.testing.assert_allclose(x[[0, -1]], [observed.min(), observed.max()])
     plt.close(build.figure)
 
 
@@ -364,6 +385,30 @@ def test_multi_format_export_and_manifest_are_deterministic(tmp_path) -> None:
     plt.close(figure)
 
 
+def test_f3_cell_labels_distinguish_errors_and_contrast_with_the_background() -> None:
+    figure = build_f3(load_f3_inputs(ReportPaths.discover())).figure
+    for axis in figure.axes[:3]:
+        image = axis.images[0]
+        cells = np.asarray(image.get_array())
+        assert len(axis.texts) == cells.size == 20
+        for label in axis.texts:
+            col, row = label.get_position()
+            value = cells[row, col]
+            rgb = np.asarray(image.to_rgba(value)[:3])
+            linear = np.where(
+                rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4
+            )
+            background = linear @ [0.2126, 0.7152, 0.0722]
+            ink = {"black": 0.0, "white": 1.0}[label.get_color()]
+            assert (max(background, ink) + 0.05) / (min(background, ink) + 0.05) >= 4.5
+            assert label.get_text() in {f"{value:.2g}", f"{value:.3g}"}
+        for col in range(5):
+            labels = [t.get_text() for t in axis.texts if t.get_position()[0] == col]
+            assert len(set(labels)) == len(set(cells[:, col]))
+    assert {"0.0395", "0.0386"} <= {t.get_text() for t in figure.axes[1].texts}
+    plt.close(figure)
+
+
 def test_panel_titles_and_f3_f5_explanatory_contracts() -> None:
     paths = ReportPaths.discover()
     f2 = build_f2(load_f2_inputs(paths))
@@ -380,6 +425,8 @@ def test_panel_titles_and_f3_f5_explanatory_contracts() -> None:
     )
     assert f3.selectors["dataset_trajectory_budget_per_support"] == 512
     assert "training_budget_per_support" not in f3.selectors
+    assert f5.figure.axes[0].get_ylabel() == "mean peak absolute drift"
+    assert DISPLAY_FLOOR == 1e-18
     assert all(not axis.lines for axis in f5.figure.axes[:4])
     assert any(axis.lines for axis in f5.figure.axes[4:8])
     assert all(
@@ -391,7 +438,7 @@ def test_panel_titles_and_f3_f5_explanatory_contracts() -> None:
         )
         for axis in f5.figure.axes[:4]
     )
-    assert STYLE_VERSION == "phaseops-report-v1.1"
+    assert STYLE_VERSION == "phaseops-report-v1.2"
     for build in (f2, f3, f5):
         plt.close(build.figure)
 

@@ -1,28 +1,33 @@
-# Appendix C — Allen–Cahn intervention studies {.unnumbered #sec-app-ac-interventions}
+# Appendix C: Allen-Cahn intervention studies {.unnumbered #sec-app-ac-interventions}
 
-The Allen–Cahn intervention results are grouped by training method. Each table
-entry is the lowest mean terminal relative $L^2$ error observed for that
+The Allen-Cahn intervention results are grouped by training method. Each table
+entry gives the lowest mean terminal relative $L^2$ error observed for that
 intervention and evaluation, with the sample standard deviation across three
 trained seeds in parentheses. The selected configuration may therefore differ
-between evaluation sets.
+between evaluation sets. Each minimum is selected on the evaluation
+results themselves. It describes the best observed setting for that set
+and may overstate its performance on new trajectories.
 
-| Intervention  |                                          ID |                          High $\varepsilon$ |                           Low $\varepsilon$ |                                     OOD-IC |
-| :------------ | ------------------------------------------: | ------------------------------------------: | ------------------------------------------: | ------------------------------------------: |
-| Gradient loss | $1.92\mathrm{e}{-3}$ ($4.96\mathrm{e}{-4}$) | $2.63\mathrm{e}{-3}$ ($6.41\mathrm{e}{-4}$) | $1.98\mathrm{e}{-3}$ ($4.11\mathrm{e}{-4}$) | $3.72\mathrm{e}{-1}$ ($4.20\mathrm{e}{-3}$) |
-| PDE residual  | $2.08\mathrm{e}{-3}$ ($2.40\mathrm{e}{-4}$) | $2.87\mathrm{e}{-3}$ ($3.96\mathrm{e}{-4}$) | $1.84\mathrm{e}{-3}$ ($2.02\mathrm{e}{-4}$) | $3.72\mathrm{e}{-1}$ ($5.48\mathrm{e}{-3}$) |
-| Short rollout | $1.17\mathrm{e}{-3}$ ($1.88\mathrm{e}{-4}$) | $1.93\mathrm{e}{-3}$ ($3.23\mathrm{e}{-4}$) | $1.10\mathrm{e}{-3}$ ($1.38\mathrm{e}{-4}$) | $3.73\mathrm{e}{-1}$ ($1.80\mathrm{e}{-3}$) |
-| Combined      | $9.20\mathrm{e}{-4}$ ($1.09\mathrm{e}{-4}$) | $1.46\mathrm{e}{-3}$ ($5.29\mathrm{e}{-5}$) | $8.85\mathrm{e}{-4}$ ($1.99\mathrm{e}{-4}$) | $7.65\mathrm{e}{-3}$ ($2.08\mathrm{e}{-4}$) |
+| Intervention | ID | High $\varepsilon$ | Low $\varepsilon$ | OOD-IC |
+|:---------------|--------------:|--------------:|--------------:|--------------:|
+| Gradient loss | 1.92 (0.496) | 2.63 (0.641) | 1.98 (0.411) | 372 (4.20) |
+| PDE residual  | 2.08 (0.240) | 2.87 (0.396) | 1.84 (0.202) | 372 (5.48) |
+| Short rollout | 1.17 (0.188) | 1.93 (0.323) | 1.10 (0.138) | 373 (1.80) |
+| Combined      | 0.920 (0.109) | 1.46 (0.0529) | 0.885 (0.199) | 7.65 (0.208) |
 
 : Best observed result within each finite intervention sweep. Values are mean
 terminal relative $L^2$ error with sample standard deviation across three
-trained seeds. {#tbl-ac-interventions}
+trained seeds. Multiply each entry, including its standard deviation, by
+$10^{-3}$. {#tbl-ac-interventions}
 
 ## Gradient matching {.unnumbered}
 
-The gradient objective adds a periodic first-difference loss to the state MSE.
-On the fixed 128-point grid, adjacent differences are compared without dividing
-by $\Delta x$, so the constant grid-spacing factor is absorbed into the loss
-weight.
+Write $v$ for the predicted next field after adding the residual, $y$ for
+the reference next field and $w$ for the current input field. With
+$(Dv)_j=v_{(j+1)\bmod N}-v_j$, the gradient term is
+$\lambda_g\,\mathrm{MSE}(Dv,Dy)$, where the MSE averages over grid
+points and batch entries. There is no division by grid spacing. The
+weights are $0.1$, $1$ and $10$.
 
 Among the tested weights, $0.1$ gives the lowest mean error on ID and OOD-IC,
 while $10$ is best on both $\varepsilon$ shifts. The largest improvement is on
@@ -32,6 +37,18 @@ $0.14\%$.
 
 ## PDE-residual weighting {.unnumbered}
 
+The added term is $\lambda_p$ times the mean square over grid points
+and batch entries of
+
+$$
+\frac{v-w}{\Delta T}
+-M\left(\varepsilon^2 D_{xx}v+v-v^3\right).
+$$
+
+Here $D_{xx}$ uses the spectral multiplier $-\kappa_k^2$. This backward
+Euler residual uses the saved interval $\Delta T=10^{-3}$ and evaluates
+the reaction on the prediction. Even the reference fields need not make
+it vanish, since the solver takes ten smaller steps with explicit reaction.
 The PDE-residual sweep uses weights $10^{-8}$, $10^{-7}$, and $10^{-6}$.
 The weight $10^{-6}$ gives the lowest mean error on ID and both
 $\varepsilon$ shifts, although its ID result remains worse than the baseline.
@@ -42,7 +59,11 @@ $0.13\%$.
 ## Short-rollout training {.unnumbered}
 
 Short-rollout training feeds model predictions back as inputs over three or
-five saved steps. The three-step model gives the lowest mean error on ID and
+five saved steps. Each window starts from a reference state. Subsequent
+inputs use the previous prediction, with gradients propagated through the
+full window. We average the sum of state MSE and any weighted terms over
+the steps, using the corresponding reference target at each step. State
+MSE always has weight one. Batches contain 16 windows. The three-step model gives the lowest mean error on ID and
 high $\varepsilon$, while the five-step model is best on low $\varepsilon$.
 Relative to the baseline, the corresponding reductions are $39.64\%$,
 $35.02\%$, and $55.70\%$. On OOD-IC, the three-step model is slightly worse
@@ -50,18 +71,19 @@ than the baseline.
 
 ## Combined candidates {.unnumbered}
 
-The combined experiments pair short-rollout training with gradient or
-PDE-residual terms using the original training ranges, and also include a
-three-step short-rollout model trained with widened initial-condition coverage.
+The primary combinations use three steps with either $\lambda_g=10$
+or $\lambda_p=10^{-6}$ on the original training ranges, or three steps
+without either penalty on Widened 512.
 
 The original-range combinations give the lowest selected errors on ID and the
 two $\varepsilon$ shifts in @tbl-ac-interventions. For OOD-IC, the best result
 is instead the widened-coverage three-step model, with mean terminal error
 $0.00765$.
 
-The full table export is stored at
-`results/tables/report/appendix_allen_cahn_interventions_full.csv` and contains
-264 seed-level rows from the gradient, PDE-residual, short-rollout, and primary
-combined sweeps. A separate 132-row interaction sweep is stored under
-`results/ablations/allen_cahn/combined_methods/interaction_combination_candidates/`
-and is not included in that table.
+The full CSV export in Appendix H contains 264 seed-level rows from
+the gradient, PDE-residual, short-rollout and primary combined sweeps.
+A separate 132-row interaction sweep is excluded from these minima.
+Its three additional combinations give
+OOD-IC means of $0.380$ (both penalties on the original ranges), $0.00858$
+(gradient on Widened 512) and $0.00801$ (PDE residual on Widened 512).
+All use three steps and the same penalty weights as above.

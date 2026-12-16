@@ -41,7 +41,7 @@ def test_require_columns_sorts_set_diagnostics() -> None:
 
 
 def test_publication_labels_and_ordering_are_stable() -> None:
-    assert EQUATION_LABELS["allen_cahn"] == "Allen–Cahn"
+    assert EQUATION_LABELS["allen_cahn"] == "Allen-Cahn"
     assert IC_FAMILY_LABELS["random_fourier"] == "random Fourier"
     assert ordered(set(SUPPORT_LEVELS), SUPPORT_LEVELS, name="supports") == (
         "s0",

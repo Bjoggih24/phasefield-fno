@@ -1,20 +1,20 @@
-# Appendix G — Additional stable-but-wrong example {.unnumbered #sec-app-stable-wrong}
+# Appendix G: Additional stable-but-wrong example {.unnumbered #sec-app-stable-wrong}
 
 Trajectory 0 provides a milder example of the random-Fourier OOD-IC failure
 shown in @fig-stable-wrong. It comes from the same evaluation dataset and is
-predicted by the same Allen–Cahn Residual FNO, trained with seed 5101 and
+predicted by the same Allen-Cahn Residual FNO, trained with seed 5101 and
 selected at epoch 172. Its terminal relative error is $0.251$, compared with
 $0.737$ for the main example, and its maximum relative error over the rollout
 is $0.260$.
 
 ![Milder random-Fourier OOD-IC failure for trajectory 0 from the same trained
-Allen–Cahn Residual FNO used in @fig-stable-wrong.](../results/figures/report/f1_appendix_trajectory_000.png){#fig-stable-wrong-appendix fig-alt="Five-panel Allen–Cahn trajectory-0 comparison showing reference, prediction, absolute error, relative-error history, and energy history. The field remains smooth while the predicted state dissipates differently from the reference." width=95%}
+Allen-Cahn Residual FNO used in @fig-stable-wrong.](../results/figures/report/f1_appendix_trajectory_000.png){#fig-stable-wrong-appendix fig-alt="Five-panel Allen-Cahn trajectory-0 comparison showing reference, prediction, absolute error, relative-error history, and energy history. The field remains smooth while the predicted state dissipates differently from the reference." width=95%}
 
 The prediction remains bounded and smooth-looking over the evaluated horizon,
 and its evaluated energy does not increase at any saved step. It nevertheless
 dissipates too slowly and develops substantial state error. This provides a
 second, less severe example of the same qualitative failure.
 
-This is not an independent-seed replication: trajectories 0 and 1 use the same
+Trajectories 0 and 1 use the same
 trained model and OOD-IC dataset. Variation across trained models is reported
 separately in the three-seed aggregates.

@@ -11,7 +11,7 @@ from matplotlib.colors import LinearSegmentedColormap
 PAGE_WIDTH_IN = 6.5
 HALF_WIDTH_IN = 3.2
 DPI = 180
-STYLE_VERSION = "phaseops-report-v1.1"
+STYLE_VERSION = "phaseops-report-v1.2"
 
 COLORS = {
     "ink": "#202124",

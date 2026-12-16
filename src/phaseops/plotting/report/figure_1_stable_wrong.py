@@ -86,7 +86,7 @@ def build(inputs: F1Inputs) -> FigureBuild:
             prediction,
             x=arrays["x"],
             t=arrays["t"],
-            title=panel_title("b", "Prediction — Residual FNO"),
+            title=panel_title("b", "Residual FNO prediction"),
             cmap="RdBu_r",
             norm=state_norm,
         )
@@ -297,7 +297,7 @@ def build(inputs: F1Inputs) -> FigureBuild:
         )
         axes[5].grid(axis="x", color=COLORS["grid"], linewidth=0.5)
         figure.suptitle(
-            f"Allen–Cahn OOD-IC rollout (trajectory {trajectory_index})",
+            f"Allen-Cahn OOD-IC rollout (trajectory {trajectory_index})",
             fontsize=10,
             x=0.01,
             ha="left",
@@ -378,7 +378,7 @@ def build_appendix(bundle: RolloutBundle) -> FigureBuild:
             (
                 axes[1],
                 "prediction",
-                panel_title("b", "Prediction — Residual FNO"),
+                panel_title("b", "Residual FNO prediction"),
                 "RdBu_r",
                 state_norm,
             ),
