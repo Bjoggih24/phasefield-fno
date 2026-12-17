@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software or its results, please cite this version."
+type: software
+title: "Stable but Wrong? Support-Limited Reliability of Neural Operators for Phase-Field Dynamics"
+authors:
+  - given-names: Björgvin Hrafn
+    family-names: Sigurðsson
+version: "1.0.0"
+license: MIT

@@ -1,19 +1,19 @@
 # Reproducible report assets
 
-The report-facing asset layer renders frozen scientific evidence into
-publication-oriented figures and tables. It is deliberately separate from the
+The report builder reads saved results to produce
+figures and tables. It runs separately from the
 diagnostic plotting functions used by dataset inspection and rollout
 evaluation.
 
 The selected build works from Git alone. The trajectory loader verifies
 one original dataset and one checkpoint against the export sidecars.
-Both remain in Git. The active paper uses PNGs for HTML and the matching
+Both remain in Git. The research report uses PNGs for HTML and the matching
 PDFs for print. The approved [PDF](../report/frozen/report.pdf) and
 [HTML package](../report/frozen/html-report.zip) remain separate from
 local renders. Use a disposable checkout for regeneration because the
 builder updates manifests with the current revision.
 
-## Render the paper
+## Render the research report
 
 Use the [research environment](environment.md) for byte comparisons.
 Run the selected build below, then render from the repository root.

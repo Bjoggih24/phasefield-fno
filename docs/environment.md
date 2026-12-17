@@ -27,7 +27,7 @@ point results can vary.
 
 ## Research and rendering environment
 
-The paper used Python 3.12.3 for verification. The [research constraints](research312.txt)
+I verified the research report with Python 3.12.3. The [research constraints](research312.txt)
 include the plotting dependencies. The tested GPU environment had PyTorch
 2.5.1+cu121, CUDA 12.1, cuDNN 9.1, driver 572.16 and a GeForce GTX 1070 Ti.
 The verification commands do not train research models.
@@ -39,7 +39,7 @@ python -m pip install --index-url https://download.pytorch.org/whl/cu121 torch==
 python -m pip install -c docs/research312.txt -e ".[dev]"
 ```
 
-Use Quarto 1.8.27 and LuaHBTeX 1.24.0 (TeX Live 2026) for the paper.
+Use Quarto 1.8.27 and LuaHBTeX 1.24.0 (TeX Live 2026) for the research report.
 For the strict TikZ workflow figure, the command line used latexmk 4.83,
 pdfTeX 1.40.25 (TeX Live 2023/Debian) with standalone and TikZ, and
 pdftocairo 24.02.0. See the [report guide](report_assets.md).

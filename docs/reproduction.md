@@ -2,7 +2,7 @@
 
 ## Inspecting the frozen study
 
-Start with the [paper](../report/frozen/report.pdf) and [stored results](../results/README.md).
+Start with the [research report](../report/frozen/report.pdf) and [stored results](../results/README.md).
 The [asset build](report_assets.md) uses files in Git. To run Appendix H
 or inspect saved models, [restore the public evidence](../artifacts/README.md)
 first. The sensitivity script reads five archived shell datasets.

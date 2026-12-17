@@ -1,53 +1,38 @@
-# Stable but Wrong? Support-Limited Reliability of Neural Operators for Phase-Field Dynamics
+# Stable but Wrong?
 
-Can a model predict one step accurately and still give a poor rollout?
-This study tests Fourier Neural Operators (FNOs) on the one-dimensional
-periodic Allen-Cahn and Cahn-Hilliard equations. A rollout repeatedly feeds
-the predicted field back into the model.
+How long can a neural network predict the evolution of a physical system
+before its predictions drift from the numerical solution?
 
-[Read the paper (PDF)](report/frozen/report.pdf) ·
-[Download the HTML report and assets](report/frozen/html-report.zip) ·
-[Explore the evidence](results/README.md)
+In this independent student research project, I trained Fourier neural
+operators on the one-dimensional Allen-Cahn and Cahn-Hilliard equations.
+I tested what happens when a model uses its own predictions as input for
+the next step, especially when the initial conditions differ from those
+it saw during training.
 
-## Questions and findings
+[Read the research report (PDF)](report/frozen/report.pdf) ·
+[Download the HTML report](report/frozen/html-report.zip) ·
+[Explore the results](results/README.md)
 
-1. **Can a physically plausible rollout be inaccurate?** In one Allen-Cahn
-   example, energy decreases at every saved step and the prediction remains
-   smooth, yet the terminal relative error reaches 0.737.
-2. **Which training changes help on shifted initial conditions?** Changes
-   to the objective gave limited gains on this shift. Across 64 inputs,
-   doubling the data within the original ranges reduced mean terminal
-   relative error by 4.40%. Widening the ranges at the original dataset
-   size reduced it by 97.84%.
-3. **How broad should the training range be at fixed dataset size?**
-   The intermediate range S2 gave the lowest mean terminal error on the
-   three outer shells. On the outermost shell, S3 had the lowest
-   time-mean and maximum errors when averaged across seeds. For 105 of 128 inputs, moving from S2 to S3 reduced
-   training distance but increased terminal error. Ranking inputs within
-   one condition does not establish which condition works best for an input.
-4. **Does preserving the mean guarantee a better Cahn-Hilliard prediction?**
-   Projection with the baseline weights lowered mean terminal error on all
-   four evaluations. The separately trained mean-free model preserved the
-   mean but had higher error than the baseline on the low-epsilon shift.
+## What I found
 
-![Mean terminal, time-mean and maximum relative errors by training condition and evaluation shell](results/figures/report/f3_support_ladder.png)
+- In one Allen-Cahn example, the prediction stayed smooth and its energy
+  decreased at every saved step. Its final relative error still reached 0.737.
+- Across 64 shifted initial conditions, doubling the training dataset within
+  the original ranges reduced mean final relative error by 4.40%. Widening
+  the ranges at the original dataset size reduced it by 97.84%. The wider
+  dataset also gave higher errors on two other tests.
+- For Cahn-Hilliard, correcting the spatial mean after each step lowered
+  mean final error on all four tests. A separately trained model also
+  preserved the mean but was less accurate than the baseline at low epsilon.
 
-Stars mark the lowest mean in each column. These comparisons use one
-matched dataset per condition and three model seeds. The results concern
-the tested grids, time horizons and sampling rules.
+![Allen-Cahn final relative errors for three training datasets on four tests](results/figures/report/f2_support_intervention.png)
 
-## Explore the results
+Each colored point represents one trained model. Black diamonds show the
+mean over three models. The last panel shows the shifted initial conditions.
 
-The [support ladder](results/support_geometry/allen_cahn/support_ladder/),
-[intervention tables](results/tables/report/) and
-[figures](results/figures/report/) need no installation. To read the HTML
-report, extract the ZIP and open `report/report.html`. MathJax needs an
-internet connection.
+## Try it on a CPU
 
-## Try a CPU example
-
-Use Python 3.11 on Linux from the repository root. This two-epoch Allen-Cahn
-demo generates its own data. It needs no archive and contributes no paper results.
+From the repository root on Linux with Python 3.11, run
 
 ```bash
 python3.11 -m venv .venv
@@ -55,26 +40,22 @@ source .venv/bin/activate
 python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0+cpu
 python -m pip install -c docs/cpu311.txt -e ".[dev]"
 python scripts/quickstart.py
-python scripts/artifacts.py verify --scope git --hash
 ```
 
-See the [tested environments and verification commands](docs/environment.md).
-The [report guide](docs/report_assets.md) explains how to rebuild figures
-and tables from saved results. The [artifact guide](artifacts/README.md)
-covers restoring the larger datasets and checkpoints for reanalysis.
-A public scientific archive is planned. No deposit is available yet.
-The [reproduction guide](docs/reproduction.md) covers the original
-generation, training and evaluation commands.
+The demo generates 16 trajectories, trains for two epochs and writes
+metrics and plots to `quickstart-output/`. It takes a few seconds and
+needs no archive. Its results are separate from the research report.
 
-## Repository guide
+## Reproduce the results
 
-| Directory | Contents |
-|---|---|
-| [report](report/) | Paper, Quarto sources and frozen downloads |
-| [results](results/) | Analyses, comparisons and report assets |
-| [artifacts](artifacts/) | Inventory, checksums, model records and rollout diagnostics |
-| [configs](configs/) | Study definitions and run settings |
-| [src](src/phaseops/) | Solvers, models, training and analysis code |
-| [scripts](scripts/) | Command-line tools |
-| [tests](tests/) | Numerical, storage and reporting checks |
-| [docs](docs/) | [Studies](docs/studies.md), [verification](docs/environment.md) and [provenance](docs/reproduction.md) |
+See the [tested environments](docs/environment.md), [study descriptions](docs/studies.md)
+and [reproduction guide](docs/reproduction.md). The [report build](docs/report_assets.md)
+uses files in Git. Some additional checks require the [scientific archive](artifacts/README.md).
+To read the HTML report, extract the ZIP and open `report/report.html`.
+MathJax loads over the internet.
+
+## Reuse
+
+The original software is available under the [MIT License](LICENSE).
+See [reuse terms](REUSE.md) for the research materials and
+[third-party notices](THIRD_PARTY_NOTICES.txt) for the report assets.
