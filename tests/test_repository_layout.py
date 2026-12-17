@@ -51,6 +51,7 @@ REPORT_SOURCE_PATHS = {
     "report/references.bib",
     "report/report.qmd",
     "report/styles.css",
+    "report/pdf-figures.lua",
     *(f"report/{path}" for path in REPORT_INCLUDE_PATHS),
 }
 
@@ -87,26 +88,27 @@ def test_old_result_roots_are_absent_and_results_have_no_binaries() -> None:
 def test_all_tracked_binaries_are_in_the_artifact_tree() -> None:
     datasets = _tracked(".npz")
     checkpoints = _tracked(".pt")
-    assert len(datasets) == 26
-    assert len(checkpoints) == 176
-    canonical_datasets = [
-        path
-        for path in datasets
-        if path.is_relative_to(REPO_ROOT / "artifacts" / "datasets")
-    ]
-    report_exports = [
-        path
-        for path in datasets
-        if path.is_relative_to(REPO_ROOT / "artifacts" / "rollouts" / "report_exports")
-    ]
-    assert len(canonical_datasets) == 24
-    assert len(report_exports) == 2
-    assert all(
-        path.is_relative_to(REPO_ROOT / "artifacts" / "checkpoints")
-        for path in checkpoints
+    rows = load_manifest()
+    binaries = [r for r in rows if r["path"].endswith((".npz", ".pt"))]
+    assert len(binaries) == 202
+    tracked = {
+        REPO_ROOT / r["path"]
+        for r in binaries
+        if r["storage_backend"] == "ordinary_git"
+    }
+    assert set(datasets + checkpoints) == tracked
+    assert len(datasets) == 3 and len(checkpoints) == 1
+    assert sum("report_exports" in path.parts for path in datasets) == 2
+    assert sum(r["path"].endswith("best_model.pt") for r in binaries) == 88
+    assert sum(r["path"].endswith("last_model.pt") for r in binaries) == 88
+    excluded = [r["path"] for r in binaries if r["storage_backend"] != "ordinary_git"]
+    ignored = subprocess.check_output(
+        ["git", "check-ignore", "--no-index", "--stdin"],
+        input="\n".join(excluded) + "\n",
+        cwd=REPO_ROOT,
+        text=True,
     )
-    assert sum(path.name == "best_model.pt" for path in checkpoints) == 88
-    assert sum(path.name == "last_model.pt" for path in checkpoints) == 88
+    assert set(ignored.splitlines()) == set(excluded)
 
 
 def test_run_config_inputs_and_outputs_resolve() -> None:

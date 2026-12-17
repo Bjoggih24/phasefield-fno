@@ -5,7 +5,7 @@ Study manifests define relationships among runs: config sets, runners, methods,
 comparisons, analysis order, resume policy, and canonical outputs.
 `scripts/study.py` inspects those manifests and plans commands; it never
 executes them. Historical shell wrappers have been removed, with provenance in
-[`docs/script_retirement.md`](../docs/script_retirement.md).
+[`docs/history/script_retirement.md`](../docs/history/script_retirement.md).
 
 Scripts are thin command-line interfaces. Reusable scientific and numerical
 logic belongs under `src/phaseops/`. Commands below are minimal syntax examples,
@@ -50,7 +50,7 @@ declared output path before running any writing or expensive command.
 
 | Script | Purpose and key arguments | Writes / cost | Minimal example |
 |---|---|---|---|
-| `artifacts.py` | List manifest rows by optional `--type`, or verify existence, sizes, and optional `--hash` checksums without deserializing payloads. | Read-only; full hashing reads every artifact byte. | `python scripts/artifacts.py verify` |
+| `artifacts.py` | List, verify or restore files using the [artifact guide](../artifacts/README.md). | Only restore writes payloads. | `python scripts/artifacts.py verify --scope git --hash` |
 
 ## Study planning
 
@@ -76,9 +76,3 @@ declared output path before running any writing or expensive command.
 | `check_report_sensitivities.py` | Reproduce the report’s retrospective comparisons, paired counts and rank correlations from saved data. | Read-only, prints summaries. | `python scripts/check_report_sensitivities.py` |
 | `analyze_rollout_failure_modes.py` | Join rollout errors to IC/spectral features for one run or `--analyze-all`; `--show-table` enables terminal tables. | Writes diagnostic CSV/JSON; full-tree mode can be expensive. | `python scripts/analyze_rollout_failure_modes.py --rollout-dir <rollout-dir> --dataset-path <data.npz>` |
 | `probe_ac_pde_loss_scale.py` | Measure Allen--Cahn data/PDE loss scales for a trained checkpoint using bounded batches. | Writes one JSON; model inference can be costly. | `python scripts/probe_ac_pde_loss_scale.py --dataset <data.npz> --checkpoint <best_model.pt> --output-json <probe.json>` |
-
-## Repository audit
-
-| Script | Purpose and key arguments | Writes / cost | Minimal example |
-|---|---|---|---|
-| `audit_repository.py` | Frozen pre-cleanup inventory utility retained unchanged for provenance. | Can rewrite audit inventories; do not rerun during ordinary work. | `python scripts/audit_repository.py --help` |

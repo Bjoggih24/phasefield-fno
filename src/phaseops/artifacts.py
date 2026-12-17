@@ -8,12 +8,22 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import os
 import re
+import shutil
+import tempfile
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 
 from phaseops.config import load_yaml_mapping
 from phaseops.paths import DEFAULT_PATHS, ProjectPaths
+
+BACKENDS = {
+    "ordinary_git": "git",
+    "scientific_archive": "public",
+    "private_backup": "all",
+}
+SCOPES = ("git", "public", "all")
 
 MANIFEST_FIELDS = (
     "artifact_id",
@@ -305,9 +315,13 @@ def write_checksums(paths: ProjectPaths = DEFAULT_PATHS) -> int:
         for path in paths.artifacts_root.rglob("*")
         if path.is_file() and path != checksum_path
     )
-    lines = [
-        f"{sha256_file(path)}  {_relative(path, paths.repo_root)}" for path in files
-    ]
+    entries = {_relative(path, paths.repo_root): sha256_file(path) for path in files}
+    for row in load_manifest(paths.artifacts_root / "manifest.csv"):
+        if row["storage_backend"] != "ordinary_git":
+            if entries.get(row["path"], row["sha256"]) != row["sha256"]:
+                raise ValueError(f"Changed external artifact: {row['path']}")
+            entries[row["path"]] = row["sha256"]
+    lines = [f"{digest}  {name}" for name, digest in sorted(entries.items())]
     checksum_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return len(lines)
 
@@ -323,14 +337,74 @@ def _load_checksums(path: Path) -> dict[str, str]:
             raise ValueError(
                 f"Malformed checksum line {line_number}: {path}"
             ) from error
+        if relative in checksums or not re.fullmatch("[0-9a-f]{64}", digest):
+            raise ValueError(f"Invalid or duplicate checksum at line {line_number}")
         checksums[relative] = digest
     return checksums
+
+
+def _payload(root: Path, row: Mapping[str, str]) -> Path:
+    relative = Path(row["path"])
+    if (
+        relative.is_absolute()
+        or ".." in relative.parts
+        or relative.parts[:2]
+        not in {("artifacts", "datasets"), ("artifacts", "checkpoints")}
+        or relative.suffix not in {".pt", ".npz"}
+    ):
+        raise ValueError(f"Unsafe payload path: {relative}")
+    path = root.resolve() / relative
+    if path.resolve() != path:
+        raise ValueError(f"Refusing a symbolic link: {relative}")
+    return path
+
+
+def restore_archive(
+    source: Path, *, paths: ProjectPaths = DEFAULT_PATHS, include_private: bool = False
+) -> int:
+    """Copy verified, missing payloads from a directory. Never replace a file."""
+    rows = load_manifest(paths.artifacts_root / "manifest.csv")
+    expected = _load_checksums(paths.artifacts_root / "checksums.sha256")
+    copied = 0
+    for row in rows:
+        backend = row["storage_backend"]
+        if backend != "scientific_archive" and not (
+            include_private and backend == "private_backup"
+        ):
+            continue
+        target = _payload(paths.repo_root, row)
+        digest = row["sha256"]
+        if expected.get(row["path"]) != digest:
+            raise ValueError(f"Conflicting hashes: {target}")
+        if target.exists():
+            if not target.is_file() or sha256_file(target) != digest:
+                raise ValueError(
+                    f"Corrupt local artifact, refusing overwrite: {target}"
+                )
+            continue
+        origin = _payload(source, row)
+        if not origin.is_file():
+            raise FileNotFoundError(f"Missing archive file: {origin}")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir=target.parent) as tmp:
+            with origin.open("rb") as handle:
+                shutil.copyfileobj(handle, tmp)
+            tmp.flush()
+            if (
+                tmp.tell() != int(row["size_bytes"])
+                or sha256_file(Path(tmp.name)) != digest
+            ):
+                raise ValueError(f"Corrupt archive file: {origin}")
+            os.link(tmp.name, target)
+        copied += 1
+    return copied
 
 
 def verify_manifest(
     *,
     paths: ProjectPaths = DEFAULT_PATHS,
     hash_contents: bool = False,
+    scope: str = "public",
 ) -> tuple[list[str], dict[str, int]]:
     """Check manifest existence/sizes and, optionally, opaque byte hashes."""
     rows = load_manifest(paths.artifacts_root / "manifest.csv")
@@ -339,9 +413,10 @@ def verify_manifest(
     ids: set[str] = set()
     artifact_paths: set[str] = set()
 
+    expected = _load_checksums(paths.artifacts_root / "checksums.sha256")
+    absent = set()
     for row in rows:
         artifact_type = row["artifact_type"]
-        counts[artifact_type] = counts.get(artifact_type, 0) + 1
         if row["artifact_id"] in ids:
             errors.append(f"duplicate artifact id: {row['artifact_id']}")
         ids.add(row["artifact_id"])
@@ -350,9 +425,26 @@ def verify_manifest(
         artifact_paths.add(row["path"])
 
         artifact_path = paths.repo_root / row["path"]
+        backend = row["storage_backend"]
+        if backend not in BACKENDS:
+            errors.append(f"unknown storage backend: {backend}")
+            continue
+        if artifact_type in {"dataset", "checkpoint"}:
+            artifact_path = _payload(paths.repo_root, row)
+            if expected.get(row["path"]) != row["sha256"]:
+                errors.append(f"inconsistent hash: {row['path']}")
+        elif backend != "ordinary_git":
+            errors.append(f"rollout must be in Git: {row['path']}")
+            continue
+        if not artifact_path.exists() and backend != "ordinary_git":
+            absent.add(row["path"])
+            if SCOPES.index(BACKENDS[backend]) <= SCOPES.index(scope):
+                errors.append(f"missing required {backend} payload: {row['path']}")
+            continue
         if not artifact_path.exists():
             errors.append(f"missing artifact: {row['path']}")
             continue
+        counts[artifact_type] = counts.get(artifact_type, 0) + 1
         actual_size = (
             _directory_size(artifact_path)
             if artifact_path.is_dir()
@@ -371,18 +463,17 @@ def verify_manifest(
             errors.append(f"hash mismatch: {row['path']}")
 
     checksum_path = paths.artifacts_root / "checksums.sha256"
-    expected = _load_checksums(checksum_path)
     covered_files = {
         _relative(path, paths.repo_root)
         for path in paths.artifacts_root.rglob("*")
         if path.is_file() and path != checksum_path
     }
-    if set(expected) != covered_files:
+    if set(expected) != covered_files | absent:
         errors.append("checksum inventory does not match artifact files")
     if hash_contents:
         for relative, expected_hash in sorted(expected.items()):
             path = paths.repo_root / relative
-            if path.is_file() and sha256_file(path) != expected_hash:
+            if relative in covered_files and sha256_file(path) != expected_hash:
                 errors.append(f"checksum mismatch: {relative}")
 
     return errors, counts

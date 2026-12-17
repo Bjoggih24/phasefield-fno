@@ -1,39 +1,56 @@
-# Experiment artifacts
+# Scientific evidence
 
-`artifacts/` contains operational, provenance-bearing experiment material that
-can be consumed by training and evaluation workflows:
+[manifest.csv](manifest.csv) identifies 24 datasets, 176 checkpoints and
+368 rollout entries. The latter comprise 366 run directories and two
+trajectory arrays for Figures 2 and 7. [checksums.sha256](checksums.sha256)
+covers the files at their original paths, including external files.
+Checks read opaque bytes without loading models.
 
-- `datasets/` contains the 24 trajectory datasets (`.npz`);
-- `checkpoints/` contains best and last neural-model checkpoints (`.pt`) plus
-  their training histories, metrics, and resolved configurations;
-- `rollouts/` contains raw per-run rollout diagnostics, with each completed run
-  identified by `rollout_summary.json`. The narrowly scoped
-  `rollouts/report_exports/` subtree contains derived arrays used only to
-  reconstruct approved report figures; those arrays do not replace canonical
-  scalar rollout evidence.
+## Inspect a checkout
 
-All material remains tracked in ordinary Git. Git LFS is not active, and no Git
-history rewrite has been performed. Storage optimization is deferred to a later
-pass.
-
-`best_model.pt` records the checkpoint selected by validation performance;
-`last_model.pt` records the final training state. Both are retained because they
-have different provenance roles. Historical `training_config_resolved.json` and
-`rollout_summary.json` files are frozen records: path strings inside them may
-refer to their original pre-migration locations. Resolve those locations using
-[`docs/path_migration.csv`](../docs/path_migration.csv).
-
-[`manifest.csv`](manifest.csv) inventories each dataset, checkpoint, and
-completed rollout root. [`checksums.sha256`](checksums.sha256) hashes every file
-below `artifacts/` except the checksum file itself, which cannot contain its own
-stable digest. Verify the inventory without loading arrays or checkpoints:
+Run from the repository root after installation.
 
 ```bash
 python scripts/artifacts.py list --type dataset
-python scripts/artifacts.py verify
+python scripts/artifacts.py verify --scope git --hash
+```
+
+The list reports storage policy and local presence. Only verification with
+`--hash` authenticates the bytes against the inventory. Missing Git files,
+size mismatches and unexpected files fail verification. A present external
+file is checked even in Git scope. The active inventory has three backends.
+
+| Backend | Entries | Contents |
+|---|---:|---|
+| ordinary_git | 370 | All rollout entries, the Allen-Cahn shifted initial-condition dataset and the reported residual model's best weights |
+| scientific_archive | 170 | 17 datasets, 76 best and 77 last checkpoints for the main experiments |
+| private_backup | 28 | Six development datasets and 11 pairs of development, smoke or superseded weights |
+
+The report loader checks the source hashes of the two Git binaries before
+using the small trajectory arrays. Training histories, evaluation records,
+resolved configurations and all scalar rollout evidence remain in Git.
+The original manifest and checksum list are preserved in the
+[historical record](../docs/history/README.md).
+
+## Restore the scientific archive
+
+A public deposit is pending. Given an unpacked evidence directory containing
+`artifacts/`, use its parent as the argument shown below.
+
+```bash
+python scripts/artifacts.py restore /path/to/evidence
 python scripts/artifacts.py verify --hash
 ```
 
-For lightweight inspection, read the CSV manifest, resolved JSON metadata, and
-rollout summaries. The verifier treats `.npz` and `.pt` payloads as opaque byte
-streams and never deserializes them.
+Restore copies only declared payloads, checks sizes and SHA-256 before
+installation and refuses to replace conflicting files. A failed transfer
+can be resumed with the same command. The checkout's inventory is authoritative.
+Default verification requires all public evidence. A Git-only checkout will
+fail this check until restored. A full historical recovery also requires the
+private files. Use `restore /path/to/frozen --include-private` and
+`verify --scope all --hash` for that case.
+
+Best weights were selected by validation. Last weights support checkpoint
+comparisons. The historical Allen-Cahn direct smoke run is incomplete and
+contributes no report estimate. Historical metadata can contain earlier
+paths. Consult the [migration ledger](../docs/path_migration.md).

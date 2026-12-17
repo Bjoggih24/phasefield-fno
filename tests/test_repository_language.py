@@ -52,8 +52,7 @@ def _active_files() -> list[Path]:
 def test_active_text_uses_stable_research_language() -> None:
     failures: list[str] = []
     excluded_files = {
-        REPO_ROOT / "scripts" / "audit_repository.py",
-        REPO_ROOT / "docs" / "script_retirement.md",
+        REPO_ROOT / "docs" / "history" / "script_retirement.md",
     }
     historical_naming = REPO_ROOT / "docs" / "naming.md"
 
@@ -61,7 +60,6 @@ def test_active_text_uses_stable_research_language() -> None:
         relative = path.relative_to(REPO_ROOT).as_posix()
         if (
             path in excluded_files
-            or relative.startswith("docs/repository_audit/")
             or relative.startswith("docs/path_migration.")
             or path.name.startswith("resume_")
         ):

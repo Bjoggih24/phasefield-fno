@@ -1,4 +1,5 @@
-# Curated figures
+# Report figures
 
-This directory is reserved for future report-facing figures, export notes, and
-a figure manifest. Figure integration is not part of the artifact migration.
+[Selected exports](report/) include PDF, PNG and SVG versions of each
+figure. The [manifest](report/figure_manifest.json) records data sources,
+selectors, code and output hashes. See the [build guide](../../docs/report_assets.md).

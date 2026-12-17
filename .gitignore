@@ -45,10 +45,18 @@ report/sections/support_geometry_and_predictable_ood_failure.qmd
 *.h5
 *.hdf5
 
-# Scientific artifacts are explicitly versioned in their stable locations.
-!artifacts/datasets/**/*.npz
-!artifacts/rollouts/report_exports/**/*.npz
-!artifacts/checkpoints/**/*.pt
+# Only the two plot exports and the two sources checked by their loader.
+!/artifacts/datasets/allen_cahn/ood/initial_conditions.npz
+!/artifacts/checkpoints/reported/allen_cahn/residual_fno/best_model.pt
+!/artifacts/rollouts/report_exports/allen_cahn/ood_initial_conditions/trajectory_000.npz
+!/artifacts/rollouts/report_exports/allen_cahn/ood_initial_conditions/trajectory_001.npz
+/archive/
+/backup/
+/report-work/
+*.bundle
+*:Zone.Identifier
+/phase1_codex_instructions.md
+/phase1_followup_checks.py
 
 # The report workflow source is versioned; local diagnostic figures stay ignored.
 !report/figures/

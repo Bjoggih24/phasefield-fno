@@ -107,8 +107,6 @@ def test_retired_python_names_are_absent_from_active_docs_and_manifests() -> Non
 
 def test_surviving_python_clis_have_standard_structure() -> None:
     for path in sorted(SCRIPTS_ROOT.glob("*.py")):
-        if path.name == "audit_repository.py":
-            continue
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         assert ast.get_docstring(tree), f"{path} has no module docstring"
         assert any(
@@ -120,8 +118,6 @@ def test_surviving_python_clis_have_standard_structure() -> None:
 
 def test_surviving_python_clis_respond_to_help() -> None:
     for path in sorted(SCRIPTS_ROOT.glob("*.py")):
-        if path.name == "audit_repository.py":
-            continue
         result = subprocess.run(
             [sys.executable, str(path), "--help"],
             cwd=REPO_ROOT,

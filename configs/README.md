@@ -98,7 +98,7 @@ python scripts/study.py plan allen_cahn_short_rollout
 
 Historical shell wrappers have been removed. Their orchestration meaning and
 replacement commands are preserved in the
-[retirement record](../docs/script_retirement.md).
+[retirement record](../docs/history/script_retirement.md).
 
 | Scientific area | Manifest |
 |---|---|
