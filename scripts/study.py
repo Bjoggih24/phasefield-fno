@@ -13,19 +13,22 @@ from phaseops.studies import (
     PLAN_SECTIONS,
     CommandSpec,
     build_study_plan,
+    completion_index,
     expand_config_sets,
-    is_complete,
     list_studies,
     load_manifest,
+    output_status,
 )
 
 
 def _plan_json(commands: tuple[CommandSpec, ...]) -> str:
+    index = completion_index()
     payload = []
     for command in commands:
         item = asdict(command)
         item["argv"] = list(command.argv)
-        item["complete"] = is_complete(command)
+        item["status"] = output_status(command, index)
+        item["complete"] = item["status"] == "complete"
         payload.append(item)
     return json.dumps(payload, indent=2, sort_keys=True)
 
@@ -35,6 +38,7 @@ def _render_text_plan(
     manifest: dict[str, object],
     commands: tuple[CommandSpec, ...],
 ) -> str:
+    index = completion_index()
     expanded = expand_config_sets(manifest)
     lines = [f"Study: {study_id}", ""]
     for section in ("generation", "training", "evaluation"):
@@ -53,7 +57,7 @@ def _render_text_plan(
             continue
         lines.extend(("", section))
         for command in selected:
-            state = "complete" if is_complete(command) else "pending"
+            state = output_status(command, index)
             lines.append(f"  [{state}] {shlex.join(command.argv)}")
     return "\n".join(lines)
 

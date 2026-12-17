@@ -71,4 +71,4 @@ canonical_outputs:
   - results/ablations/allen_cahn/training_support/diagnostics/ood_initial_conditions_by_ic_kind
 notes:
   - Legacy runs are provenance-bearing evidence and are not classified as duplicates.
-  - Historical locations are recorded in docs/path_migration.csv.
+  - See docs/reproduction.md for resolving historical paths.

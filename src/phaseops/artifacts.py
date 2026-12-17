@@ -57,13 +57,45 @@ def sha256_file(path: Path, *, chunk_size: int = 1024 * 1024) -> str:
 
 
 def load_manifest(path: Path | None = None) -> list[dict[str, str]]:
-    """Read and validate the artifact manifest header."""
+    """Read and validate inventory identities, paths and payload metadata."""
     manifest_path = path or DEFAULT_PATHS.artifacts_root / "manifest.csv"
     with manifest_path.open(newline="", encoding="utf-8") as handle:
         reader = csv.DictReader(handle)
         if tuple(reader.fieldnames or ()) != MANIFEST_FIELDS:
             raise ValueError(f"Unexpected artifact manifest schema: {manifest_path}")
-        return list(reader)
+        rows = list(reader)
+    if not rows or any(None in row or None in row.values() for row in rows):
+        raise ValueError("Empty or incomplete artifact inventory")
+    for key in ("artifact_id", "path"):
+        values = {row[key] for row in rows}
+        if "" in values or len(values) != len(rows):
+            raise ValueError(f"Missing or duplicate {key}")
+    for row in rows:
+        kind = row["artifact_type"]
+        backend = row["storage_backend"]
+        if backend not in BACKENDS or kind not in {"checkpoint", "dataset", "rollout"}:
+            raise ValueError(f"Invalid type or storage backend: {kind}, {backend}")
+        for key in ("path", "completion_marker"):
+            path = Path(row[key])
+            if (
+                path.parts[:2] != ("artifacts", kind + "s")
+                or ".." in path.parts
+                or path.as_posix() != row[key]
+                or chr(92) in row[key]
+            ):
+                raise ValueError(f"Unsafe {key}: {path}")
+        if not row["size_bytes"].isdecimal() or int(row["size_bytes"]) <= 0:
+            raise ValueError("Invalid payload size")
+        if kind == "rollout":
+            if backend != "ordinary_git":
+                raise ValueError("Rollout must be in Git")
+        elif (
+            row["path"] != row["completion_marker"]
+            or not row["path"].endswith(".pt" if kind == "checkpoint" else ".npz")
+            or not re.fullmatch("[0-9a-f]{64}", row["sha256"])
+        ):
+            raise ValueError(f"Invalid payload metadata: {row['path']}")
+    return rows
 
 
 def _relative(path: Path, repo_root: Path) -> str:
@@ -365,6 +397,11 @@ def restore_archive(
     """Copy verified, missing payloads from a directory. Never replace a file."""
     rows = load_manifest(paths.artifacts_root / "manifest.csv")
     expected = _load_checksums(paths.artifacts_root / "checksums.sha256")
+    if not include_private:
+        inventory = load_manifest(source / "inventory.csv")
+        public = [row for row in rows if row["storage_backend"] == "scientific_archive"]
+        if {r["path"]: r for r in inventory} != {r["path"]: r for r in public}:
+            raise ValueError("Archive inventory differs from the checkout")
     copied = 0
     for row in rows:
         backend = row["storage_backend"]
@@ -377,7 +414,11 @@ def restore_archive(
         if expected.get(row["path"]) != digest:
             raise ValueError(f"Conflicting hashes: {target}")
         if target.exists():
-            if not target.is_file() or sha256_file(target) != digest:
+            if (
+                not target.is_file()
+                or target.stat().st_size != int(row["size_bytes"])
+                or sha256_file(target) != digest
+            ):
                 raise ValueError(
                     f"Corrupt local artifact, refusing overwrite: {target}"
                 )
@@ -410,32 +451,26 @@ def verify_manifest(
     rows = load_manifest(paths.artifacts_root / "manifest.csv")
     errors: list[str] = []
     counts: dict[str, int] = {}
-    ids: set[str] = set()
-    artifact_paths: set[str] = set()
+    if scope not in SCOPES:
+        raise ValueError(f"Unknown verification scope: {scope}")
 
     expected = _load_checksums(paths.artifacts_root / "checksums.sha256")
     absent = set()
     for row in rows:
         artifact_type = row["artifact_type"]
-        if row["artifact_id"] in ids:
-            errors.append(f"duplicate artifact id: {row['artifact_id']}")
-        ids.add(row["artifact_id"])
-        if row["path"] in artifact_paths:
-            errors.append(f"duplicate artifact path: {row['path']}")
-        artifact_paths.add(row["path"])
-
         artifact_path = paths.repo_root / row["path"]
         backend = row["storage_backend"]
-        if backend not in BACKENDS:
-            errors.append(f"unknown storage backend: {backend}")
-            continue
         if artifact_type in {"dataset", "checkpoint"}:
             artifact_path = _payload(paths.repo_root, row)
             if expected.get(row["path"]) != row["sha256"]:
                 errors.append(f"inconsistent hash: {row['path']}")
-        elif backend != "ordinary_git":
-            errors.append(f"rollout must be in Git: {row['path']}")
-            continue
+        elif row["sha256"]:
+            if expected.get(row["path"]) != row["sha256"]:
+                errors.append(f"inconsistent rendering source: {row['path']}")
+        elif row["notes"] != "completion_marker_sha256=" + expected.get(
+            row["completion_marker"], "missing"
+        ):
+            errors.append(f"inconsistent completion marker: {row['path']}")
         if not artifact_path.exists() and backend != "ordinary_git":
             absent.add(row["path"])
             if SCOPES.index(BACKENDS[backend]) <= SCOPES.index(scope):

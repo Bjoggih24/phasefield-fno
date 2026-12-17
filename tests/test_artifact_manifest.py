@@ -42,6 +42,13 @@ def test_manifest_schema_counts_and_identity_are_stable() -> None:
 
 def test_manifest_paths_and_completion_markers_exist() -> None:
     for row in load_manifest():
+        if (
+            row["storage_backend"] != "ordinary_git"
+            and not (REPO_ROOT / row["path"]).exists()
+        ):
+            assert row["completion_marker"] == row["path"]
+            assert row["sha256"]
+            continue
         assert (REPO_ROOT / row["path"]).exists(), row["path"]
         assert (REPO_ROOT / row["completion_marker"]).is_file(), row[
             "completion_marker"
@@ -56,9 +63,18 @@ def test_manifest_paths_and_completion_markers_exist() -> None:
 
 
 def test_default_verification_checks_inventory_and_sizes() -> None:
-    errors, counts = verify_manifest()
+    errors, counts = verify_manifest(scope="git", hash_contents=True)
     assert not errors
-    assert counts == {"checkpoint": 176, "dataset": 24, "rollout": 368}
+    assert counts == Counter(
+        r["artifact_type"] for r in load_manifest() if (REPO_ROOT / r["path"]).exists()
+    )
+    missing = [
+        r
+        for r in load_manifest()
+        if r["storage_backend"] == "scientific_archive"
+        and not (REPO_ROOT / r["path"]).exists()
+    ]
+    assert len(verify_manifest()[0]) == len(missing)
 
 
 def test_artifact_cli_lists_manifest_without_numerical_imports() -> None:
@@ -87,6 +103,10 @@ def test_archive_verification_and_safe_restore(tmp_path: Path) -> None:
     write_checksums(paths)
     assert not verify_manifest(paths=paths, scope="git", hash_contents=True)[0]
     assert "missing required" in verify_manifest(paths=paths)[0][0]
+    write_manifest([{**row, "size_bytes": "4"}], archive / "inventory.csv")
+    with pytest.raises(ValueError, match="inventory differs"):
+        restore_archive(archive, paths=paths)
+    write_manifest([row], archive / "inventory.csv")
     payload.write_bytes(b"bad")
     with pytest.raises(ValueError, match="Corrupt archive"):
         restore_archive(archive, paths=paths)
@@ -101,3 +121,29 @@ def test_archive_verification_and_safe_restore(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="refusing overwrite"):
         restore_archive(archive, paths=paths)
     assert destination.read_bytes() == b"bad"
+
+    destination.unlink()
+    row["storage_backend"] = "ordinary_git"
+    write_manifest([row], paths.artifacts_root / "manifest.csv")
+    assert "missing artifact" in verify_manifest(paths=paths, scope="git")[0][0]
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("storage_backend", "unknown"),
+        ("path", "../x"),
+        ("sha256", "1234"),
+        ("size_bytes", "-1"),
+        ("completion_marker", "/tmp/x"),
+    ],
+)
+def test_invalid_inventory(tmp_path, key, value):
+    target = tmp_path / "inventory.csv"
+    row = load_manifest()[0]
+    write_manifest([{**row, key: value}], target)
+    with pytest.raises(ValueError):
+        load_manifest(target)
+    write_manifest([row, row], target)
+    with pytest.raises(ValueError, match="duplicate"):
+        load_manifest(target)

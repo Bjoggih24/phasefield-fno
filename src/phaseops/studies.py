@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from phaseops.artifacts import load_manifest as load_artifacts
 from phaseops.config import load_yaml_mapping
 from phaseops.paths import DEFAULT_PATHS
 
@@ -232,10 +233,48 @@ def build_study_plan(
     )
 
 
+def completion_index(repo_root: Path = REPO_ROOT) -> dict[str, dict[str, str]]:
+    """Index the recorded markers once per plan."""
+    return {
+        row["completion_marker"]: row
+        for row in load_artifacts(repo_root / "artifacts/manifest.csv")
+    }
+
+
+def output_status(
+    command: CommandSpec, index: dict[str, dict[str, str]], repo_root: Path = REPO_ROOT
+) -> str:
+    """Report recorded completion separately from local byte verification."""
+    marker = command.expected_output
+    if not marker:
+        return "pending"
+    path = repo_root / marker
+    row = index.get(marker)
+    if (
+        row
+        and row["resolved_config"]
+        and not (repo_root / row["resolved_config"]).is_file()
+    ):
+        return "incomplete"
+    if path.exists():
+        if not path.is_file() or not path.stat().st_size:
+            return "incomplete"
+        if (
+            row
+            and row["path"] == marker
+            and path.stat().st_size != int(row["size_bytes"])
+        ):
+            return "incomplete"
+        return "complete"
+    if row:
+        return "missing" if row["storage_backend"] == "ordinary_git" else "archived"
+    if command.section in {"training", "evaluation"} and path.parent.is_dir():
+        return "incomplete"
+    return "pending"
+
+
 def is_complete(command: CommandSpec, repo_root: str | Path = REPO_ROOT) -> bool:
-    """Return whether a command's declared completion artifact exists."""
+    """Return whether a local completion marker is present and plausible."""
     root = Path(repo_root)
-    return (
-        command.expected_output is not None
-        and (root / command.expected_output).exists()
-    )
+    index = completion_index(root) if (root / "artifacts/manifest.csv").exists() else {}
+    return output_status(command, index, root) == "complete"

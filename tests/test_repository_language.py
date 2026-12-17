@@ -51,24 +51,10 @@ def _active_files() -> list[Path]:
 
 def test_active_text_uses_stable_research_language() -> None:
     failures: list[str] = []
-    excluded_files = {
-        REPO_ROOT / "docs" / "history" / "script_retirement.md",
-    }
-    historical_naming = REPO_ROOT / "docs" / "naming.md"
-
     for path in _active_files():
         relative = path.relative_to(REPO_ROOT).as_posix()
-        if (
-            path in excluded_files
-            or relative.startswith("docs/path_migration.")
-            or path.name.startswith("resume_")
-        ):
-            continue
         text = path.read_text(encoding="utf-8")
-        patterns = (
-            (FORBIDDEN,) if path == historical_naming else (FORBIDDEN, FORBIDDEN_PATHS)
-        )
-        for pattern in patterns:
+        for pattern in (FORBIDDEN, FORBIDDEN_PATHS):
             for match in pattern.finditer(text):
                 line = text.count("\n", 0, match.start()) + 1
                 failures.append(f"{relative}:{line}: {match.group(0)}")
@@ -78,14 +64,11 @@ def test_active_text_uses_stable_research_language() -> None:
 
 def test_curated_documentation_links_resolve() -> None:
     documents = [
-        REPO_ROOT / "README.md",
-        REPO_ROOT / "configs" / "README.md",
-        REPO_ROOT / "configs" / "studies" / "README.md",
-        REPO_ROOT / "results" / "README.md",
-        REPO_ROOT / "docs" / "naming.md",
-        REPO_ROOT / "docs" / "studies.md",
-        REPO_ROOT / "docs" / "reproduction.md",
+        *_active_files(),
+        REPO_ROOT / "artifacts/README.md",
+        REPO_ROOT / "scripts/README.md",
     ]
+    documents = sorted({p for p in documents if p.suffix == ".md"})
     broken: list[str] = []
 
     for document in documents:

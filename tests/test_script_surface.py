@@ -93,11 +93,7 @@ def test_retired_python_names_are_absent_from_active_docs_and_manifests() -> Non
     active_paths = [REPO_ROOT / "README.md", REPO_ROOT / "results" / "README.md"]
     active_paths.extend((REPO_ROOT / "configs").rglob("*.md"))
     active_paths.extend(MANIFEST_ROOT.glob("*.yaml"))
-    active_paths.extend(
-        path
-        for path in (REPO_ROOT / "docs").glob("*.md")
-        if path.name != "script_retirement.md"
-    )
+    active_paths.extend(path for path in (REPO_ROOT / "docs").glob("*.md"))
     active_paths.append(SCRIPTS_ROOT / "README.md")
     text = "\n".join(path.read_text(encoding="utf-8") for path in active_paths)
     assert not (RETIRED_PYTHON_NAMES & set(text.split()))

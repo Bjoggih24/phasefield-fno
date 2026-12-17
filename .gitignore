@@ -79,3 +79,6 @@ scripts/tmp/
 
 # Local scientific verification only
 /audit-work/
+
+# CPU software demonstration
+/quickstart-output/

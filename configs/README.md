@@ -96,10 +96,6 @@ python scripts/study.py list
 python scripts/study.py plan allen_cahn_short_rollout
 ```
 
-Historical shell wrappers have been removed. Their orchestration meaning and
-replacement commands are preserved in the
-[retirement record](../docs/history/script_retirement.md).
-
 | Scientific area | Manifest |
 |---|---|
 | Reported Direct/Residual baselines | [reported_baselines.yaml](studies/reported_baselines.yaml) |
@@ -116,6 +112,4 @@ replacement commands are preserved in the
 
 Config directories use the same stable study components as artifact and result
 paths: `training_support`, `primary_combination_candidates`,
-`interaction_combination_candidates`, and `support_ladder`. Historical
-locations and byte-level provenance are recorded in the
-[path-migration ledger](../docs/path_migration.md).
+`interaction_combination_candidates`, and `support_ladder`. See the [reproduction guide](../docs/reproduction.md) for older file names.

@@ -34,6 +34,4 @@ There is deliberately no execution option.
 | [support_ladder.yaml](support_ladder.yaml) | `support_ladder` | S0--S3, A0--A4, reliability, breakpoints, and synthesis |
 
 `registry.yaml` is the authoritative file list. Every active manifest uses the
-stable config, artifact, and curated-result hierarchy. Historical locations
-are resolved through the [path-migration ledger](../../docs/path_migration.md),
-not through aliases in active manifests.
+stable config, artifact, and curated-result hierarchy. See the [study guide](../../docs/studies.md) for the scientific rationale.

@@ -9,6 +9,9 @@ from typing import Any
 
 import yaml
 
+from phaseops.artifacts import load_manifest
+from phaseops.studies import CommandSpec, output_status
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MANIFEST_ROOT = REPO_ROOT / "configs" / "studies"
 REGISTRY_PATH = MANIFEST_ROOT / "registry.yaml"
@@ -100,11 +103,16 @@ def test_declared_runners_cover_config_sets_and_exist() -> None:
 
 
 def test_declared_datasets_and_canonical_roots_exist() -> None:
+    public = {
+        r["path"]
+        for r in load_manifest()
+        if r["artifact_type"] == "dataset" and r["storage_backend"] != "private_backup"
+    }
     for path in _manifest_paths():
         manifest = _load_yaml(path)
         for key, value in _walk(manifest.get("data", {})):
             if key is None and isinstance(value, str) and value.endswith(".npz"):
-                assert (REPO_ROOT / value).is_file(), f"{path}: missing {value}"
+                assert value in public, f"{path}: missing {value}"
 
         for key, value in _walk(manifest):
             if key in {"checkpoint_root", "rollout_root"}:
@@ -153,3 +161,25 @@ def test_study_data_covers_every_planned_run() -> None:
                 for config in REPO_ROOT.glob(pattern):
                     dataset = _load_yaml(config)["dataset_path"]
                     assert dataset in datasets, f"{path}: missing {section} {dataset}"
+
+
+def test_planner_distinguishes_missing_and_archived(tmp_path):
+    cmd = CommandSpec("training", "example", (), "model/best_model.pt")
+    assert output_status(cmd, {}, tmp_path) == "pending"
+    target = tmp_path / cmd.expected_output
+    target.parent.mkdir()
+    assert output_status(cmd, {}, tmp_path) == "incomplete"
+    row = {
+        "storage_backend": "ordinary_git",
+        "path": cmd.expected_output,
+        "size_bytes": "3",
+        "resolved_config": "",
+    }
+    index = {cmd.expected_output: row}
+    assert output_status(cmd, index, tmp_path) == "missing"
+    row["storage_backend"] = "scientific_archive"
+    assert output_status(cmd, index, tmp_path) == "archived"
+    target.write_bytes(b"x")
+    assert output_status(cmd, index, tmp_path) == "incomplete"
+    target.write_bytes(b"abc")
+    assert output_status(cmd, index, tmp_path) == "complete"

@@ -16,7 +16,11 @@ import yaml
 from phaseops.artifacts import load_manifest, sha256_file
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-BASE_COMMIT = "aa7cd501d20c2172d8f227b1a0bea2ecc5cc220d"
+EXTERNAL = {
+    row["path"]: row["sha256"]
+    for row in load_manifest()
+    if row["storage_backend"] != "ordinary_git"
+}
 OLD_RESULTS_ROOTS = ("data", "models", "evaluations", "analysis")
 STALE_CONFIG_PARTS = (
     "results/data",
@@ -122,7 +126,9 @@ def test_run_config_inputs_and_outputs_resolve() -> None:
             if not isinstance(value, str):
                 continue
             checked += 1
-            assert (REPO_ROOT / value).exists(), f"{path}: missing {key}={value}"
+            assert (
+                REPO_ROOT / value
+            ).exists() or value in EXTERNAL, f"{path}: missing {key}={value}"
     assert checked
 
 
@@ -150,33 +156,17 @@ def test_active_configs_contain_no_obsolete_paths() -> None:
 
 
 def test_migration_manifest_is_collision_free_and_byte_exact() -> None:
-    path = REPO_ROOT / "docs" / "path_migration.csv"
+    path = Path(__file__).with_name("fixtures") / "migration.csv"
     with path.open(newline="", encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
     assert len(rows) == 2089
-    assert len({row["old_path"] for row in rows}) == len(rows)
-    assert len({row["new_path"] for row in rows}) == len(rows)
+    for key in ("source_key", "destination"):
+        assert len({row[key] for row in rows}) == len(rows)
     for row in rows:
-        assert (REPO_ROOT / row["new_path"]).is_file()
-        subprocess.run(
-            ["git", "cat-file", "-e", f"{BASE_COMMIT}:{row['old_path']}"],
-            cwd=REPO_ROOT,
-            check=True,
-            capture_output=True,
-        )
-        if (
-            Path(row["new_path"]).suffix.lower()
-            in {
-                ".pt",
-                ".npz",
-                ".csv",
-                ".json",
-                ".png",
-            }
-            and row["category"] != "active_config"
-        ):
-            assert row["byte_identical"] == "true"
-            assert row["sha256_before"] == row["sha256_after"]
+        relative = row["destination"]
+        target = REPO_ROOT / relative
+        actual = sha256_file(target) if target.is_file() else EXTERNAL.get(relative)
+        assert actual == row["sha256"], relative
 
 
 def test_every_binary_matches_its_manifest_checksum() -> None:
@@ -186,8 +176,14 @@ def test_every_binary_matches_its_manifest_checksum() -> None:
         if row["artifact_type"] in {"dataset", "checkpoint"}
     }
     assert len(rows) == 200
+    checksums = {
+        line[66:]: line[:64]
+        for line in (REPO_ROOT / "artifacts/checksums.sha256").read_text().splitlines()
+    }
     for relative, row in rows.items():
-        assert sha256_file(REPO_ROOT / relative) == row["sha256"]
+        assert checksums[relative] == row["sha256"]
+        if relative not in EXTERNAL or (REPO_ROOT / relative).exists():
+            assert sha256_file(REPO_ROOT / relative) == row["sha256"]
 
 
 def test_completed_study_plans_remain_complete() -> None:
@@ -200,7 +196,13 @@ def test_completed_study_plans_remain_complete() -> None:
             text=True,
         )
         plan = json.loads(result.stdout)
-        assert plan and all(item["complete"] for item in plan)
+        assert plan
+        for item in plan:
+            marker = item["expected_output"]
+            local = (REPO_ROOT / marker).is_file()
+            assert local or marker in EXTERNAL
+            assert item["complete"] == local
+            assert item["status"] == ("complete" if local else "archived")
 
 
 def test_report_sources_and_assembly() -> None:

@@ -29,13 +29,11 @@ file is checked even in Git scope. The active inventory has three backends.
 The report loader checks the source hashes of the two Git binaries before
 using the small trajectory arrays. Training histories, evaluation records,
 resolved configurations and all scalar rollout evidence remain in Git.
-The original manifest and checksum list are preserved in the
-[historical record](../docs/history/README.md).
 
 ## Restore the scientific archive
 
 A public deposit is pending. Given an unpacked evidence directory containing
-`artifacts/`, use its parent as the argument shown below.
+`inventory.csv` and `artifacts/`, pass that directory to the restore command.
 
 ```bash
 python scripts/artifacts.py restore /path/to/evidence
@@ -53,4 +51,4 @@ private files. Use `restore /path/to/frozen --include-private` and
 Best weights were selected by validation. Last weights support checkpoint
 comparisons. The historical Allen-Cahn direct smoke run is incomplete and
 contributes no report estimate. Historical metadata can contain earlier
-paths. Consult the [migration ledger](../docs/path_migration.md).
+paths. See the [reproduction guide](../docs/reproduction.md).

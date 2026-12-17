@@ -21,7 +21,7 @@ jobs:
       - name: Check out the repository
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
-          fetch-depth: 0
+          fetch-depth: 1
           persist-credentials: false
 
       - name: Set up Python 3.11
@@ -32,8 +32,8 @@ jobs:
       - name: Install the CPU test environment
         run: |
           python -m pip install --upgrade pip
-          python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.0"
-          python -m pip install -e . "pytest>=8.0" "ruff>=0.5" "black>=24.0"
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.15.0+cpu"
+          python -m pip install -c docs/cpu311.txt -e ".[dev]"
 
       - name: Lint
         run: ruff check src tests scripts
@@ -45,7 +45,10 @@ jobs:
         run: python -m pytest -q
 
       - name: Verify the artifact inventory and hashes
-        run: python scripts/artifacts.py verify --hash
+        run: python scripts/artifacts.py verify --scope git --hash
+
+      - name: Run the CPU demonstration
+        run: python scripts/quickstart.py
 
       - name: Confirm validation left the checkout clean
-        run: git diff --exit-code
+        run: test -z "$(git status --porcelain)"

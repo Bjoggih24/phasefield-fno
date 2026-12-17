@@ -42,8 +42,7 @@ synthesis.
 
 The raw numerical records in this tree are frozen evidence. Historical paths
 embedded inside JSON, CSV, or Markdown payloads are intentionally preserved;
-use the [migration ledger](../docs/path_migration.md) to resolve them. Active
-code and documentation use the stable layout.
+use the [reproduction guide](../docs/reproduction.md) to resolve them.
 
 ## Canonical summary index
 

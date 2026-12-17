@@ -4,8 +4,7 @@ YAML configs define individual generation, training, and evaluation runs.
 Study manifests define relationships among runs: config sets, runners, methods,
 comparisons, analysis order, resume policy, and canonical outputs.
 `scripts/study.py` inspects those manifests and plans commands; it never
-executes them. Historical shell wrappers have been removed, with provenance in
-[`docs/history/script_retirement.md`](../docs/history/script_retirement.md).
+executes them. Use `python scripts/quickstart.py` for a small CPU demonstration.
 
 Scripts are thin command-line interfaces. Reusable scientific and numerical
 logic belongs under `src/phaseops/`. Commands below are minimal syntax examples,
