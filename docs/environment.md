@@ -20,7 +20,8 @@ it out on three test trajectories. Data and training seeds are 3001
 and 5101. Each invocation creates a new ignored `quickstart-output/demo-*`
 directory with YAML settings, data, weights, plots and
 `rollout/rollout_metrics.csv`. On the research machine the CPU demo
-took about seven seconds and printed mean terminal relative L2 error
+took 7.3 seconds on Python 3.12 and 8.2 seconds on Python 3.11. Both printed
+mean terminal relative L2 error
 4.982560. This short run tests the software only. Timings and floating
 point results can vary.
 

@@ -19,12 +19,13 @@ Use the [research environment](environment.md) for byte comparisons.
 Run the selected build below, then render from the repository root.
 
 ```bash
-quarto render report/report.qmd --to html -M date:2026-12-16
-quarto render report/report.qmd --to pdf -M date:2026-12-16
+quarto render report/report.qmd --to html
+quarto render report/report.qmd --to pdf
 ```
 
-The date matches the frozen report. Without the override Quarto uses the
-current date. Keep both outputs together for the HTML download link.
+Quarto reads the document date from the manuscript. Local renders use the
+current date. The frozen downloads are dated 16 December 2026. Keep the
+local HTML and PDF together for the download link.
 
 ## Source precedence
 

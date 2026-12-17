@@ -14,7 +14,7 @@ named subcommands documented in [the script guide](../scripts/README.md).
 - **Scientific question:** Do Direct and Residual FNO time steppers improve on
   persistence locally, and does the residual formulation remain accurate under
   autoregressive use?
-- **Equation:** Allen--Cahn and Cahn--Hilliard.
+- **Equation:** Allen-Cahn and Cahn-Hilliard.
 - **Training data:** The two reported 512-trajectory mixture datasets.
 - **Methods:** Persistence, Direct FNO, and Residual FNO for one-step tests;
   Residual FNO for the canonical long rollouts.
@@ -22,7 +22,7 @@ named subcommands documented in [the script guide](../scripts/README.md).
   Residual models use 5101 and 6102, respectively.
 - **Evaluation sets:** ID, low and high parameter OOD, and initial-condition OOD.
 - **Primary metrics:** Relative L2 error, terminal and maximum rollout error,
-  energy monotonicity, and Cahn--Hilliard mass drift.
+  energy monotonicity, and Cahn-Hilliard mass drift.
 - **Canonical summary files:** [one-step results](../results/baselines/one_step/)
   and [reported rollouts](../artifacts/rollouts/reported/).
 - **Main conclusion:** Residual prediction is the strong ID baseline used by
@@ -35,7 +35,7 @@ named subcommands documented in [the script guide](../scripts/README.md).
 
 - **Scientific question:** Are the central Residual-FNO rollout conclusions
   robust to model initialization?
-- **Equation:** Allen--Cahn and Cahn--Hilliard.
+- **Equation:** Allen-Cahn and Cahn-Hilliard.
 - **Training data:** The reported dataset for each equation.
 - **Methods:** Residual FNO with matched hyperparameters.
 - **Seeds:** 5101, 5102, 5103 and 6102, 6103, 6104. The first seed for each
@@ -50,13 +50,13 @@ named subcommands documented in [the script guide](../scripts/README.md).
 - **Report role:** Supplies uncertainty across trained models and the reference
   roots for most ablations.
 
-## 3. Allen--Cahn failure-mode analysis
+## 3. Allen-Cahn failure-mode analysis
 
 - **Scientific question:** Which initial-condition and spectral features
   distinguish accurate from failed rollouts, and can failure remain physically
   plausible?
-- **Equation:** Allen--Cahn, with parallel baseline diagnostics retained for
-  Cahn--Hilliard.
+- **Equation:** Allen-Cahn, with parallel baseline diagnostics retained for
+  Cahn-Hilliard.
 - **Training data:** Reported mixture data.
 - **Methods:** Reported Residual FNO, IC-family stratification, spectral feature
   extraction, and trajectory-level correlation analysis.
@@ -65,19 +65,19 @@ named subcommands documented in [the script guide](../scripts/README.md).
 - **Primary metrics:** Terminal/maximum relative L2 error, high-frequency
   spectral content, energy increase, and mass drift.
 - **Canonical summary files:** [combined analysis](../results/failure_analysis/combined/summary.json)
-  and [Allen--Cahn OOD-IC features](../results/failure_analysis/runs/allen_cahn/ood_initial_conditions/trajectory_failure_features.csv).
+  and [Allen-Cahn OOD-IC features](../results/failure_analysis/runs/allen_cahn/ood_initial_conditions/trajectory_failure_features.csv).
 - **Main conclusion:** High-frequency initial-condition OOD is the dominant
-  Allen--Cahn failure; badly inaccurate rollouts can still dissipate energy.
+  Allen-Cahn failure; badly inaccurate rollouts can still dissipate energy.
 - **Report role:** Motivates support-aware evaluation rather than treating
   physical stability as sufficient accuracy evidence.
 
-## 4. Cahn--Hilliard structure preservation
+## 4. Cahn-Hilliard structure preservation
 
 - **Scientific question:** Should mass conservation be imposed after each
   rollout step, encouraged by a soft penalty, or built into the predicted
   update?
-- **Equation:** Cahn--Hilliard.
-- **Training data:** Reported Cahn--Hilliard mixture data.
+- **Equation:** Cahn-Hilliard.
+- **Training data:** Reported Cahn-Hilliard mixture data.
 - **Methods:** Residual baseline, evaluation-time hard mass projection, mass
   penalties with weights 1, 10, and 100, and mean-free residual prediction.
 - **Seeds:** 6102, 6103, and 6104.
@@ -91,11 +91,11 @@ named subcommands documented in [the script guide](../scripts/README.md).
   a soft penalty provides a weaker tradeoff and requires retraining.
 - **Report role:** Separates invariant enforcement from predictive accuracy.
 
-## 5. Allen--Cahn gradient loss
+## 5. Allen-Cahn gradient loss
 
 - **Scientific question:** Does penalizing spatial-gradient error improve
   high-frequency rollout reliability?
-- **Equation:** Allen--Cahn.
+- **Equation:** Allen-Cahn.
 - **Training data:** Reported mixture data.
 - **Methods:** Residual baseline and gradient weights 0.1, 1, and 10.
 - **Seeds:** 5101, 5102, and 5103.
@@ -108,11 +108,11 @@ named subcommands documented in [the script guide](../scripts/README.md).
 - **Report role:** Provides the H1-style regularization arm of the intervention
   comparison.
 
-## 6. Allen--Cahn PDE residual
+## 6. Allen-Cahn PDE residual
 
-- **Scientific question:** Does an Allen--Cahn residual penalty improve
+- **Scientific question:** Does an Allen-Cahn residual penalty improve
   autoregressive accuracy or physical consistency?
-- **Equation:** Allen--Cahn.
+- **Equation:** Allen-Cahn.
 - **Training data:** Reported mixture data.
 - **Methods:** Residual baseline and PDE weights `1e-8`, `1e-7`, and `1e-6`;
   the smoke run is noncanonical.
@@ -125,11 +125,11 @@ named subcommands documented in [the script guide](../scripts/README.md).
   from support expansion and multi-step training.
 - **Report role:** Supplies the equation-aware regularization arm.
 
-## 7. Allen--Cahn short-rollout training
+## 7. Allen-Cahn short-rollout training
 
 - **Scientific question:** Does optimizing over several autoregressive steps
   reduce error accumulation relative to one-step training?
-- **Equation:** Allen--Cahn.
+- **Equation:** Allen-Cahn.
 - **Training data:** Reported mixture data.
 - **Methods:** One-step baseline, K3, and K5 objectives; a K3 smoke config is
   retained only for pipeline validation.
@@ -146,7 +146,7 @@ named subcommands documented in [the script guide](../scripts/README.md).
 
 - **Scientific question:** Is OOD-IC failure caused by too few samples or by a
   support mismatch?
-- **Equation:** Allen--Cahn.
+- **Equation:** Allen-Cahn.
 - **Training data:** Original-support 512, same-support 1024, and widened-support
   512 trajectory datasets.
 - **Methods:** Matched residual models; the canonical comparison also includes
@@ -165,7 +165,7 @@ named subcommands documented in [the script guide](../scripts/README.md).
 
 - **Scientific question:** Do support expansion, short-rollout training, and
   physical regularizers provide complementary gains when combined?
-- **Equation:** Allen--Cahn.
+- **Equation:** Allen-Cahn.
 - **Training data:** Reported and widened-support datasets.
 - **Methods:** K3 plus gradient 10, K3 plus PDE `1e-6`, widened support plus K3,
   and three pairwise/three-objective interaction candidates. Single-method
@@ -184,9 +184,9 @@ named subcommands documented in [the script guide](../scripts/README.md).
 ## 10. Support-metric selection
 
 - **Scientific question:** Which reproducible distance from the empirical
-  training cloud best predicts Allen--Cahn rollout failure without using error
+  training cloud best predicts Allen-Cahn rollout failure without using error
   to fit each query point?
-- **Equation:** Allen--Cahn.
+- **Equation:** Allen-Cahn.
 - **Training data:** Original and widened training-support feature tables.
 - **Methods:** Feature extraction, global and family-conditioned standardized
   geometry, nearest-neighbor and neighbor-mean distances, direct feature
@@ -210,7 +210,7 @@ named subcommands documented in [the script guide](../scripts/README.md).
 - **Scientific question:** Under a fixed training budget, how does increasing
   support breadth change accuracy across a matched sequence of evaluation
   shells?
-- **Equation:** Allen--Cahn.
+- **Equation:** Allen-Cahn.
 - **Training data:** S0 original support; S1, S2, and S3 progressively broader
   matched-budget supports.
 - **Methods:** K3 models on each support. S0 reuses original-support K3
@@ -230,7 +230,7 @@ named subcommands documented in [the script guide](../scripts/README.md).
 - **Scientific question:** Does frozen support distance explain error after
   controlling for shell, and do adjacent support expansions improve paired
   trajectories?
-- **Equation:** Allen--Cahn.
+- **Equation:** Allen-Cahn.
 - **Training data:** S0--S3.
 - **Methods:** Distance/error correlations, shell-controlled regression,
   reliability model comparison, and paired bootstrap comparisons.
@@ -250,7 +250,7 @@ named subcommands documented in [the script guide](../scripts/README.md).
 
 - **Scientific question:** Is there evidence for a reliability knee, and does
   it survive control for shell identity and shell-stratified resampling?
-- **Equation:** Allen--Cahn.
+- **Equation:** Allen-Cahn.
 - **Training data:** S0--S3.
 - **Methods:** Linear, discontinuous, and continuous segmented fits; pooled and
   shell-adjusted comparisons; shell-stratified bootstrap.
@@ -271,7 +271,7 @@ named subcommands documented in [the script guide](../scripts/README.md).
 
 - **Scientific question:** What combined claim is justified by support breadth,
   distance/error association, model selection, and bootstrap stability?
-- **Equation:** Allen--Cahn.
+- **Equation:** Allen-Cahn.
 - **Training data:** S0--S3 with the fixed A0--A4 benchmark.
 - **Methods:** Deterministic join and evidence classification of the ladder,
   reliability, breakpoint, and bootstrap outputs.
