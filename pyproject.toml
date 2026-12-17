@@ -1,11 +1,12 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77.0.3", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "phaseops"
 version = "1.0.0"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 description = "Energy- and mass-aware Fourier Neural Operators for nonlinear phase-field PDEs."
 readme = "README.md"
 requires-python = ">=3.11"

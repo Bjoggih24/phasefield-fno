@@ -1,13 +1,12 @@
 # Stable but Wrong?
 
-How long can a neural network predict the evolution of a physical system
-before its predictions drift from the numerical solution?
+Can a model make accurate predictions one step at a time and still give
+a poor forecast when it uses its own predictions?
 
 In this independent student research project, I trained Fourier neural
 operators on the one-dimensional Allen-Cahn and Cahn-Hilliard equations.
-I tested what happens when a model uses its own predictions as input for
-the next step, especially when the initial conditions differ from those
-it saw during training.
+I compared their predictions with numerical solutions, paying particular
+attention to initial conditions outside the training range.
 
 [Read the research report (PDF)](report/frozen/report.pdf) ·
 [Download the HTML report](report/frozen/html-report.zip) ·
