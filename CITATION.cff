@@ -5,5 +5,15 @@ title: "Stable but Wrong? Support-Limited Reliability of Neural Operators for Ph
 authors:
   - given-names: Björgvin Hrafn
     family-names: Sigurðsson
+repository-code: "https://github.com/Bjoggih24/phasefield-fno"
 version: "1.0.0"
 license: MIT
+references:
+  - type: data
+    title: "Stable but Wrong? Support-Limited Reliability of Neural Operators for Phase-Field Dynamics (scientific archive)"
+    authors:
+      - given-names: Björgvin Hrafn
+        family-names: Sigurðsson
+    version: "1.0.0"
+    doi: "10.5281/zenodo.25378186"
+    notes: "Reserved DOI for the unpublished Zenodo archive."

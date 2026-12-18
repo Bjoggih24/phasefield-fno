@@ -32,8 +32,13 @@ resolved configurations and all scalar rollout evidence remain in Git.
 
 ## Restore the scientific archive
 
-A public deposit is pending. Given an unpacked evidence directory containing
-`inventory.csv` and `artifacts/`, pass that directory to the restore command.
+Zenodo has reserved DOI `10.5281/zenodo.25378186` for the v1.0.0
+scientific archive. The record is unpublished.
+
+The archive includes the [phasefield-fno](https://github.com/Bjoggih24/phasefield-fno)
+source revision recorded in `SOURCE_COMMIT`. Extract `phasefield-fno-v1.0.0.zip`
+separately from the checkout. Pass the folder containing `inventory.csv` and
+`artifacts/` to the restore command.
 
 ```bash
 python scripts/artifacts.py restore /path/to/evidence

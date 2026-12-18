@@ -49,7 +49,10 @@ needs no archive. Its results are separate from the research report.
 
 See the [tested environments](docs/environment.md), [study descriptions](docs/studies.md)
 and [reproduction guide](docs/reproduction.md). The [report build](docs/report_assets.md)
-uses files in Git. Some additional checks require the [scientific archive](artifacts/README.md).
+uses files in Git. Some checks also need the [scientific archive](artifacts/README.md).
+The Zenodo archive for v1.0.0 is unpublished. Its reserved DOI is
+`10.5281/zenodo.25378186`.
+
 To read the HTML report, extract the ZIP and open `report/report.html`.
 MathJax loads over the internet.
 
