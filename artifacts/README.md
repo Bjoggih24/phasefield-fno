@@ -32,8 +32,8 @@ resolved configurations and all scalar rollout evidence remain in Git.
 
 ## Restore the scientific archive
 
-Zenodo has reserved DOI `10.5281/zenodo.25378186` for the v1.0.0
-scientific archive. The record is unpublished.
+The Zenodo DOI for the v1.0.0 scientific archive is
+[10.5281/zenodo.25378186](https://doi.org/10.5281/zenodo.25378186).
 
 The archive includes the [phasefield-fno](https://github.com/Bjoggih24/phasefield-fno)
 source revision recorded in `SOURCE_COMMIT`. Extract `phasefield-fno-v1.0.0.zip`

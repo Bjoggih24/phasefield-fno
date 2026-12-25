@@ -26,7 +26,7 @@ Can a model predict one step accurately and still give a poor rollout?
 We train Fourier Neural Operators on one-dimensional periodic Allen-Cahn
 and Cahn-Hilliard trajectories. Residual models give low one-step errors
 on held-out data. Yet in a selected Allen-Cahn rollout from a shifted
-initial condition, the prediction stays bounded and smooth-looking and
+initial condition, the prediction stays bounded, smooth-looking and
 its energy decreases at every saved step, while terminal relative error
 reaches $0.737$. The largest errors occur on high-frequency
 random-Fourier inputs. Across three models per condition, doubling the

@@ -24,7 +24,7 @@ quarto render report/report.qmd --to pdf
 ```
 
 Quarto reads the document date from the manuscript. Local renders use the
-current date. The frozen downloads are dated 16 December 2026. Keep the
+current date. The frozen downloads are dated 25 December 2026. Keep the
 local HTML and PDF together for the download link.
 
 ## Source precedence
